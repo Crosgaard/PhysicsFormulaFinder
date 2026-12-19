@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Formula Finder · Physics 10060</title>
+<link rel="stylesheet" href="style.css">
+<script>if (sessionStorage.getItem("ff-cover")) document.documentElement.classList.add("arriving");</script>
+</head>
+<body class="g-solve">
+<script>if (document.documentElement.classList.contains("arriving")) { const s = sessionStorage.getItem("ff-skelhtml"); if (s) document.write(s); }</script>
+<header class="top"><div class="brand">Physics <span>10060</span></div><div class="navgrp solve"><div><a href="index.html" class="on">Formula Finder</a><a href="motion.html">Setups &amp; Motion</a><a href="cycle.html">pV Cycle</a><a href="vectors.html">Vectors &amp; Fields</a></div></div><div class="navgrp check"><div><a href="uncertainty.html">Uncertainty</a></div></div><div class="navgrp study"><div><a href="exams.html">Past Exams</a><a href="graphs.html">Graphs</a></div></div></header>
+<main class="ff">
+  <aside class="side">
+    <input type="search" id="q" placeholder="Search, or paste words from the question" style="width:100%;margin-bottom:12px">
+    <ul class="menu" id="topics"></ul>
+  </aside>
+  <section class="items" id="items"></section>
+  <section class="content">
+    <div class="head" id="head">
+    <div class="findbar"><label>Find</label><div class="dd" id="dd"><button class="dd-btn" id="ddBtn"></button><div class="dd-list hidden" id="ddList"></div></div><select id="target" class="hidden"></select><span class="muted small" id="summary"></span><button class="link hidden" id="clear">Clear all</button></div>
+    <div class="given hidden" id="given"></div>
+    <div class="tabs" data-for="res"><button data-tab="sol" id="tabSol">Solution</button><button data-tab="all" class="on">Everything Found<span class="n" id="nall"></span></button><button data-tab="f">Formulas<span class="n" id="nf"></span></button></div>
+    </div>
+    <section data-pane="sol" data-of="res" id="sol"></section>
+    <section data-pane="all" data-of="res" id="all"></section>
+    <section data-pane="f" data-of="res" id="forms"></section>
+  </section>
+</main>
+<script src="ui.js"></script>
+<script src="data.js"></script>
+<script src="engine.js"></script>
+<script src="lib/nerdamer.js"></script>
+<script src="algebra.js"></script>
+<script src="units.js"></script>
+<script src="mapping.js"></script>
+<script src="finder.js"></script>
+</body>
+</html>

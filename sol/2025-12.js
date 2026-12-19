@@ -1,0 +1,92 @@
+// Dec 2025 (10060 Physics PF, 22 Dec 2025)
+S("Dec 2025", 2, { app: "full", answer: "E",
+  read: [["“starts from rest … 1.00 m/s² for 1.00 s. Then … 0.500 m/s² for 1.00 s”", "two phases, each with constant acceleration; the end speed of phase 1 is the start speed of phase 2"]],
+  inApp: ["Setups & Motion → Several phases, one object → 2 phases.", "v₀ = 0; given a₁ = 1, t₁ = 1, a₂ = 0.5, t₂ = 1.", "Read the total distance X = 1.75 m."],
+  hand: ["Phase 1: x₁ = ½·1·1² = 0.5 m, v₁ = 1·1 = 1 m/s.", "Phase 2: x₂ = 1·1 + ½·0.5·1² = 1.25 m.", "X = 0.5 + 1.25 = 1.75 m."],
+  checks: [{ kind: "setup", id: "phases:2", g: { a1: 1, t1: 1, a2: 0.5, t2: 1 }, z: ["v0"], t: "X", unit: "m", want: 1.75 }] });
+S("Dec 2025", 3, { app: "none", answer: "F",
+  read: [["“average acceleration in the time interval”", "a_avg = Δv/Δt, so it points the same way as Δv = v⃗₂ − v⃗₁"], ["figure: v⃗₁ points along +x, v⃗₂ along −y", "Δv = v⃗₂ − v⃗₁ has a −x part (from −v⃗₁) and a −y part (from v⃗₂)"]],
+  hand: ["Δv = (0, −v₂) − (v₁, 0) = (−v₁, −v₂): down and to the left.", "With equal-length arrows that is 45° down-left: direction F."] });
+S("Dec 2025", 4, { app: "full", answer: "C",
+  read: [["“R = ρl/A”", "only multiplication and division"], ["“uncertainties are independent”", "add the relative uncertainties in quadrature"]],
+  inApp: ["Uncertainty → Independent. Formula rho*l/A, uncertainties 1 %, 2 %, 2 % (any values).", "Relative uncertainty of the result: 3 %."],
+  hand: ["δR/R = √(1² + 2² + 2²) % = √9 % = 3 %."],
+  checks: [{ kind: "unc", f: "rho*l/A", inputs: { rho: { value: 1, rel: 0.01 }, l: { value: 1, rel: 0.02 }, A: { value: 1, rel: 0.02 } }, out: "rel", unit: "%", want: 3 }] });
+S("Dec 2025", 5, { app: "part", answer: "A,C,E",
+  read: [["“A reliable instrument, A”", "A is the reference: its mean is the true value and its spread is small"], ["systematic vs random", "systematic = the mean is off from A's mean; random = the spread (standard deviation) is larger than A's"]],
+  inApp: ["Uncertainty → Series: paste each data series and read mean and standard deviation.", "A: mean 1.12, s = 0.084. B: mean 1.23, s = 0.62. C: mean 1.10, s = 0.67."],
+  hand: ["Random: B and C both scatter far more than A (s ≈ 0.6 vs 0.08), so E is correct and F is wrong.", "Systematic: B's mean (1.23) is further from 1.12 than C's (1.10) is, so the key counts B as having the systematic error (A, C). Note that with only 5 points and s = 0.62 this offset is not statistically clear; the key still gives A + C + E."],
+  checks: [{ kind: "stats", series: "1.1 1.2 1.1 1.2 1.0", out: "mean", unit: "", want: 1.12 }, { kind: "stats", series: "1.1 1.2 1.1 1.2 1.0", out: "sd", unit: "", want: 0.0837 },
+    { kind: "stats", series: "1.8 0.73 0.42 1.5 1.7", out: "mean", unit: "", want: 1.23 }, { kind: "stats", series: "1.8 0.73 0.42 1.5 1.7", out: "sd", unit: "", want: 0.617 },
+    { kind: "stats", series: "1.05 2.2 0.40 1.25 0.60 0.50 1.7", out: "mean", unit: "", want: 1.10 }, { kind: "stats", series: "1.05 2.2 0.40 1.25 0.60 0.50 1.7", out: "sd", unit: "", want: 0.670 }] });
+S("Dec 2025", 6, { app: "none", answer: "B,E,G,H",
+  read: [["“rough, sloping surface”", "there is a normal force and a friction force"], ["“accelerates down the incline”", "it slides down, so kinetic friction points UP along the slope"], ["“pulled with a horizontal force F⃗”", "F⃗ itself (arrow G, horizontal to the left as in the figure)"]],
+  hand: ["Weight: straight down (E).", "Normal force: perpendicular to the slope, which rises to the right, so up and slightly left (H).", "Friction: along the slope, opposite the motion, so up the slope (B).", "Applied force: horizontal (G). Nothing else touches the box."] });
+S("Dec 2025", 7, { app: "full", answer: "B",
+  read: [["“stationary … 2 engines, each 200 kN … ignoring all other forces”", "net force 400 kN, constant, so constant acceleration from rest"], ["“speed of 280 km/h to take off”", "the end speed; the runway length is the distance needed to reach it"]],
+  inApp: ["Formula Finder. Situation: “Starts from rest”.", "Given m = 242 t, F_net = 400 kN, v = 280 km/h. Find Δx.", "Chain: a = F_net/m, then v² = v₀² + 2aΔx → Δx ≈ 1830 m."],
+  hand: ["a = 400 000 / 242 000 = 1.65 m/s².", "Δx = v²/(2a) = 77.8² / 3.31 ≈ 1830 m."],
+  checks: [{ kind: "finder", g: { m: 242000, Fnet: 400000, v: 280 / 3.6 }, c: ["from_rest", "const_acc"], t: "dx", unit: "m", want: 1830 }] });
+S("Dec 2025", 8, { app: "full", answer: "A",
+  read: [["“stops pedaling … rolls up a hill”", "the only forces doing work are gravity and the wind: an energy problem"], ["“45.0 km/h … 30.0 km/h … difference in altitude 5.00 m”", "start and end speed and height: K and U at both ends"], ["“work the wind has done”", "that is the non-conservative work W_nc in K_i + U_i + W_nc = K_f + U_f"]],
+  inApp: ["Formula Finder. Situation: “Potential energy: gravity near Earth only (mgh)”.", "Given m = 70 kg, v₀ = 45 km/h, v = 30 km/h, Δy = 5 m. Find W_nc.", "W_nc ≈ +399 J (positive: the tailwind pushes)."],
+  hand: ["ΔK = ½·70·(8.33² − 12.5²) = −3038 J. ΔU = 70·9.82·5 = 3437 J.", "W_wind = ΔK + ΔU = 399 J."],
+  checks: [{ kind: "finder", g: { m: 70, v0: 12.5, v: 30 / 3.6, dy: 5 }, c: ["pe_gravity", "no_rotation"], t: "Wnc", unit: "J", want: 399 }] });
+S("Dec 2025", 9, { app: "none", answer: "B,D,E,H",
+  read: [["“largest torque”", "τ = r × F: only the part of a force perpendicular to the radius turns the disk; a force through the centre or along a radius gives 0"]],
+  hand: ["Each tangential force at the rim gives RF. Both forces in a pair must turn the same way to add to 2RF.", "B: up on the left and down on the right both turn clockwise: 2RF.", "D: √2F at the top, at 45°, has a horizontal part F (tangential) → RF, plus F down on the right → RF: 2RF.", "E: F right at the top and F left at the bottom both turn clockwise: 2RF.", "H: F right at the top and F down on the right: 2RF.", "A, F, G: one force points through the centre (0), so only RF. C: the two forces cancel."] });
+S("Dec 2025", 10, { app: "full", answer: "C",
+  read: [["“freeze 1.00 liter of water from 20.0 °C”", "first cool to 0 °C (mcΔT), then freeze (mL_f)"], ["“refrigerator … P = 150 W, K_R = 2.50”", "K_R = Q_C/W, so the heat removed per second is K_R·P"]],
+  inApp: ["Formula Finder. Situations: “Heating/cooling and melting/freezing”, the refrigerator one.", "Given P, K_R, c, L_f, density 1000 kg/m³, V = 1 L, T₁ = 20 °C, T₂ = 0 °C. Find t ≈ 1114 s = 18.6 min."],
+  hand: ["Q = 1·4186·20 + 1·334 000 = 417 720 J.", "t = Q/(K_R·P) = 417 720/375 = 1114 s = 18.6 min."],
+  checks: [{ kind: "finder", g: { P: 150, KR: 2.5, c: 4186, Lf: 334000, dens: 1000, Vs: 0.001, T1: 293.15, T2: 273.15 }, c: ["heat_and_melt", "fridge_sample"], t: "t", unit: "min", want: 18.6 }] });
+S("Dec 2025", 11, { app: "full", answer: "C",
+  read: [["“sealed bag … ideal gas”", "same amount of gas, so pV/T is constant"], ["the two states", "p₁ = 1.0 atm, V₁ = 250 mL, T₁ = 10 °C; V₂ = 350 mL, T₂ = 22 °C (use kelvin!)"]],
+  inApp: ["Formula Finder. Given p₁, V₁, T₁, V₂, T₂ (units can be typed as printed). Find p₂ ≈ 0.74 atm."],
+  hand: ["p₂ = p₁·(V₁/V₂)·(T₂/T₁) = 1.0·(250/350)·(295.15/283.15) = 0.74 atm."],
+  checks: [{ kind: "finder", g: { p1: 101325, V1: 250e-6, T1: 283.15, V2: 350e-6, T2: 295.15 }, c: [], t: "p2", unit: "atm", want: 0.74 }] });
+S("Dec 2025", 12, { app: "none", answer: "A,F,I",
+  read: [["“identical containers … same temperature”", "same V and T: compare only n and the molar mass"], ["“5 moles H₂ … 10 moles O₂”", "H₂ is much lighter; B has twice the moles; both are diatomic"]],
+  hand: ["v_rms = √(3RT/M): smaller M → faster, so v_rms,A > v_rms,B (A).", "p = nRT/V: n_A < n_B → p_A < p_B (F).", "E_int = (5/2)nRT for both (diatomic): n_A < n_B → E_int,A < E_int,B (I)."] });
+S("Dec 2025", 13, { app: "none", answer: "A,E,I",
+  read: [["“ideal gas”", "E_int depends only on T"], ["isobaric / isothermal / adiabatic expansion", "what happens to T in each"]],
+  hand: ["Isobaric expansion: V up at constant p, so T = pV/(nR) rises: ΔE > 0 (A).", "Isothermal: T constant: ΔE = 0 (E).", "Adiabatic expansion: Q = 0 and the gas does work W > 0, so ΔE = −W < 0 (I)."] });
+S("Dec 2025", 14, { app: "none", answer: "A,C,E,F,G",
+  read: [["“heat pump … supplied with W, receives Q_C, delivers Q_H”, all > 0", "energy conservation: Q_H = Q_C + W"]],
+  hand: ["Q_H = Q_C + W with both positive, so Q_H > Q_C (A) and Q_H > W (C) always; B, D, H, I, J are impossible.", "Q_C and W can have any ratio, so Q_C > W, Q_C < W and Q_C = W can all happen (E, F, G)."] });
+S("Dec 2025", 15, { app: "none", answer: "A,D,E,G",
+  read: [["the pV figure: A bottom-left → B bottom-right → C top-right → D top-left", "a rectangle run counter-clockwise"]],
+  hand: ["Whole cycle: back to the start, so ΔE = 0 (A). Q and W are equal to each other but not 0 (area inside), so B, C are false.", "A → B: V grows: W_AB > 0 (D).", "B → C: p rises at constant V: T rises, W = 0, so Q = ΔE > 0 (E).", "D → A: p drops at constant V: T drops, heat leaves, ΔS < 0 (F false).", "Counter-clockwise: net work is done ON the gas, as in a refrigerator (G), not a heat engine (H)."] });
+S("Dec 2025", 16, { app: "full", answer: "B,H",
+  read: [["“starts from rest and falls h = 20 cm in t = 0.65 s … constant electric field”", "constant force → constant acceleration from rest; h and t are enough"]],
+  inApp: ["Formula Finder. Situation: “Starts from rest”.", "Given Δx = 20 cm, t = 0.65 s. Find a ≈ 0.95 m/s² and v ≈ 0.62 m/s."],
+  hand: ["h = ½at² → a = 2·0.20/0.65² = 0.95 m/s².", "v = at = 0.62 m/s."],
+  checks: [{ kind: "finder", g: { dx: 0.2, t: 0.65 }, c: ["from_rest", "const_acc"], t: "a", unit: "m/s²", want: 0.95 }, { kind: "finder", g: { dx: 0.2, t: 0.65 }, c: ["from_rest", "const_acc"], t: "v", unit: "m/s", want: 0.62 }] });
+S("Dec 2025", 17, { app: "none", answer: "B",
+  read: [["a = 0.95 m/s² (previous question), far below g", "something pushes the ball up: the electric force is upward"], ["“q = 0.13 mC”", "positive charge: the force is along E⃗"]],
+  hand: ["F_E = qE⃗ points up and q > 0, so E⃗ points up (B)."] });
+S("Dec 2025", 18, { app: "part", answer: "C",
+  read: [["ball falling with a < g", "Newton 2 downward: mg − qE = ma"]],
+  inApp: ["Formula Finder gives a = 0.95 m/s² (as in Q16)."],
+  hand: ["E = m(g − a)/q = 0.053·(9.82 − 0.95)/0.13·10⁻³ ≈ 3.6·10³ V/m = 3.6 kV/m."],
+  checks: [{ kind: "finder", g: { dx: 0.2, t: 0.65 }, c: ["from_rest", "const_acc"], t: "a", unit: "m/s²", want: 0.947 }, { kind: "calc", f: "0.053*(9.82-2*0.2/0.65**2)/0.13e-3/1000", unit: "kV/m", want: 3.6 }] });
+S("Dec 2025", 19, { app: "none", answer: "C,D,F",
+  read: [["figure: +q at the top, −q at the two lower corners, point in the centre", "all three are the same distance r from the centre"]],
+  hand: ["V = kq/r − kq/r − kq/r = −kq/r < 0 (A false).", "E from +q points away from it (down); from each −q towards it (down-left, down-right); the sideways parts cancel, so E points down (C) and is not zero (B false).", "A negative charge there has U = (−q′)V > 0, so bringing it in from infinity (U = 0) takes W > 0 (D).", "Force on a negative charge is opposite E: up (F)."] });
+S("Dec 2025", 20, { app: "none", answer: "D",
+  read: [["figure: wire 1 (left, 7 A up), wire 2 (right, 13 A up), wire 3 (top, 5 A right), wire 4 (bottom, unknown)", "all at the same distance from x, so B ∝ I and only directions matter"]],
+  hand: ["Right-hand rule at x: wire 1 → into the page (7), wire 2 → out (13), wire 3 → into (5). Net: 13 − 7 − 5 = 1 unit out of the page.", "Wire 4 must give 1 unit into the page at a point above it: current to the left. 1 A left (D)."] });
+S("Dec 2025", 21, { app: "none", answer: "A,D",
+  read: [["“B⃗₁ into the plane”, path bends left in the lower square", "F = qv⃗ × B⃗ points left there"], ["the path turns the other way in the upper square", "B⃗₂ has the opposite direction of B⃗₁"]],
+  hand: ["v⃗ up × B⃗ into the page = left. The path bends left, so q > 0 (A).", "In the upper square the bend reverses, so B⃗₂ points out of the plane (D)."] });
+S("Dec 2025", 22, { app: "none", answer: "C",
+  read: [["circular motion in a B-field", "qvB = mv²/r → r = mv/(|q|B): a stronger field bends more tightly"]],
+  hand: ["Same particle, same speed (B does no work). The curve in the B₂ square is much tighter (smaller r) than in B₁, so |B⃗₁| < |B⃗₂| (C)."] });
+S("Dec 2025", 23, { app: "none", answer: "B,D",
+  read: [["“B into the plane … increases with time”", "flux into the page grows; Lenz: the induced current opposes it"], ["emf = dΦ/dt = a²·dB/dt", "emf depends on the area, not on R"]],
+  hand: ["Opposing an increasing inward flux needs a field out of the page inside the loop: counter-clockwise current (B).", "Doubling a gives 4× the area, so 4× the emf (D). R changes the current, not the emf (E, F false)."] });
+S("Dec 2025", 24, { app: "full", answer: "C",
+  read: [["“B(t) = (0.21 T)·(2 + ωt), ω = 6.0 s⁻¹”", "B grows linearly: dB/dt = 0.21·6.0 = 1.26 T/s, the same at every t"], ["“side 10.0 cm … R = 35.0 mΩ”", "emf = a²·dB/dt, then Ohm: I = emf/R"]],
+  inApp: ["Formula Finder. Situations: “Square loop”, “Uniform magnetic field over the loop”, “Single loop (N = 1)”.", "Given side 10 cm, ΔB = 1.26 T, Δt = 1 s, R = 35 mΩ, and angle θ = 0 (B is perpendicular to the loop, along its normal).", "Find the current I ≈ 360 mA."],
+  hand: ["emf = 0.10²·1.26 = 0.0126 V.", "I = 0.0126/0.035 = 0.36 A = 360 mA."],
+  checks: [{ kind: "finder", g: { sq: 0.1, dB: 1.26, t: 1, Rres: 0.035, thn: 0 }, c: ["square_loop", "uniform_B", "single_loop"], t: "Icur", unit: "mA", want: 360 }] });

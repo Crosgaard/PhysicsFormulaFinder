@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Uncertainty · Physics 10060</title>
+<link rel="stylesheet" href="style.css">
+<script>if (sessionStorage.getItem("ff-cover")) document.documentElement.classList.add("arriving");</script>
+</head>
+<body class="g-check">
+<script>if (document.documentElement.classList.contains("arriving")) { const s = sessionStorage.getItem("ff-skelhtml"); if (s) document.write(s); }</script>
+<header class="top"><div class="brand">Physics <span>10060</span></div><div class="navgrp solve"><div><a href="index.html">Formula Finder</a><a href="motion.html">Setups &amp; Motion</a><a href="cycle.html">pV Cycle</a><a href="vectors.html">Vectors &amp; Fields</a></div></div><div class="navgrp check"><div><a href="uncertainty.html" class="on">Uncertainty</a></div></div><div class="navgrp study"><div><a href="exams.html">Past Exams</a><a href="graphs.html">Graphs</a></div></div></header>
+<main class="page">
+<div class="tabs" data-for="u">
+  <button data-tab="prop" class="on">Propagation</button>
+  <button data-tab="series">Measurement Series</button>
+  <button data-tab="two">Two Measurements</button>
+</div>
+
+<section data-pane="prop" data-of="u">
+  <div class="row" style="margin-bottom:12px">
+    <span class="eq">y =</span>
+    <input type="text" id="uExpr" style="width:340px;font-size:15px" placeholder="rho*l/A   ·   sqrt(2*h/g)   ·   (L/t1 + L/t2)/2"
+      data-tip="* / ^ sqrt() sin() cos() exp() ln() pi">
+    <span class="seg" id="uMode">
+      <button data-m="independent" class="on" data-tip="δy = √( Σ (∂y/∂x · δx)² )<br>Inputs measured separately">Independent</button>
+      <button data-m="dependent" data-tip="δy = Σ |∂y/∂x · δx|<br>Worst case">Dependent</button>
+    </span>
+  </div>
+  <div class="cols">
+    <table class="t" id="uVars"></table>
+    <div style="min-width:320px">
+      <div id="uOut"></div>
+    </div>
+  </div>
+</section>
+
+<section data-pane="series" data-of="u" class="hidden">
+  <div class="cols">
+    <div>
+      <h3 style="margin-top:0">Measurements</h3>
+      <textarea id="sData" rows="6" style="width:260px" placeholder="20.1 20.2 20.5 19.8"></textarea>
+      <h3>New value to compare</h3>
+      <input type="text" id="sX" placeholder="20.6" style="width:120px">
+    </div>
+    <div id="sOut" style="min-width:340px"></div>
+  </div>
+</section>
+
+<section data-pane="two" data-of="u" class="hidden">
+  <table class="t">
+    <tr><th></th><th>value</th><th>± uncertainty</th></tr>
+    <tr><td class="sym">x₁</td><td><input type="text" id="c1"></td><td><input type="text" id="cd1"></td></tr>
+    <tr><td class="sym">x₂</td><td><input type="text" id="c2"></td><td><input type="text" id="cd2"></td></tr>
+  </table>
+  <div id="cOut" style="max-width:520px"></div>
+</section>
+</main>
+<script src="ui.js"></script>
+<script src="engine.js"></script>
+<script src="uncertainty.js"></script>
+<script>
+(function () {
+  const E = window.FormulaEngine;
+  const U = window.Uncertainty;
+  const $ = (id) => document.getElementById(id);
+  const esc = UI.esc;
+  const fmt = (x) => UI.num(x);
+  const numOrNull = (x) => (x === undefined || String(x).trim() === "" ? null : Number(String(x).replace(",", ".")));
+  const uIn = {};
+  let mode = "independent";
+  UI.tabs(document);
+
+  function renderUncVars() {
+    let names = [];
+    if (!$("uExpr").value.trim()) { $("uExpr").style.borderColor = ""; $("uVars").innerHTML = ""; return "empty"; }
+    try { names = [...E.collectVars(E.parseExpression($("uExpr").value))].filter((n) => n !== "pi"); $("uExpr").style.borderColor = ""; }
+    catch (e) { $("uExpr").style.borderColor = "var(--bad)"; $("uVars").innerHTML = ""; return false; }
+    $("uVars").innerHTML = "<tr><th></th><th>value</th><th>± absolute</th><th>or ± %</th></tr>" + names.map((n) => {
+      const v = uIn[n] || {};
+      const cell = (k) => '<td><input type="text" data-u="' + esc(n) + '" data-k="' + k + '" value="' + esc(v[k] ?? "") + '"></td>';
+      return '<tr><td class="sym">' + esc(n) + "</td>" + cell("value") + cell("abs") + cell("pct") + "</tr>";
+    }).join("");
+    return true;
+  }
+  function renderUnc(ok) {
+    if (ok === undefined && !$("uExpr").value.trim()) ok = "empty";
+    if (ok === "empty") { $("uOut").innerHTML = ""; return; }
+    if (ok === false) { $("uOut").innerHTML = '<div class="card bad">Can\'t read the formula.</div>'; return; }
+    let out = "";
+    try {
+      const inputs = {};
+      for (const n in uIn) inputs[n] = { value: numOrNull(uIn[n].value), abs: numOrNull(uIn[n].abs), rel: numOrNull(uIn[n].pct) === null ? null : numOrNull(uIn[n].pct) / 100 };
+      const r = U.propagate($("uExpr").value, inputs, mode, { pi: Math.PI });
+      out += '<div class="card answer"><div class="label">Result</div><div class="eq big final">y = <span class="val">' + fmt(r.value) + " ± " + fmt(r.delta) + '</span></div><div class="muted">relative ' + fmt(r.rel * 100) + " %</div></div>";
+      out += '<table class="t"><tr><th></th><th>∂y/∂x</th><th data-tip="This input\'s share of δy">|∂y/∂x · δx|</th></tr>' +
+        r.terms.map((t) => '<tr><td class="sym">' + esc(t.name) + "</td><td>" + fmt(t.partial) + "</td><td>" + fmt(t.contrib) + "</td></tr>").join("") + "</table>";
+      if (r.assumedOne.length) out += '<div class="card" style="border-color:var(--main-line);background:var(--main-soft)">No value for ' + r.assumedOne.map(esc).join(", ") + ': 1 used. Only valid for the % uncertainty of a product, quotient or power.</div>';
+    } catch (e) { out = '<div class="card bad">' + esc(e.message) + "</div>"; }
+    $("uOut").innerHTML = out;
+  }
+  function renderSeries() {
+    const xs = U.parseSeries($("sData").value);
+    if (xs.length < 2) { $("sOut").innerHTML = xs.length ? '<p class="muted">At least two numbers.</p>' : ""; return; }
+    const st = U.stats(xs);
+    let h = '<table class="t">' +
+      '<tr><td>n</td><td class="val">' + st.n + "</td></tr>" +
+      '<tr><td>mean <span class="sym">x̄</span></td><td class="val">' + fmt(st.mean) + "</td></tr>" +
+      '<tr><td>standard deviation <span class="sym">δx</span></td><td class="val">' + fmt(st.sd) + "</td></tr>" +
+      '<tr><td data-tip="δx̄ = δx / √n">std. deviation of the mean <span class="sym">δx̄</span></td><td class="val">' + fmt(st.sdom) + "</td></tr></table>";
+    const x = numOrNull($("sX").value);
+    if (x !== null) { const z = U.stdScore(x, st.mean, st.sd); h += '<div class="card answer"><div class="label">New value</div><div data-tip="(x − x̄) / δx">std score = <span class="val">' + fmt(z) + "</span></div><b>" + U.verdict(z) + "</b></div>"; }
+    $("sOut").innerHTML = h;
+  }
+  function renderTwo() {
+    const c = ["c1", "cd1", "c2", "cd2"].map((id) => numOrNull($(id).value));
+    if (c.every((x) => x !== null)) { const z = U.compareTwo(c[0], c[1], c[2], c[3]); $("cOut").innerHTML = '<div class="card answer"><div class="eq">(x₁ − x₂) / √(δ₁² + δ₂²) = <span class="val">' + fmt(z) + "</span></div><b>" + U.verdict(z) + "</b></div>"; }
+    else $("cOut").innerHTML = "";
+  }
+  $("uExpr").addEventListener("input", () => renderUnc(renderUncVars()));
+  $("uMode").addEventListener("click", (e) => {
+    const b = e.target.closest("button[data-m]"); if (!b) return;
+    mode = b.dataset.m;
+    $("uMode").querySelectorAll("button").forEach((x) => x.classList.toggle("on", x === b));
+    renderUnc();
+  });
+  $("uVars").addEventListener("input", (e) => { const t = e.target; if (!t.dataset.u) return; (uIn[t.dataset.u] = uIn[t.dataset.u] || {})[t.dataset.k] = t.value; renderUnc(); });
+  ["sData", "sX"].forEach((id) => $(id).addEventListener("input", renderSeries));
+  ["c1", "cd1", "c2", "cd2"].forEach((id) => $(id).addEventListener("input", renderTwo));
+  renderUnc(renderUncVars());
+  renderSeries();
+  renderTwo();
+})();
+</script>
+</body>
+</html>

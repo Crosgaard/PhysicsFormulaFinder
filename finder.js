@@ -1,0 +1,369 @@
+// Formula Finder page: state, rendering of the topic/item columns, the known-quantities box and the results.
+(function () {
+  const E = window.FormulaEngine, A = window.FormulaAlgebra, Un = window.Units, esc = UI.esc;
+  const model = E.buildModel(window.PHYS_DATA);
+  const $ = (id) => document.getElementById(id);
+  const state = JSON.parse(localStorage.getItem("ff-state") || '{"givens":[],"conds":[],"target":""}');
+  state.vals = state.vals || {}; state.outUnit = state.outUnit || {};
+  { // quantities merged on 2026-12-19 (h_i = y0, h_f = y, l = d, V0 = V1, thermal ΔV = ΔV); drop ids that no longer exist
+    const MERGED = { hi: "y0", hf: "y", l: "d", V0: "V1", dVx: "dV" }, ok = (id) => model.vars.has(id);
+    const fix = (id) => MERGED[id] || id;
+    state.givens = [...new Set((state.givens || []).map(fix))].filter(ok);
+    state.target = state.target && !state.target.startsWith("group:") ? (ok(fix(state.target)) ? fix(state.target) : "") : state.target;
+    for (const k of Object.keys(state.vals)) if (MERGED[k]) { state.vals[MERGED[k]] = state.vals[k]; delete state.vals[k]; }
+  }
+  const save = () => localStorage.setItem("ff-state", JSON.stringify(state));
+
+  const DOMAIN = { "Kinematics": "mech", "Circular motion & rotation": "mech", "Forces": "mech", "Flywheels & materials": "mech", "Work & energy": "mech", "Momentum & collisions": "mech", "Gravitation": "mech",
+    "Heat": "heat", "Gases": "heat", "Heat engines & heat pumps": "heat", "Electric charges & fields": "em", "Current & resistance": "em", "Magnetism": "em", "Induction": "em" };
+  const DNAME = { mech: "Mechanics", heat: "Heat & gases", em: "Electricity & magnetism" };
+  // plain unit drop-down: SI unit first (value ""), then common alternatives
+  function unitSel(attrs, v, cur) {
+    const si = v.unit === "1" ? "" : v.unit;
+    // every unit (SI one included) from smallest to largest, by what 1 of it is in SI
+    const list = Un.choices(v.unit, model.data.units, cur);
+    return '<select class="usel" ' + attrs + '>' + list.map((u) => '<option value="' + (u === si ? "" : esc(u)) + '"' + ((u === si ? !cur || cur === si : u === cur) ? " selected" : "") + ">" + esc(u || "–") + "</option>").join("") + "</select>";
+  }
+  const short = (v) => { const m = v.name.match(/^(.*?)\s*\((.*)\)\s*$/); if (!m) return v.name; const k = m[2].match(/^(initial|final|state \d)/); return k ? m[1] + ", " + k[1] : m[1]; };
+  const cShort = (c) => c.label.replace(/\s*\(.*\)\s*$/, "");
+  const cTip = (c) => (cShort(c) === c.label ? "" : ' data-tip="' + esc(c.label) + '"');
+  // Pairs of situations that can't both hold: used only to hide suggestions.
+  const EXCL = [["projectile", "free_fall", "const_vel"], ["horizontal_launch", "free_fall", "const_vel"], ["lands_y0", "free_fall", "const_vel"], ["same_height", "free_fall", "const_vel"],
+    ["const_vel", "from_rest", "ends_at_rest", "const_acc"], ["ends_at_rest", "projectile", "horizontal_launch"],
+    ["pe_gravity", "pe_spring", "pe_grav_spring", "pe_newton", "pe_electric"], ["no_rotation", "rolling", "pure_rotation"], ["no_nc", "friction_only"],
+    ["shape_point", "shape_disk", "shape_solid_sphere", "shape_hollow_sphere", "shape_rod"], ["elastic", "perfectly_inelastic"], ["obj2_rest", "both_rest"],
+    ["no_phase", "melting", "boiling", "heat_and_melt", "heat_and_boil"], ["monatomic", "diatomic"], ["isochoric", "isobaric", "isothermal", "adiabatic"],
+    ["e_point", "e_line", "e_plane"], ["src_wire", "src_loop_center", "src_loop_axis", "src_solenoid", "src_toroid"], ["square_loop", "circular_loop"]];
+  const clashes = (a, b) => EXCL.some((g) => g.includes(a) && g.includes(b));
+  const plain = (s) => String(s).replace(/<[^>]+>/g, "");
+  const tipVar = (v) => esc(v.name) + " · " + esc(v.unit === "1" ? "no unit" : v.unit);
+  const symLink = (id) => { const v = model.vars.get(id); return '<a class="sym" data-target="' + id + '">' + v.sym + "</a>"; };
+  const fmtN = (x) => UI.num(x);
+  const groups = (items) => { const m = new Map(); items.forEach((x) => { if (!m.has(x.group)) m.set(x.group, []); m.get(x.group).push(x); }); return m; };
+
+  // ---------- left: picker ----------
+  const ORDER = { mech: 0, heat: 1, em: 2 };
+  const VG = new Map([...groups(window.PHYS_DATA.variables)].sort((a, b) => ORDER[DOMAIN[a[0]] || "mech"] - ORDER[DOMAIN[b[0]] || "mech"]));
+  const corder = (id) => { const i = window.APP_MAP.CORDER.indexOf(id); return i < 0 ? 999 : i; };
+  const CG = groups([...window.PHYS_DATA.conditions].filter((c) => !window.APP_MAP.IMPLIED.includes(c.id)).sort((a, b) => corder(a.id) - corder(b.id)));
+  state.topic = state.topic || "Kinematics";
+  const nameHTML = (n) => esc(n.replace(/\s*\(.*\)\s*$/, ""));
+  const fullTip = (n, unit) => (/\(.*\)\s*$/.test(n) || unit ? ' data-tip="' + esc(n) + (unit ? " · " + esc(unit) : "") + '"' : "");
+  const varRow = (v) => { const by = condSets().get(v.id); return '<label class="pick' + (state.givens.includes(v.id) ? " on" : "") + (by ? " off" : "") + '"' + (by ? ' data-tip="Filled in by “' + esc(cShort(model.conds.get(by))) + '”. Change it under Known."' : /\(.*\)\s*$/.test(v.name) ? fullTip(v.name, "") : "") + '><input type="checkbox" data-var="' + v.id + '"' + (by ? " disabled" : "") + (state.givens.includes(v.id) ? " checked" : "") + '><span class="sym">' + v.sym + "</span><span>" + nameHTML(v.name) + '</span><span class="u">' + esc(v.unit === "1" ? "" : v.unit) + "</span></label>"; };
+  const offBy = (id) => window.PHYS_DATA.conditions.find((o) => state.conds.includes(o.id) && o.excl.includes(id));
+  const condRow = (c) => { const off = offBy(c.id); return '<label class="pick cond' + (window.APP_MAP.REQUIRES[c.id] ? " sub" : "") + (state.conds.includes(c.id) ? " on" : "") + (off ? " off" : "") + '"' + fullTip(off ? c.label + " — not used together with “" + off.label + "”" : c.label, "") + '><input type="checkbox" data-cond="' + c.id + '"' + (state.conds.includes(c.id) ? " checked" : "") + "><span>" + nameHTML(c.label) + "</span></label>"; };
+  function buildPicker() {
+    // each category title is itself selectable (= everything in that category)
+    let o = '<option value="">Choose a quantity…</option>';
+    for (const [g, list] of VG) o += '<option class="cat" value="group:' + esc(g) + '">' + esc(UI.tc(g)) + "</option>" + list.map((v) => '<option value="' + v.id + '">' + plain(v.sym) + " · " + esc(plain(v.name)) + (v.unit === "1" ? "" : " [" + esc(v.unit) + "]") + "</option>").join("");
+    $("target").innerHTML = o;
+  }
+  function renderTopics() {
+    let h = "", last = "";
+    for (const [g, list] of VG) {
+      const d = DOMAIN[g] || "mech";
+      if (d !== last) { h += '<li class="domain">' + UI.tc(DNAME[d]) + "</li>"; last = d; }
+      const n = list.filter((v) => state.givens.includes(v.id)).length + (CG.get(g) || []).filter((c) => state.conds.includes(c.id)).length;
+      h += '<li data-topic="' + esc(g) + '"' + (state.topic === g && !$("q").value.trim() ? ' class="on"' : "") + ">" + esc(UI.tc(g)) + (n ? '<span class="cnt">' + n + "</span>" : "") + "</li>";
+    }
+    h += '<li class="domain">Reference</li><li data-topic="__const"' + (state.topic === "__const" && !$("q").value.trim() ? ' class="on"' : "") + ">Constants</li>";
+    $("topics").innerHTML = h;
+  }
+  // ---- situations: tick/untick with the rules in mapping.js (one per SWAP group, refinements need their parent).
+  //      IMPLIED ones (constant a, no rotation) are never shown: they are added for the engine unless a clashing one is ticked ----
+  const COND = (id) => window.PHYS_DATA.conditions.find((c) => c.id === id);
+  const clashC = (a, b) => a !== b && (window.APP_MAP.SWAP.some((g) => g.includes(a) && g.includes(b)) || COND(a).excl.includes(b) || COND(b).excl.includes(a));
+  function setCond(id, on) {
+    const M = window.APP_MAP;
+    if (on) {
+      const add = [id]; if (M.REQUIRES[id]) add.push(M.REQUIRES[id]);
+      state.conds = [...state.conds.filter((x) => !add.some((a) => clashC(a, x))), ...add.filter((a) => !state.conds.includes(a))];
+      for (const a of add) for (const v of Object.keys(model.conds.get(a).sets)) { state.givens = state.givens.filter((x) => x !== v); delete state.vals[v]; }
+    } else state.conds = state.conds.filter((x) => x !== id && M.REQUIRES[x] !== id);
+    normConds();
+  }
+  function normConds() {
+    const M = window.APP_MAP; state.cvals = state.cvals || {};
+    state.conds = state.conds.filter((c) => !M.IMPLIED.includes(c) && (!M.REQUIRES[c] || state.conds.includes(M.REQUIRES[c])));
+    const cs = condSets(); for (const id of Object.keys(state.cvals)) if (!cs.has(id)) delete state.cvals[id];
+  }
+  // values filled in by ticked situations (v₀ = 0, a = −g …): shown apart from your givens, editable, and not selectable as givens
+  const condSets = () => { const m = new Map(); for (const c of state.conds) for (const id of Object.keys(model.conds.get(c).sets)) if (!m.has(id)) m.set(id, c); return m; };
+  const effConds = () => [...state.conds, ...window.APP_MAP.IMPLIED.filter((a) => !state.conds.some((x) => clashC(a, x)))];
+  const MAP = window.APP_MAP, STOP = new Set(["which", "where", "there", "their", "these", "about", "after", "before", "being", "other", "while", "until", "under", "above", "below", "between", "following", "assume", "given", "value", "what", "object", "statement", "statements", "correct"]);
+  // copy the answer (full precision, in the unit picked under "in") to paste into Python or another page
+  const copyBtn = (vals, ou, v) => { let xs = vals; try { if (ou) xs = vals.map((x) => Un.fromSI(x, ou, v.unit, model.data.units, Un.isAbsTemp(v))); } catch (e) { /* SI */ }
+    return '<button class="link copy" data-copy="' + esc(xs.map((x) => String(+x.toPrecision(10))).join(", ")) + '" data-tip="Copy the number">Copy</button>'; };
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-copy]"); if (!b) return;
+    const txt = b.dataset.copy, done = () => { b.textContent = "Copied"; setTimeout(() => (b.textContent = "Copy"), 1200); };
+    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(txt).then(done, () => {});
+    else { const t = document.createElement("textarea"); t.value = txt; document.body.appendChild(t); t.select(); try { document.execCommand("copy"); done(); } catch (er) { /* none */ } t.remove(); }
+  });
+  const routeRow = (r) => '<a class="route" href="' + r.id + '"><span>' + esc(r.label) + '</span><span class="small muted">' + esc(r.why) + "</span></a>";
+  // a topic's quantities in its sub-groups (mapping.js SUB), most used first; the rest under "Other"
+  function subRows(g) {
+    const subs = MAP.SUB[g], all = VG.get(g) || [];
+    if (!subs) return all.map(varRow).join("");
+    const listed = new Set(subs.flatMap((x) => x[1]));
+    const rest = all.filter((v) => !listed.has(v.id));
+    return subs.map(([name, ids]) => '<h4 class="sub">' + esc(name) + "</h4>" + ids.map((id) => varRow(model.vars.get(id))).join("")).join("") + (rest.length ? '<h4 class="sub">Other</h4>' + rest.map(varRow).join("") : "");
+  }
+  function renderItems() {
+    const s = $("q").value.trim().toLowerCase();
+    let h = "";
+    if (s) {
+      // words from the question: synonyms add quantities, routes point to the page that solves that kind of question
+      const words = s.split(/[\s,.;:!?]+/).filter((w) => w.length > 2);
+      const syn = new Set(); for (const [k, ids] of Object.entries(MAP.SYN)) if (s.includes(k) || (!k.includes(" ") && words.some((w) => k.startsWith(w)))) ids.forEach((i) => syn.add(i));
+      const vs = window.PHYS_DATA.variables.filter((v) => syn.has(v.id) || (v.name + " " + v.id + " " + v.unit + " " + plain(v.sym)).toLowerCase().includes(s));
+      const csyn = new Set(); for (const [k, ids] of Object.entries(MAP.CSYN)) if (s.includes(k)) ids.forEach((i) => csyn.add(i));
+      const cs = window.PHYS_DATA.conditions.filter((c) => !MAP.IMPLIED.includes(c.id) && (csyn.has(c.id) || c.label.toLowerCase().includes(s) || (words.length <= 3 && words.some((w) => w.length > 4 && !STOP.has(w) && c.label.toLowerCase().includes(w)))));
+      const rs = MAP.ROUTES.filter((r) => r.keys.some((k) => s.includes(k) || (s.length > 2 && k.startsWith(s))));
+      h = "<h2>Search</h2>" + (rs.length ? "<h3>Solve it on</h3>" + rs.map(routeRow).join("") : "") + (cs.length ? "<h3>Situation</h3>" + cs.map(condRow).join("") : "") + (vs.length ? "<h3>Quantities</h3>" + vs.map(varRow).join("") : "") + (vs.length || cs.length || rs.length ? "" : '<p class="muted">No match</p>');
+    } else if (state.topic === "__const") {
+      h = '<h2>Constants</h2><table class="t">' + window.PHYS_DATA.constants.filter((c) => c.id !== "pi").map((c) => '<tr><td class="sym">' + c.sym + "</td><td>" + esc(c.name.charAt(0).toUpperCase() + c.name.slice(1)) + '<div class="small muted">' + c.value + " " + esc(c.unit) + "</div></td></tr>").join("") + "</table>";
+    } else {
+      const g = state.topic;
+      const rs = MAP.ROUTES.filter((r) => r.topics.includes(g));
+      h = "<h2>" + esc(UI.tc(g)) + "</h2>" + (rs.length ? '<div class="chips"><span class="small muted">Also on:</span>' + rs.map((r) => '<a class="chip" href="' + r.id + '" data-tip="' + esc(r.label + ": " + r.why) + '">' + esc(r.label.replace(/^Setups & Motion → /, "")) + "</a>").join("") + "</div>" : "") + (CG.has(g) ? "<h3>Situation</h3>" + CG.get(g).filter((c) => !MAP.REQUIRES[c.id] || state.conds.includes(MAP.REQUIRES[c.id])).map(condRow).join("") + "<h3>Quantities</h3>" : "") + subRows(g);
+    }
+    // same topic or search: situations that appear (Projectile's special cases) slide out and the rows below move down;
+    // a new topic or search only records positions (the column has its own slide)
+    const el = $("items"), ctx = (state.topic || "") + "|" + s, same = ctx === el._ctx; el._ctx = ctx;
+    if (same && el._html === h) return;
+    el._html = h; el.innerHTML = h; UI.pop(el, { seed: !same });
+  }
+  function syncPicker() {
+    renderTopics(); renderItems();
+    $("target").value = state.target || "";
+    const o = $("target").selectedOptions[0];
+    $("ddBtn").textContent = o ? o.textContent : "Choose a quantity…";
+    $("ddBtn").classList.toggle("set", !!state.target);
+  }
+  // themed drop-down for Find (the native one can't be coloured)
+  $("ddBtn").addEventListener("click", (e) => {
+    e.stopPropagation();
+    const L = $("ddList");
+    if (!L.classList.toggle("hidden")) {
+      L.innerHTML = [...$("target").options].map((o) => '<div class="dd-i' + (o.className === "cat" ? " cat" : o.value === "" ? " none" : "") + (o.value === (state.target || "") ? " on" : "") + '" data-v="' + esc(o.value) + '">' + esc(o.textContent) + "</div>").join("");
+      const on = L.querySelector(".on"); if (on) on.scrollIntoView({ block: "center" });
+    }
+  });
+  $("ddList").addEventListener("click", (e) => { const i = e.target.closest(".dd-i"); if (!i) return; e.stopPropagation(); $("ddList").classList.add("hidden"); setTarget(i.dataset.v); });
+  document.addEventListener("click", (e) => { if (!e.target.closest("#dd")) $("ddList").classList.add("hidden"); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") $("ddList").classList.add("hidden"); });
+
+  // ---------- left: what you know ----------
+  function renderGiven() {
+    const el = $("given"), had = el.classList.contains("hidden") ? 0 : el.querySelectorAll(".g, .chip").length;
+    UI.morph(el, drawGiven, had > 0 && state.givens.length + state.conds.length === 0);
+  }
+  function drawGiven() {
+    const el = $("given");
+    el.classList.toggle("hidden", !state.givens.length && !state.conds.length);
+    let h = "";
+    for (const id of state.givens) {
+      const v = model.vars.get(id), e = state.vals[id] || {}, dl = "dl-" + v.unit.replace(/[^a-zA-Z0-9]/g, "_");
+      h += '<div class="g"><div class="nm"><span class="sym">' + v.sym + "</span>" + esc(short(v)) + '<button class="link" data-rm="' + id + '" data-tip="Remove">×</button></div>' +
+        '<div class="in"><input data-val="' + id + '" data-f="v" value="' + esc(e.v || "") + '" placeholder="value">' + unitSel('data-val="' + id + '" data-f="u"', v, e.u) + '</div>' +
+        '<div class="si" id="si-' + id + '"></div><button class="link clr" data-clr="' + id + '"' + (e.v || e.u ? "" : " hidden") + '>clear</button></div>';
+    }
+    for (const [id, c] of condSets()) {
+      const v = model.vars.get(id), dv = model.conds.get(c).sets[id], cur = (state.cvals || {})[id];
+      h += '<div class="g fromsit"><div class="nm"><span class="sym">' + v.sym + "</span>" + esc(short(v)) + '<span class="from">from ' + esc(cShort(model.conds.get(c))) + '</span></div>' +
+        '<div class="in"><input data-cval="' + id + '" value="' + esc(cur !== undefined ? cur : String(+dv.toPrecision(6))) + '"><span class="u">' + esc(v.unit === "1" ? "" : v.unit) + "</span></div></div>";
+    }
+    if (state.conds.length) h += '<div class="chips">' + state.conds.map((c) => '<span class="chip">' + esc(cShort(model.conds.get(c))) + '<button data-rmcond="' + c + '">×</button></span>').join("") + "</div>";
+    el.innerHTML = h;
+    $("clear").classList.toggle("hidden", !state.givens.length && !state.conds.length);
+    UI.pop(el);
+  }
+  let siVals = {}, nums = new Map();
+  function siValues() {
+    siVals = {};
+    for (const id of state.givens) {
+      const v = model.vars.get(id), e = state.vals[id] || {}, cell = $("si-" + id);
+      let msg = "", bad = false;
+      if (e.v !== undefined && String(e.v).trim() !== "") {
+        const x = Un.parseNumber(e.v);
+        if (!Number.isFinite(x)) { msg = "not a number"; bad = true; }
+        else try { siVals[id] = Un.toSI(x, e.u, v.unit, model.data.units, Un.isAbsTemp(v)); if (e.u && e.u.trim() && e.u.trim() !== v.unit) msg = "= " + fmtN(siVals[id]) + " " + v.unit; } catch (err) { msg = err.message; bad = true; }
+      }
+      if (cell) { cell.textContent = msg; cell.classList.toggle("bad", bad); }
+    }
+  }
+  const numHTML = (id) => {
+    const n = nums.get(id), v = model.vars.get(id);
+    if (!n || v.isConst) return "";
+    if (n.none) return ' <span class="val two" data-tip="No real value: check the signs (e.g. Δy &lt; 0 when falling) and the numbers">no real value</span>';
+    return ' <span class="val">= ' + n.vals.map(fmtN).join(" or ") + " " + (v.unit === "1" ? "" : v.unit) + "</span>";
+  };
+
+  // ---------- right ----------
+  const tags = (f, noCond) => (f.src === "fixed" ? '<span class="tag fixed" data-tip="The booklet has a typo here; this is the corrected form">corrected</span>' : f.src === "added" ? '<span class="tag added" data-tip="Follows directly from the booklet but isn\'t written there">not in booklet</span>' : f.src === "slides" ? '<span class="tag added" data-tip="From the theme-week lecture slides">slides</span>' : "") +
+    (noCond ? "" : f.cond.map((c) => '<span class="tag cond">' + esc(model.conds.get(c).label) + "</span>").join(""));
+  const fInfo = (f, extra) => '<span class="info" data-tip="' + esc("Booklet: " + f.sec + (f.note ? "<br>" + f.note : "") + (extra || "")).replace(/&lt;br&gt;/g, "<br>") + '">i</span>';
+  function isoForms(fid, id) { try { return A.isolatedForms(model, fid, id); } catch (e) { return []; } }
+
+  function generalCard(r, id) {
+    let g; try { g = A.generalFormula(model, r, id); } catch (e) { g = { variants: [] }; }
+    const v = model.vars.get(id), n = nums.get(id);
+    let h = '<div class="card answer"><div class="row"><span class="label">Answer</span><span style="flex:1"></span>';
+    if (g.variants.length) h += '<span class="verified" data-tip="Checked with random numbers against all ' + g.variants[0].formulas.length + ' formulas in the chain">✓ verified</span><button class="link" data-sympy="' + id + '" data-tip="Copy as a SymPy cell">SymPy</button>';
+    h += "</div>";
+    if (g.variants.length) h += g.variants.map((x) => '<div class="eq big">' + v.sym + " = " + E.render(x.ast, model.sym) + "</div>").join("");
+    else h += '<div class="muted">No single formula passed the check here. The steps below still hold.</div>';
+    if (n && !n.none) {
+      let agree = null;
+      try {
+        const env = Object.assign({}, siVals); for (const c of model.data.constants) env[c.id] = c.value;
+        for (const [cid, k] of r.known) if (k.how === "condition") env[cid] = k.value;
+        const gv = g.variants.map((x) => { try { return E.evaluate(x.ast, env); } catch (e) { return NaN; } }).filter(Number.isFinite);
+        if (gv.length) agree = n.vals.every((x) => gv.some((y) => Math.abs(x - y) <= 1e-6 * Math.max(Math.abs(x), Math.abs(y), 1e-300)));
+      } catch (e) { /* none */ }
+      const ou = state.outUnit[id] || "";
+      let conv = "";
+      if (ou) { try { conv = " = " + n.vals.map((x) => fmtN(Un.fromSI(x, ou, v.unit, model.data.units, Un.isAbsTemp(v)))).join(" or ") + " " + esc(ou); } catch (e) { conv = ' <span class="bad small">' + esc(e.message) + "</span>"; } }
+      h += '<div class="row" style="margin-top:6px"><span class="eq big val final">' + v.sym + " = " + n.vals.map(fmtN).join(" or ") + " " + (v.unit === "1" ? "" : v.unit) + conv + "</span>" +
+        '<label class="conv">in ' + unitSel('data-out="' + id + '"', v, ou) + "</label>" + copyBtn(n.vals, ou, v) + "</div>";
+      if (agree === false) h += '<div class="bad small">The general formula gives a different number. Check the steps.</div>';
+    } else if (n && n.none) h += '<div class="bad">No real value with these numbers. Check the signs (e.g. Δy &lt; 0 when falling).</div>';
+    return h + '<details class="py hidden" id="pyd-' + id + '"><summary class="small muted">SymPy code</summary><pre class="py" id="py-' + id + '"></pre></details></div>';
+  }
+  function stepsHTML(r, id) {
+    const steps = E.derivation(r, id);
+    return '<h3>Steps</h3><ol class="steps">' + steps.map((s) => {
+      const f = model.fById.get(s.formula), v = model.vars.get(s.id);
+      const uses = s.uses.filter((u) => !model.vars.get(u).isConst);
+      const iso = isoForms(s.formula, s.id);
+      const alt = (f.cond.length ? "<br>Holds when: " + f.cond.map((c) => model.conds.get(c).label).join("; ") : "") + (s.alts.length ? "<br>Also possible: " + s.alts.map((a) => model.fById.get(a).name).join("; ") : "");
+      return '<li><div class="head">' + symLink(s.id) + ' <span class="via">' + esc(short(v)) + (uses.length ? " · from " + uses.map((u) => model.vars.get(u).sym).join(", ") : "") + "</span>" + numHTML(s.id) + "</div>" +
+        '<div class="small">' + esc(f.name) + tags(f, true) + fInfo(f, alt) + '</div><div class="eq">' + E.formulaHTML(model, f) + "</div>" +
+        (iso.length && plain(E.formulaHTML(model, f)).trim().indexOf(plain(v.sym) + " =") !== 0 ? '<div class="solved">→ ' + iso.map((x) => v.sym + " = " + E.render(x.ast, model.sym)).join("  or  ") + "</div>" : "") + "</li>";
+    }).join("") + "</ol>";
+  }
+  function solutionHTML(r) {
+    const t = state.target;
+    if (!t) return "";
+    if (t.startsWith("group:")) {
+      const g = t.slice(6), list = [...r.known].filter(([id, k]) => k.how === "formula" && model.vars.get(id).group === g);
+      if (!list.length) return '<p class="muted">Nothing in ' + esc(g) + " can be found from what you know yet.</p>";
+      return list.map(([id]) => {
+        let gf; try { gf = A.generalFormula(model, r, id); } catch (e) { gf = { variants: [] }; }
+        return '<div class="card"><div>' + symLink(id) + " " + esc(short(model.vars.get(id))) + numHTML(id) + '<button class="link" data-target="' + id + '" style="float:right">steps →</button></div>' +
+          gf.variants.map((x) => '<div class="eq">' + model.vars.get(id).sym + " = " + E.render(x.ast, model.sym) + "</div>").join("") + "</div>";
+      }).join("");
+    }
+    const v = model.vars.get(t), k = r.known.get(t);
+    if (k && k.how === "given") return '<p class="muted">' + v.sym + " is one of the things you know.</p>";
+    if (k && k.how === "condition") return '<p class="muted">' + v.sym + " = " + k.value + " from the condition you ticked.</p>";
+    if (k) return generalCard(r, t) + stepsHTML(r, t);
+    const s = E.suggestions(model, r, t);
+    let h = '<div class="card"><b>' + v.sym + " can't be reached from what you know yet.</b>";
+    if (s.vars.length) h += '<h3>One more of these is enough</h3><div class="row">' + s.vars.map((id) => '<button class="chip" data-addvar="' + id + '">+ ' + plain(model.vars.get(id).sym) + " " + esc(short(model.vars.get(id))) + "</button>").join("") + "</div>";
+    if (s.conds.length) h += '<h3>Or a situation</h3><div class="row">' + s.conds.map((c) => '<button class="chip" data-addcond="' + c + '"' + cTip(model.conds.get(c)) + ">+ " + esc(cShort(model.conds.get(c))) + "</button>").join("") + "</div>";
+    if (!s.vars.length && !s.conds.length) h += '<p class="muted">At least two more quantities are missing.</p>';
+    const direct = model.formulas.filter((f) => f.vars.includes(t));
+    h += '</div><h3>Formulas with ' + v.sym + '</h3><div class="fgrid">' + direct.map((f) => '<div class="card"><div class="small">' + esc(f.name) + tags(f) + fInfo(f) + '</div><div class="eq">' + E.formulaHTML(model, f) + "</div></div>").join("") + "</div>";
+    return h;
+  }
+  function allHTML(r) {
+    const derived = [...r.known].filter(([, k]) => k.how === "formula");
+    if (!derived.length && !state.givens.length) return '<div class="empty">Nothing known yet</div>';
+    let h = derived.length ? '<div class="found">' : '<p class="muted">Nothing more follows yet.</p><div>';
+    for (let rd = 1; rd <= r.rounds; rd++) {
+      const list = derived.filter(([, k]) => k.round === rd);
+      if (!list.length) continue;
+      h += '<div class="lvl">' + (rd === 1 ? "Straight from what you know" : rd === 2 ? "One step further" : (rd - 1) + " steps further") + "</div>";
+      for (const [id, k] of list) {
+        const f = model.fById.get(k.formula), v = model.vars.get(id);
+        h += "<div>" + symLink(id) + "</div><div>" + esc(short(v)) + "</div><div>" + numHTML(id) + '</div><div data-tip="' + esc(f.name) + '">' + E.formulaHTML(model, f) + "</div>";
+      }
+    }
+    h += "</div>";
+    const doms = new Set(state.givens.map((id) => DOMAIN[model.vars.get(id).group]));
+    const gains = E.conditionGains(model, r).filter((g) => { if (MAP.IMPLIED.includes(g.cond)) return false; const c = model.conds.get(g.cond); return doms.has(DOMAIN[c.group]) && g.gained.some((x) => !(x in c.sets)) && !state.conds.some((t) => clashes(t, g.cond)); });
+    if (gains.length) h += '<h3>More if the situation is…</h3><div class="row">' + gains.slice(0, 12).map((g) => '<button class="chip" data-addcond="' + g.cond + '" data-tip="' + esc(model.conds.get(g.cond).label) + "<br>Gives " + esc(g.gained.map((x) => plain(model.vars.get(x).sym)).join(", ")) + '">+ ' + esc(cShort(model.conds.get(g.cond))) + "</button>").join("") + "</div>";
+    return h;
+  }
+  let formScope = "usable", formCat = "";
+  function formsHTML(r) {
+    const inCat = (f) => !formCat || f.vars.some((id) => model.vars.get(id).group === formCat);
+    const picked = new Set(state.givens), withPicked = model.formulas.filter((f) => f.vars.some((id) => picked.has(id))); // at least one picked quantity
+    const list = (formScope === "usable" ? r.usable : formScope === "with" ? withPicked : model.formulas).filter(inCat);
+    return '<div class="seg" style="margin-bottom:8px"><button data-scope="usable" class="' + (formScope === "usable" ? "on" : "") + '">Usable now (' + r.usable.length + ')</button><button data-scope="with" class="' + (formScope === "with" ? "on" : "") + '" data-tip="Every formula that contains at least one of your chosen quantities">With my quantities (' + withPicked.length + ')</button><button data-scope="all" class="' + (formScope === "all" ? "on" : "") + '">All (' + model.formulas.length + ")</button></div>" +
+      '<div class="fcats"><button data-fcat=""' + (formCat ? "" : ' class="on"') + ">All topics</button>" + [...VG.keys()].map((g) => '<button data-fcat="' + esc(g) + '"' + (formCat === g ? ' class="on"' : "") + ">" + esc(UI.tc(g)) + "</button>").join("") + "</div>" +
+      '<div class="fgrid">' + list.map((f) => '<div class="card"><div class="small">' + esc(f.name) + tags(f) + fInfo(f) + '</div><div class="eq">' + E.formulaHTML(model, f) + "</div></div>").join("") + "</div>";
+  }
+
+  let lastResult = null, givenKey = null, popKey = null, lastCount = 0;
+  function render() {
+    const r = E.solve(model, state.givens, effConds());
+    for (const [id, s] of Object.entries(state.cvals || {})) { const k = r.known.get(id), x = Un.parseNumber(s); if (k && k.how === "condition" && Number.isFinite(x)) k.value = x; }
+    lastResult = r;
+    const key = state.givens.join(",") + "|" + state.conds.join(",");
+    if (key !== givenKey) { givenKey = key; renderGiven(); }
+    siValues();
+    nums = A.numericValues(model, r, siVals);
+    const nFound = [...r.known.values()].filter((k) => k.how === "formula").length;
+    $("nall").textContent = nFound || "";
+    $("nf").textContent = r.usable.length || "";
+    $("summary").textContent = state.givens.length ? state.givens.length + " known → " + nFound + " found" : "";
+    $("tabSol").classList.toggle("hidden", !state.target);
+    const fewer = state.givens.length + state.conds.length < lastCount;
+    const set = (id, html) => { const keep = [...$(id).querySelectorAll(":scope > .fade-old")]; $(id).innerHTML = html; keep.forEach((k) => $(id).appendChild(k)); };
+    const cleared = !state.givens.length && !state.conds.length; // only a full clear wipes; single removals leave one by one
+    // nothing changed in a panel: leave it alone (no wipe, no re-draw)
+    const put = (id, html) => { const el = $(id); if (el._html === html) return; el._html = html; if (fewer && cleared && el.children.length) UI.fadeOut(el, () => set(id, html)); else set(id, html); };
+    put("sol", solutionHTML(r)); put("all", allHTML(r)); put("forms", formsHTML(r));
+    const pk = key + "|" + (state.target || "");
+    if (pk !== popKey) { const first = popKey === null; popKey = pk; ["sol", "all", "forms"].forEach((id) => UI.pop($(id), { seed: first })); }
+    lastCount = state.givens.length + state.conds.length;
+  }
+  function showTab(name) { document.querySelector('.tabs[data-for="res"] button[data-tab="' + name + '"]').click(); }
+  function setTarget(id) { state.target = id; save(); syncPicker(); render(); showTab(id ? "sol" : "all"); document.querySelector(".content").scrollTop = 0; }
+
+  normConds();
+  // ---------- events ----------
+  document.addEventListener("change", (e) => {
+    const t = e.target;
+    if (t.dataset.var) { if (!t.checked) delete state.vals[t.dataset.var]; state.givens = t.checked ? [...state.givens, t.dataset.var] : state.givens.filter((x) => x !== t.dataset.var); }
+    else if (t.dataset.cond) setCond(t.dataset.cond, t.checked);
+    else if (t.dataset.cval) { state.cvals = state.cvals || {}; state.cvals[t.dataset.cval] = t.value; }
+    else if (t.id === "target") return setTarget(t.value);
+    else return;
+    save(); syncPicker(); render();
+  });
+  document.addEventListener("input", (e) => {
+    const t = e.target;
+    if (t.dataset.val) { state.vals[t.dataset.val] = Object.assign(state.vals[t.dataset.val] || {}, { [t.dataset.f]: t.value }); { const o = state.vals[t.dataset.val], c = document.querySelector('[data-clr="' + t.dataset.val + '"]'); if (c && c.hidden !== !(o.v || o.u)) { if (c.hidden) { c.getAnimations().forEach((a) => a.cancel()); c.hidden = false; UI.grow(c); } else UI.shrink([c], () => { c.hidden = true; c.getAnimations().forEach((a) => a.cancel()); }); } } save(); render(); }
+    else if (t.dataset.out) { const id = t.dataset.out, pos = t.selectionStart; state.outUnit[id] = t.value; save(); render(); const el = document.querySelector('[data-out="' + id + '"]'); if (el) { el.focus(); } }
+  });
+  document.addEventListener("click", (e) => {
+    const q = (s) => e.target.closest(s);
+    let el;
+    if ((el = q("[data-target]"))) return setTarget(el.dataset.target);
+    if ((el = q("[data-clr]"))) { const id = el.dataset.clr; delete state.vals[id]; document.querySelectorAll('[data-val="' + id + '"]').forEach((f) => { f.value = ""; f.dispatchEvent(new Event("change", { bubbles: true })); }); UI.shrink([el], () => { el.hidden = true; el.getAnimations().forEach((a) => a.cancel()); }); const lb = el.closest(".g").querySelector(".dd-btn"), s0 = el.closest(".g").querySelector("select"); if (lb && s0) lb.textContent = s0.selectedOptions[0].textContent; save(); render(); return; }
+    if ((el = q("[data-rm]"))) { delete state.vals[el.dataset.rm]; state.givens = state.givens.filter((x) => x !== el.dataset.rm); }
+    else if ((el = q("[data-rmcond]"))) setCond(el.dataset.rmcond, false);
+    else if ((el = q("[data-addvar]"))) { if (!state.givens.includes(el.dataset.addvar)) state.givens.push(el.dataset.addvar); }
+    else if ((el = q("[data-addcond]"))) setCond(el.dataset.addcond, true);
+    else if ((el = q("#clear"))) { state.givens = []; state.conds = []; state.cvals = {}; state.vals = {}; setTarget(""); }
+    else if ((el = q("[data-scope]"))) { formScope = el.dataset.scope; $("forms").innerHTML = formsHTML(lastResult); UI.pop($("forms")); return; }
+    else if ((el = q("[data-fcat]"))) { formCat = el.dataset.fcat; $("forms").innerHTML = formsHTML(lastResult); UI.pop($("forms")); return; }
+    else if ((el = q("[data-sympy]"))) {
+      const code = A.sympyCode(model, lastResult, el.dataset.sympy), pre = $("py-" + el.dataset.sympy);
+      pre.textContent = code; $("pyd-" + el.dataset.sympy).classList.remove("hidden");
+      const fail = () => ($("pyd-" + el.dataset.sympy).open = true);
+      if (navigator.clipboard) navigator.clipboard.writeText(code).then(() => (el.textContent = "Copied"), fail); else fail();
+      return;
+    } else return;
+    save(); syncPicker(); render();
+  });
+  $("q").addEventListener("input", () => { renderTopics(); renderItems(); UI.pop($("items")); UI.pop($("topics")); });
+  document.querySelector(".content").addEventListener("scroll", (e) => $("head").classList.toggle("lifted", e.target.scrollTop > 0));
+  $("topics").addEventListener("click", (e) => { const li = e.target.closest("li[data-topic]"); if (!li) return; if (li.dataset.topic === state.topic) return; const snap = UI.snap($("items")); state.topic = li.dataset.topic; $("q").value = ""; save(); renderTopics(); renderItems(); $("items").scrollTop = 0; UI.bloom($("items"), $("topics").querySelector("li.on"), () => UI.pop($("items"), { seed: true }), snap); });
+
+  buildPicker(); UI.tabs(document); syncPicker(); render(); if (state.target) showTab("sol");
+})();

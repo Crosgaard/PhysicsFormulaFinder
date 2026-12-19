@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Setups & Motion · Physics 10060</title>
+<link rel="stylesheet" href="style.css">
+<script>if (sessionStorage.getItem("ff-cover")) document.documentElement.classList.add("arriving");</script>
+</head>
+<body class="g-solve">
+<script>if (document.documentElement.classList.contains("arriving")) { const s = sessionStorage.getItem("ff-skelhtml"); if (s) document.write(s); }</script>
+<header class="top"><div class="brand">Physics <span>10060</span></div><div class="navgrp solve"><div><a href="index.html">Formula Finder</a><a href="motion.html" class="on">Setups &amp; Motion</a><a href="cycle.html">pV Cycle</a><a href="vectors.html">Vectors &amp; Fields</a></div></div><div class="navgrp check"><div><a href="uncertainty.html">Uncertainty</a></div></div><div class="navgrp study"><div><a href="exams.html">Past Exams</a><a href="graphs.html">Graphs</a></div></div></header>
+<div id="p" style="flex:1;min-height:0;display:flex;flex-direction:column"></div>
+<script src="ui.js"></script>
+<script src="data.js"></script>
+<script src="engine.js"></script>
+<script src="lib/nerdamer.js"></script>
+<script src="algebra.js"></script>
+<script src="units.js"></script>
+<script src="motion.js"></script>
+<script>Motion.mount(document.getElementById("p"));</script>
+</body>
+</html>
