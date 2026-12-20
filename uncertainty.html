@@ -8,18 +8,19 @@
 </head>
 <body class="g-check">
 <script>if (document.documentElement.classList.contains("arriving")) { const s = sessionStorage.getItem("ff-skelhtml"); if (s) document.write(s); }</script>
-<header class="top"><div class="brand">Physics <span>10060</span></div><div class="navgrp solve"><div><a href="index.html">Formula Finder</a><a href="motion.html">Setups &amp; Motion</a><a href="cycle.html">pV Cycle</a><a href="vectors.html">Vectors &amp; Fields</a></div></div><div class="navgrp check"><div><a href="uncertainty.html" class="on">Uncertainty</a></div></div><div class="navgrp study"><div><a href="exams.html">Past Exams</a><a href="graphs.html">Graphs</a></div></div></header>
+<header class="top"><div class="brand">Physics <span>10060</span></div><div class="navgrp solve"><div><a href="index.html">Formula Finder</a><a href="motion.html">Setups &amp; Motion</a><a href="cycle.html">pV Cycle</a><a href="vectors.html">Vectors &amp; Fields</a><a href="uncertainty.html" class="on">Uncertainty</a><a href="exams.html">Past Exams</a><a href="graphs.html">Graphs</a></div></div><div class="navgrp help"><div><a role="button" tabindex="0" data-guide aria-label="Guide" data-tip="Guide"><span class="info nav-i">i</span></a></div></div></header>
 <main class="page">
 <div class="tabs" data-for="u">
   <button data-tab="prop" class="on">Propagation</button>
   <button data-tab="series">Measurement Series</button>
   <button data-tab="two">Two Measurements</button>
+  <button class="link tabs-clear" id="uClear" data-tip="Clear this tab">Clear</button>
 </div>
 
 <section data-pane="prop" data-of="u">
   <div class="row" style="margin-bottom:12px">
     <span class="eq">y =</span>
-    <input type="text" id="uExpr" style="width:340px;font-size:15px" placeholder="rho*l/A   ·   sqrt(2*h/g)   ·   (L/t1 + L/t2)/2"
+    <input type="text" id="uExpr" style="width:340px;font-size:15px" placeholder="rho*l/A"
       data-tip="* / ^ sqrt() sin() cos() exp() ln() pi">
     <span class="seg" id="uMode">
       <button data-m="independent" class="on" data-tip="δy = √( Σ (∂y/∂x · δx)² )<br>Inputs measured separately">Independent</button>
@@ -55,6 +56,7 @@
   <div id="cOut" style="max-width:520px"></div>
 </section>
 </main>
+<script src="guide.js"></script>
 <script src="ui.js"></script>
 <script src="engine.js"></script>
 <script src="uncertainty.js"></script>
@@ -127,6 +129,13 @@
   ["sData", "sX"].forEach((id) => $(id).addEventListener("input", renderSeries));
   ["c1", "cd1", "c2", "cd2"].forEach((id) => $(id).addEventListener("input", renderTwo));
   renderUnc(renderUncVars());
+  // Clear: empties the boxes of the current tab only (the tab stays)
+  $("uClear").addEventListener("click", () => {
+    const tab = document.querySelector('.tabs[data-for="u"] button.on').dataset.tab, pane = document.querySelector('[data-pane="' + tab + '"]');
+    if (tab === "prop") Object.keys(uIn).forEach((k) => delete uIn[k]);
+    pane.querySelectorAll("input:not([type=checkbox]):not([type=radio]), textarea").forEach((x) => { x.value = ""; });
+    if (tab === "prop") renderUnc(renderUncVars()); else if (tab === "series") renderSeries(); else renderTwo();
+  });
   renderSeries();
   renderTwo();
 })();

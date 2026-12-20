@@ -1,7 +1,7 @@
 // Jun 2024
 const T24 = "(v+sqrt(v^2+2*g*h))/g";
 S("Jun 2024", 1, { app: "full", answer: "I",
-  read: [["“thrown vertically … from 1.60 m … 4.20 m/s”, “hit the ground”", "y = h + v·t − ½gt² = 0; the positive root is t = (v + √(v² + 2gh))/g"], ["“uncertainties are independent”", "add the contributions in quadrature"]],
+  read: [["“thrown vertically … from 1.60 m … 4.20 m/s”, “hit the ground”", "$h + v*t - 1/2*g*t^2 = 0$; the positive root is $t = (v + sqrt(v^2 + 2*g*h))/g$"], ["“uncertainties are independent”", "add the contributions in quadrature"]],
   inApp: ["Uncertainty → Propagation, independent: formula (v + sqrt(v^2 + 2*g*h))/g.", "v = 4.20 ± 0.05, g = 9.82 ± 0.01, h = 1.60 ± 0.05.", "Result: t = 1.141 ± 0.011 s."],
   hand: ["Solving the quadratic by hand gives t = (4.20 + 7.005)/9.82 = 1.141 s; the negative root (−0.286 s, option F) is before the throw.", "I is the only option with the right value and a sensible number of decimals."],
   checks: [{ kind: "unc", f: T24, inputs: { v: { value: 4.2, abs: 0.05 }, g: { value: 9.82, abs: 0.01 }, h: { value: 1.6, abs: 0.05 } }, mode: "independent", out: "value", unit: "s", want: 1.141 }, { kind: "unc", f: T24, inputs: { v: { value: 4.2, abs: 0.05 }, g: { value: 9.82, abs: 0.01 }, h: { value: 1.6, abs: 0.05 } }, mode: "independent", out: "delta", unit: "s", want: 0.011 }] });
@@ -19,7 +19,7 @@ S("Jun 2024", 4, { app: "none", answer: "C,D,E,F",
   read: [["“does the car turn”", "the direction of v⃗ changes only if a⃗ has a part perpendicular to v⃗"]],
   hand: ["A and B: a⃗ along v⃗ (speeding up / braking), no turn.", "C, D, E, F: a⃗ has a sideways part, so the car turns."] });
 S("Jun 2024", 5, { app: "part", answer: "F",
-  read: [["figure: the red dot is at x ≈ 10.7 m on the ground (y = 0)", "the reach R, landing at launch height"], ["no air resistance", "R = v₀²·sin(2α)/g"]],
+  read: [["figure: the red dot is at x ≈ 10.7 m on the ground (y = 0)", "the reach R, landing at launch height"], ["no air resistance", "$R = v0^2*sin(2*alpha)/g$"]],
   inApp: ["Formula Finder: situations “Projectile” and “Projectile lands at the height it started from”; try v₀ and α₀ pairs and find R.", "11 m/s, 60° gives R = 10.7 m."],
   hand: ["Note 40° and 50° (and 30°/60°) pairs give the same reach, so the height of the arc matters: 60° gives the tall arc ending at 10.7 m.", "Answer F."],
   checks: [{ kind: "finder", g: { v0: 11, alpha0: Math.PI / 3 }, c: ["projectile", "same_height"], t: "Rrange", unit: "m", want: 10.67 }] });
@@ -43,10 +43,10 @@ S("Jun 2024", 11, { app: "none", answer: "B",
   hand: ["v⃗_B' = (2, 0) − (1, 1) = (1, −1): down-right (B)."] });
 S("Jun 2024", 12, { app: "none", answer: "C",
   read: [["box falls from rest, pulley with mass, no slipping", "constant acceleration a, and ω = v/R"]],
-  hand: ["With constant a from rest: v² = 2ay, so v ∝ √y, and ω = v/R ∝ √y.", "A square-root curve, steep at first: C."] });
+  hand: ["With constant a from rest: $v^2 = 2*a*y$, so v ∝ √y, and $omega = v/R$ ∝ √y.", "A square-root curve, steep at first: C."] });
 S("Jun 2024", 13, { app: "none", answer: "D",
   read: [["“smooth surface”, disc placed on top, common angular velocity", "no outside torque: angular momentum is conserved (like a perfectly inelastic collision)"]],
-  hand: ["I₁ω₁ = (I₁ + I₂)·(3/5)ω₁ → I₁ + I₂ = 5/3·I₁ → I₂ = 2/3·I₁ (D)."],
+  hand: ["$I1*omega1 = (I1 + I2)*(3/5)*omega1$, so $I1 + I2 = 5/3*I1$ and $I2 = 2/3*I1$ (D)."],
   checks: [{ kind: "calc", f: "5/3-1", unit: "", want: 0.667 }] });
 S("Jun 2024", 14, { app: "part", answer: "A",
   read: [["ball on a fibre in a horizontal circle at constant speed", "the fibre supplies the centripetal force F = mv²/R"], ["“σ = F/A”, “not to break”", "A ≥ F/σ_max, with A = πd²/4"]],

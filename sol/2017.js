@@ -2,7 +2,7 @@
 const A17 = "Aug 2017 (10022)", M17 = "May 2017 (10022)";
 S(A17, 1, { app: "none", answer: "B",
   read: [["“starts from rest … constant acceleration a”, then brakes with 2a to a stop", "the braking takes half as long as the speeding up: t₂ = t₁/2"], ["“the whole movement takes time T”", "t₁ + t₁/2 = T → t₁ = 2T/3"]],
-  hand: ["Top speed v = a·t₁ = 2aT/3.", "v(t) is a triangle, so distance = ½·v·T = aT²/3 (B).", "This entry also contains Question 2 (two x(t) curves); the stored key is only for Question 1."] });
+  hand: ["Top speed $v = a*t1$, which is $v = 2*a*T/3$.", "v(t) is a triangle, so the distance is $d = 1/2*v*T$, which is $d = a*T^2/3$ (B).", "This entry also contains Question 2 (two x(t) curves); the stored key is only for Question 1."] });
 S(A17, 3, { app: "none", answer: "D",
   read: [["“dropped from a plane flying at horizontal velocity v”", "the projectile keeps v horizontally and starts with v_y = 0"], ["“height h”", "fall time from h = ½gt²"]],
   hand: ["t = √(2h/g), so L = v·t = v·√(2h/g) (D)."] });
@@ -15,9 +15,9 @@ S(A17, 5, { app: "none", answer: "A",
   checks: [{ kind: "calc", f: "(3.2e-4/(Math.PI*0.005**2))**2/(2*9.82)", unit: "m", want: 0.84 }] });
 S(A17, 6, { app: "none", answer: "C,G",
   read: [["smooth horizontal bottom", "n₁ points straight up"], ["side wall leans outward by θ", "the wall's normal n₂ points inward AND upward, at θ from the horizontal"], ["uniform horizontal circle", "net force = mv²/R toward the centre, zero vertically"]],
-  hand: ["Vertical: n₁ + n₂ sin θ = mg (C).", "Horizontal: n₂ cos θ = mv²/R (G)."] });
+  hand: ["Vertical: $n1 + n2*sin(th) = m*g$ (C).", "Horizontal: $n2*cos(th) = m*v^2/R$ (G)."] });
 S(A17, 7, { app: "none", answer: "A,D,H,K",
-  read: [["runner–ground and swimmer–water interact", "Newton's 3rd law: equal, opposite forces for the same time → equal momentum magnitudes"], ["kinetic energy K = p²/(2m) for equal p", "the lighter partner gets more kinetic energy"]],
+  read: [["runner–ground and swimmer–water interact", "Newton's 3rd law: equal, opposite forces for the same time → equal momentum magnitudes"], ["kinetic energy $K = p^2/(2*m)$ for equal p", "the lighter partner gets more kinetic energy"]],
   hand: ["Equal momenta: A and D.", "The Earth is enormous, so the runner gets (almost) all the kinetic energy: H.", "The water pushed back is heavier than the swimmer, so the swimmer gets more: K."] });
 S(A17, 8, { app: "full", answer: "A",
   read: [["“springs … collide elastically”", "momentum and kinetic energy are conserved"], ["A: m at +u, B: 4m at −u", "set m = 1, u = 1 to read the answers as multiples of u"]],
@@ -25,13 +25,13 @@ S(A17, 8, { app: "full", answer: "A",
   hand: ["v_A = −11/5·u, v_B = −1/5·u (A)."],
   checks: [{ kind: "setup", id: "elastic", g: { m1: 1, m2: 4, v1: 1, v2: -1 }, t: "u1", unit: "m/s", want: -2.2 }, { kind: "setup", id: "elastic", g: { m1: 1, m2: 4, v1: 1, v2: -1 }, t: "u2", unit: "m/s", want: -0.2 }] });
 S(A17, 9, { app: "none", answer: "D",
-  read: [["“released”, smooth axis, centre of gravity drops h", "energy: Mgh = ½I₀ω² at the bottom"], ["child = rod from L·2/3 to L", "centre of mass at 5L/6 from O"], ["“force on the bearing at the lowest position”", "F − Mg = M·ω²·(5L/6) (centripetal)"]],
-  hand: ["ω² = 2Mgh/I₀ = 54gh/(19L²).", "F = Mg + M·(54gh/19L²)·(5L/6) = Mg(1 + 45h/(19L)) (D)."] });
+  read: [["“released”, smooth axis, centre of gravity drops h", "energy: Mgh = ½I₀ω² at the bottom"], ["child = rod from L·2/3 to L", "centre of mass at 5L/6 from O"], ["“force on the bearing at the lowest position”", "$F - M*g = M*omega^2*(5*L/6)$ (centripetal)"]],
+  hand: ["$omega^2 = 2*M*g*h/I0$, which gives $omega^2 = 54*g*h/(19*L^2)$.", "$F = M*g + M*omega^2*(5*L/6)$ with the ω² above gives $F = M*g*(1 + 45*h/(19*L))$ (D)."] });
 S(A17, 10, { app: "none", answer: "D",
   read: [["stick held still by a horizontal force at the top", "torque balance about A"], ["gravity acts at L/2", "lever arms: gravity (L/2)·sin θ, F L·cos θ"]],
-  hand: ["F·L cos θ = mg·(L/2) sin θ → F = ½mg tan θ (D)."] });
+  hand: ["$F*L*cos(th) = m*g*(L/2)*sin(th)$, so $F = 1/2*m*g*tan(th)$ (D)."] });
 S(A17, 11, { app: "none", answer: "A",
-  read: [["only gravity makes a torque about A once the finger is gone", "τ = mg(L/2) sin θ, so α = τ/I ∝ sin θ"]],
+  read: [["only gravity makes a torque about A once the finger is gone", "$tau = m*g*(L/2)*sin(th)$, so $alpha = tau/I$ ∝ sin θ"]],
   hand: ["α ∝ sin θ: zero at 0 and π, largest at π/2, negative past π: figure A."] });
 S(A17, 12, { app: "none", answer: "A",
   read: [["a→b horizontal in the pV-diagram", "isobaric"], ["“T_b = T_c”", "b→c is isothermal"], ["c→d vertical", "isochoric"], ["“no heat … d → a”", "adiabatic"]],
@@ -82,7 +82,7 @@ S(M17, 8, { app: "none", answer: "C",
   hand: ["I = 1/3 + 1/12 + 1 = 17/12 → I = 17/12·mL² (C)."] });
 S(M17, 9, { app: "none", answer: "B",
   read: [["physical pendulum, small angles", "T = 2π√(I/(M_tot·g·d)), d = distance from A to the centre of mass"]],
-  hand: ["M_tot = 2m; d = (L/2 + L)/2 = 3L/4.", "T = 2π√((17/12)mL²/(2m·g·3L/4)) = 2π√(17L/(18g)) (B)."] });
+  hand: ["M_tot = 2m; d = (L/2 + L)/2 = 3L/4.", "$T = 2*pi*sqrt((17/12)*m*L^2/(2*m*g*3*L/4))$, which simplifies to $T = 2*pi*sqrt(17*L/(18*g))$ (B)."] });
 S(M17, 10, { app: "none", answer: "B",
   read: [["bullet sticks in the edge, very fast collision", "angular momentum about A is conserved (the bearing's force has no torque)"]],
   hand: ["m₂vR = (½m₁R² + m₂R²)·ω₀ = (1.25 + 0.000025)·0.12 = 0.150 kg·m²/s.", "v = 0.150/(0.01·0.05) = 300 m/s (B)."],
@@ -93,14 +93,14 @@ S(M17, 11, { app: "none", answer: "C",
   checks: [{ kind: "calc", f: "Math.acos(1-0.5*1.250025*0.0144/(0.01*9.82*0.05))*180/Math.PI", unit: "", want: 147 }] });
 S(M17, 12, { app: "none", answer: "A",
   read: [["at the highest point ω = 0 but there is still a torque", "τ = −m₂gR sin θ (pulls the bullet back)"]],
-  hand: ["α = τ/I = −m₂gR sin θ/((½m₁ + m₂)R²) = −m₂g sin θ/(R(½m₁ + m₂)) (A)."] });
+  hand: ["$alpha = -m2*g*R*sin(th)/((1/2*m1 + m2)*R^2)$, so $alpha = -m2*g*sin(th)/(R*(1/2*m1 + m2))$ (A)."] });
 S(M17, 13, { app: "none", answer: "D",
   read: [["copper and aluminium in a row, same heat current", "conduction in series: thermal resistances L/(kA) add"], ["“how much nitrogen will evaporate during 60 s”", "m = P·t/L_v"]],
   hand: ["R = 0.40/(386·5·10⁻⁴) + 0.50/(220·5·10⁻⁴) = 2.07 + 4.55 = 6.62 K/W.", "P = (298.15 − 77)/6.62 = 33.4 W → Q = 2005 J in 60 s.", "m = 2005/200000 = 0.010 kg = 10 g (D)."],
   checks: [{ kind: "calc", f: "60*(298.15-77)/(0.4/(386*5e-4)+0.5/(220*5e-4))/200000", unit: "kg", want: 0.010 }] });
 S(M17, 14, { app: "none", answer: "A,B,D,G",
-  read: [["isobaric V₁ → 2V₁ at p₁, then a straight line to (3V₁, 2p₁)", "work = area under the path"], ["diatomic", "C_p = 7/2·R, C_V = 5/2·R"], ["pV = nRT", "T = pV/(nR) in each state"]],
-  hand: ["W = p₁V₁ + ½(p₁ + 2p₁)V₁ = 5/2·p₁V₁ (A).", "After the isobar: T = 2p₁V₁/(nR) (B). Final: 6p₁V₁/(nR) (D).", "Isobaric heat: nC_pΔT = 7/2·p₁V₁ (G).", "Note: by the first law the linear step gets Q = ΔU + W = 10p₁V₁ + 1.5p₁V₁ > 0, so H also looks true; the official key leaves it out."] });
+  read: [["isobaric V₁ → 2V₁ at p₁, then a straight line to (3V₁, 2p₁)", "work = area under the path"], ["diatomic", "C_p = 7/2·R, C_V = 5/2·R"], ["$p*V = n*R*T$", "T = pV/(nR) in each state"]],
+  hand: ["$W = p1*V1 + 1/2*(p1 + 2*p1)*V1$, so $W = 5/2*p1*V1$ (A).", "After the isobar: T = 2p₁V₁/(nR) (B). Final: 6p₁V₁/(nR) (D).", "Isobaric heat: nC_pΔT = 7/2·p₁V₁ (G).", "Note: by the first law the linear step gets Q = ΔU + W = 10p₁V₁ + 1.5p₁V₁ > 0, so H also looks true; the official key leaves it out."] });
 S(M17, 15, { app: "none", answer: "A,B,E,H",
   read: [["axes: S up, T to the right", "adiabatic (reversible) = constant S = a horizontal line here"], ["the other two curves", "the isochoric steps"]],
   hand: ["a→b and c→d are horizontal → adiabatic (A); b→c and d→a isochoric (B).", "a→b: T rises at constant S → adiabatic compression, volume shrinks (E).", "d→a: S falls → heat leaves the gas (H)."] });

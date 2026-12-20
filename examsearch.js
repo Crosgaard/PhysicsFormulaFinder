@@ -1,5 +1,16 @@
 // Past-exam search page. Data: exams.js (window.EXAMS).
 (function () {
+  // "$m*g*h = 1/2*m*v^2$" inside a step is drawn as maths (engine.js); everything else is plain text
+  let BSYM = null;
+  function mathText(t) {
+    const E = window.FormulaEngine, esc = (x) => String(x).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+    if (!BSYM && window.PHYS_DATA) { BSYM = new Map(); window.PHYS_DATA.variables.concat(window.PHYS_DATA.constants).forEach((v) => BSYM.set(v.id, v.sym)); }
+    return String(t).split(/\$([^$]+)\$/).map((p, i) => {
+      if (i % 2 === 0 || !E) return esc(i % 2 ? "$" + p + "$" : p);
+      const h = E.mathHTML(p, (n) => (BSYM && BSYM.get(n)) || E.nameSym(n));
+      return h ? '<span class="eqin">' + h + "</span>" : esc(p);
+    }).join("");
+  }
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   // Topic → colour family, so the chips read like the rest of the site.
   const DOMAIN = [
@@ -23,9 +34,27 @@
     const danish = (l, first) => /[æøåÆØÅ]/.test(l) || (DA.test(l) && !EN.test(l) && (first || l.trim().split(/\s+/).length >= 3));
     while (lines.length > 1 && danish(lines[0], true)) lines.shift();
     for (let i = lines.length - 1; i > 0; i--) if (danish(lines[i], false) && !/^\s*[A-L]\)\s/.test(lines[i])) lines.splice(i, 1);
-    while (lines.length && /^\s*[A-L]\)\s/.test(lines[lines.length - 1])) opts.unshift(lines.pop().trim());
+    while (lines.length && /^\s*((Side\/)?Page\s+\d+\s+af(\/of)?\s+\d+)?\s*$/i.test(lines[lines.length - 1])) lines.pop(); // page footer
+    // options run from the last "A) " line to the end; a line without a letter continues the option above it
+    let i0 = -1; for (let i = lines.length - 1; i >= 0; i--) if (/^\s*A\)\s/.test(lines[i])) { i0 = i; break; }
+    if (i0 >= 0 && lines.slice(i0).filter((l) => /^\s*[B-C]\)\s/.test(l)).length >= 1)
+      for (const l of lines.splice(i0)) { if (/^\s*[A-L]\)\s/.test(l)) opts.push(l.trim()); else opts[opts.length - 1] += " " + l.trim(); }
     if (opts.length < 3 || !/^A\)/.test(opts[0])) return { stem: lines.concat(opts).join("\n"), opts: [] };
     return { stem: lines.join("\n"), opts: opts.map((o) => [o.slice(0, 1), o.slice(2).trim()]) };
+  }
+  // options typed in by hand (exams-opts.js) replace scrambled ones; the stem loses the scrambled lines
+  const SUPD = { 0: "⁰", 1: "¹", 2: "²", 3: "³", 4: "⁴", 5: "⁵", 6: "⁶", 7: "⁷", 8: "⁸", 9: "⁹" };
+  function optsFor(x) {
+    const q = split(x.text), hand = (window.EXAM_OPTS || {})[x.exam + "|" + x.q];
+    if (!hand) {
+      // small repairs of lost superscripts: "m/s 2" → m/s², "⋅ 106" → ·10⁶
+      q.opts = q.opts.map(([k, t]) => [k, t.replace(/m\/s ?2\b/g, "m/s²").replace(/[⋅∙]\s?10(\d{1,2})(?=\s|$)/g, (m, e) => "·10" + [...e].map((d) => SUPD[d]).join(""))]);
+      return q;
+    }
+    const L = q.stem.split("\n"); let i = L.findIndex((l) => /^\s*[A-L]\)\s/.test(l)); if (i < 0) i = L.length;
+    const stem = L.slice(0, i); while (stem.length && /^\s*[\d\s]*$/.test(stem[stem.length - 1])) stem.pop();
+    const st = (window.EXAM_STEM || {})[x.exam + "|" + x.q];
+    return { stem: st || stem.join("\n"), opts: hand.map((t, j) => [String.fromCharCode(65 + j), t]) };
   }
   function paras(stem) {
     const out = [];
@@ -52,7 +81,7 @@
 
     el.innerHTML =
       '<aside class="side">' +
-        '<input type="search" id="xq" placeholder="Search: freezer, isothermal, Hall…" style="width:100%">' +
+        '<input type="search" id="xq" placeholder="Search" style="width:100%">' +
         "<h3>Exam</h3>" +
         '<ul class="menu" id="xexam"><li data-e="" class="on">All exams <span class="cnt">' + X.length + "</span></li>" +
           exams.map((e) => '<li data-e="' + esc(e) + '">' + esc(e) + ' <span class="cnt">' + count((x) => x.exam === e) + "</span></li>").join("") + "</ul>" +
@@ -107,7 +136,7 @@
     const HOW = { full: "Solved in the app", part: "App does part of it", none: "By hand" };
     const solBtn = (x) => { const k = x.exam + "|" + x.q; return SOL[k] ? '<button class="link solbtn" data-sol="' + esc(k) + '">Solution · ' + HOW[SOL[k].app] + "</button>" : ""; };
     function solHTML(k) {
-      const s = SOL[k], [ex, q] = k.split("|"), li = (a) => "<ol>" + a.map((t) => "<li>" + esc(t) + "</li>").join("") + "</ol>";
+      const s = SOL[k], [ex, q] = k.split("|"), li = (a) => "<ol>" + a.map((t) => "<li>" + mathText(t) + "</li>").join("") + "</ol>";
       return "<h3>" + esc(ex) + " · Q" + esc(q) + '</h3><p class="muted small" style="margin:0 0 8px">' + HOW[s.app] + "</p>" +
         (s.read && s.read.length ? '<h4>From the question</h4><ul class="solread">' + s.read.map(([w, m]) => "<li><span>" + esc(w) + "</span>" + esc(m) + "</li>").join("") + "</ul>" : "") +
         (s.app !== "none" && s.inApp ? "<h4>In the app</h4>" + li(s.inApp) : "") +
@@ -127,7 +156,7 @@
           (x.figure ? "<span>figure in PDF</span>" : "") +
           "<span>PDF p. " + x.page + "</span></span></header>" +
         (prev && prevOpen.has(key) ? '<div class="prevq qbody"><p><b>Q' + prev.q + "</b></p>" + paras(split(prev.text).stem) + "</div>" : "") +
-        (() => { const q = split(x.text); return '<div class="qbody">' + paras(q.stem) + "</div>" + (q.opts.length ? '<div class="opts' + (q.opts.some((o) => o[1].length > 34) ? " long" : "") + '">' + q.opts.map(([k, t]) => "<div><b>" + k + "</b>" + esc(t) + "</div>").join("") + "</div>" : ""); })() +
+        (() => { const q = optsFor(x); return '<div class="qbody">' + paras(q.stem) + "</div>" + (q.opts.length ? '<div class="opts' + (q.opts.some((o) => o[1].length > 34) ? " long" : "") + '">' + q.opts.map(([k, t]) => "<div><b>" + k + "</b>" + mathText(t) + "</div>").join("") + "</div>" : ""); })() +
         solBtn(x) +
         '<footer>' +
           (shown

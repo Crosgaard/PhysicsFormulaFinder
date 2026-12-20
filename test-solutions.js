@@ -17,6 +17,11 @@ function finder(c) {
   return n && n.vals ? n.vals : [];
 }
 function setup(c) {
+  if (c.kind === "own") { // Setups → Your own equations
+    const o = Mo.ownData(c.eq), d = Mo.mkData(o.vars, o.eqs, c.z || [], o.consts);
+    const r = Mo.run(d, Object.keys(c.g), c.z || [], Object.assign({ g: consts.g }, c.g)), row = r.rows.find((x) => x.id === c.t);
+    return row ? row.values : [];
+  }
   const [kind, n] = c.id.split(":");
   const raw = kind === "phases" ? Mo.phaseData(+n, c.rel || "") : kind === "two" ? Mo.twoData(n === "1", c.rel || "") : Mo.SETUPS.find((x) => x.id === c.id);
   const d = Mo.mkData(raw.vars, raw.eqs, c.z || []);

@@ -80,7 +80,7 @@
     if (spec.closed && Ts.every((t) => t !== null)) { tot.Tmax = Math.max(...Ts); tot.Tmin = Math.min(...Ts); tot.eC = 1 - tot.Tmin / tot.Tmax; tot.KRC = tot.Tmin / (tot.Tmax - tot.Tmin); tot.KPC = tot.Tmax / (tot.Tmax - tot.Tmin); }
     return { states: S, n, nGiven, nR, gamma, legs, tot, how, warn };
   }
-  function num(x) { if (x === null || x === undefined || x === "") return null; const v = typeof x === "number" ? x : Number(String(x).replace(",", ".")); return Number.isFinite(v) ? v : null; }
+  function num(x) { if (x === null || x === undefined || x === "") return null; const v = typeof x === "number" ? x : (typeof window !== "undefined" && window.Units ? window.Units.calc(x) : Number(String(x).replace(",", "."))); return Number.isFinite(v) ? v : null; }
   function sum(a) { return a.every((x) => x !== null) ? a.reduce((s, x) => s + x, 0) : null; }
 
   // ---------- UI ----------
@@ -96,8 +96,8 @@
     const sel = (key, obj) => `<select data-s="${key}">${Object.keys(obj).map((u) => `<option${S[key] === u ? " selected" : ""}>${u}</option>`).join("")}</select>`;
     el.innerHTML = `<style>#cyT input{width:90px}#cyT input::placeholder{color:var(--mut);opacity:1}#cyT tr.proc td{font-size:13px}#cyT td.e{white-space:nowrap}#cyT b.s{display:inline-block;width:12px}</style>
 <div class="row" style="margin-bottom:14px">
- <span class="seg" data-tip="Gas: C<sub>V</sub> = 3/2 R (monatomic) or 5/2 R (diatomic, air)"><button data-gas="1.5">monatomic</button><button data-gas="2.5">diatomic</button><button data-gas="c">other</button></span><input id="cyCv" size="5" placeholder="C_V/R" data-tip="C<sub>V</sub> divided by R">
- <input id="cyN" size="9" placeholder="n (mol)"><button id="cyNR" class="sm" data-tip="For questions without numbers: sets n = 1/R (click again to undo). Put p = V = 1 in state A, then energies read in units of p₁V₁ and temperatures in units of p₁V₁/nR.">nR = 1</button>
+ <span class="seg" data-tip="Gas: C<sub>V</sub> = 3/2 R (monatomic) or 5/2 R (diatomic, air)"><button data-gas="1.5">monatomic</button><button data-gas="2.5">diatomic</button><button data-gas="c">other</button></span><span id="cyCvL" class="muted small">C<sub>V</sub>/R</span> <input id="cyCv" size="5" placeholder="2.5" data-tip="C<sub>V</sub> divided by R">
+ <span class="muted small" style="margin-left:6px">n</span> <input id="cyN" size="9" placeholder="0.5"> <span class="muted small">mol</span><button id="cyNR" class="sm" data-tip="For questions without numbers: sets n = 1/R (click again to undo). Put p = V = 1 in state A, then energies read in units of p₁V₁ and temperatures in units of p₁V₁/nR.">nR = 1</button>
  <span class="seg"><button data-closed="0">open chain</button><button data-closed="1">closed cycle</button></span>
  <span class="muted small" style="margin-left:8px">Units</span> ${sel("pu", PU)} ${sel("vu", VU)} <select data-s="tu"><option${S.tu === "K" ? " selected" : ""}>K</option><option${S.tu === "°C" ? " selected" : ""}>°C</option></select>
  <span style="flex:1"></span><button class="link" id="cyClear">Clear</button></div>
@@ -116,7 +116,7 @@
     function table() {
       el.querySelectorAll("[data-gas]").forEach((b) => b.classList.toggle("on", b.dataset.gas === S.gas));
       el.querySelectorAll("[data-closed]").forEach((b) => b.classList.toggle("on", (b.dataset.closed === "1") === S.closed));
-      $("#cyCv").classList.toggle("collapsed", S.gas !== "c"); $("#cyNR").classList.toggle("on", S.n === "1/R"); $("#cyCv").value = S.cv; $("#cyN").value = S.n;
+      $("#cyCv").classList.toggle("collapsed", S.gas !== "c"); $("#cyCvL").hidden = S.gas !== "c"; $("#cyNR").classList.toggle("on", S.n === "1/R"); $("#cyCv").value = S.cv; $("#cyN").value = S.n;
       const tu = S.tu;
       let h = `<tr><th></th><th>p (${S.pu})</th><th>V (${S.vu})</th><th>T (${tu})</th><th data-tip="Work done BY the gas">W (J)</th><th data-tip="Heat added TO the gas">Q (J)</th><th>ΔU (J)</th><th>ΔS (J/K)</th></tr>`;
       for (let i = 0; i < S.N; i++) {

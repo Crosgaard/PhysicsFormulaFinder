@@ -101,13 +101,27 @@
     else { const t = document.createElement("textarea"); t.value = txt; document.body.appendChild(t); t.select(); try { document.execCommand("copy"); done(); } catch (er) { /* none */ } t.remove(); }
   });
   const routeRow = (r) => '<a class="route" href="' + r.id + '"><span>' + esc(r.label) + '</span><span class="small muted">' + esc(r.why) + "</span></a>";
+  // "Also used here": quantities that live in another topic but that this topic's formulas use a lot
+  // (same field of physics, in at least 3 of its formulas, at most 4). A formula's topic is where most of its quantities live.
+  const ALSO = (() => {
+    const own = new Map(window.PHYS_DATA.variables.map((v) => [v.id, v.group])), out = new Map();
+    const home = (f) => { const c = {}; f.vars.forEach((x) => { const g = own.get(x); if (g) c[g] = (c[g] || 0) + 1; }); const mx = Math.max(0, ...Object.values(c)); return Object.keys(c).filter((k) => c[k] === mx); };
+    const homes = model.formulas.map((f) => [f, home(f)]);
+    for (const g of VG.keys()) {
+      const listed = new Set((MAP.SUB[g] || []).flatMap((x) => x[1])), cnt = new Map();
+      homes.forEach(([f, hs]) => { if (hs.includes(g)) f.vars.forEach((x) => { const o = own.get(x); if (o && o !== g && DOMAIN[o] === DOMAIN[g] && !listed.has(x)) cnt.set(x, (cnt.get(x) || 0) + 1); }); });
+      out.set(g, [...cnt].filter(([, n]) => n >= 3).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([x]) => x));
+    }
+    return out;
+  })();
+  const alsoRows = (g) => { const ids = ALSO.get(g) || []; return ids.length ? '<h4 class="sub">Also used here</h4>' + ids.map((id) => varRow(model.vars.get(id))).join("") : ""; };
   // a topic's quantities in its sub-groups (mapping.js SUB), most used first; the rest under "Other"
   function subRows(g) {
     const subs = MAP.SUB[g], all = VG.get(g) || [];
-    if (!subs) return all.map(varRow).join("");
+    if (!subs) return all.map(varRow).join("") + alsoRows(g);
     const listed = new Set(subs.flatMap((x) => x[1]));
     const rest = all.filter((v) => !listed.has(v.id));
-    return subs.map(([name, ids]) => '<h4 class="sub">' + esc(name) + "</h4>" + ids.map((id) => varRow(model.vars.get(id))).join("")).join("") + (rest.length ? '<h4 class="sub">Other</h4>' + rest.map(varRow).join("") : "");
+    return subs.map(([name, ids]) => '<h4 class="sub">' + esc(name) + "</h4>" + ids.map((id) => varRow(model.vars.get(id))).join("")).join("") + (rest.length ? '<h4 class="sub">Other</h4>' + rest.map(varRow).join("") : "") + alsoRows(g);
   }
   function renderItems() {
     const s = $("q").value.trim().toLowerCase();
@@ -166,7 +180,7 @@
     for (const id of state.givens) {
       const v = model.vars.get(id), e = state.vals[id] || {}, dl = "dl-" + v.unit.replace(/[^a-zA-Z0-9]/g, "_");
       h += '<div class="g"><div class="nm"><span class="sym">' + v.sym + "</span>" + esc(short(v)) + '<button class="link" data-rm="' + id + '" data-tip="Remove">×</button></div>' +
-        '<div class="in"><input data-val="' + id + '" data-f="v" value="' + esc(e.v || "") + '" placeholder="value">' + unitSel('data-val="' + id + '" data-f="u"', v, e.u) + '</div>' +
+        '<div class="in"><input data-val="' + id + '" data-f="v" value="' + esc(e.v || "") + '">' + unitSel('data-val="' + id + '" data-f="u"', v, e.u) + '</div>' +
         '<div class="si" id="si-' + id + '"></div><button class="link clr" data-clr="' + id + '"' + (e.v || e.u ? "" : " hidden") + '>clear</button></div>';
     }
     for (const [id, c] of condSets()) {
@@ -186,9 +200,9 @@
       const v = model.vars.get(id), e = state.vals[id] || {}, cell = $("si-" + id);
       let msg = "", bad = false;
       if (e.v !== undefined && String(e.v).trim() !== "") {
-        const x = Un.parseNumber(e.v);
+        const sp = Un.splitValue(e.v), x = sp.num, u = sp.unit || e.u; // "3*24*3600", or a typed unit: "3 day"
         if (!Number.isFinite(x)) { msg = "not a number"; bad = true; }
-        else try { siVals[id] = Un.toSI(x, e.u, v.unit, model.data.units, Un.isAbsTemp(v)); if (e.u && e.u.trim() && e.u.trim() !== v.unit) msg = "= " + fmtN(siVals[id]) + " " + v.unit; } catch (err) { msg = err.message; bad = true; }
+        else try { siVals[id] = Un.toSI(x, u, v.unit, model.data.units, Un.isAbsTemp(v)); if ((u && u.trim() && u.trim() !== v.unit) || sp.num !== Number(String(e.v).replace(",", "."))) msg = "= " + fmtN(siVals[id]) + " " + v.unit; } catch (err) { msg = err.message; bad = true; }
       }
       if (cell) { cell.textContent = msg; cell.classList.toggle("bad", bad); }
     }
@@ -288,13 +302,25 @@
     return h;
   }
   let formScope = "usable", formCat = "";
+  // the + on a formula card adds it to Setups & Motion → Your own equations (stored with that page's state)
+  const ownText = () => { try { const s = JSON.parse(localStorage.getItem("ff-motion") || "{}"); return (s.st && s.st.own && s.st.own.__rel) || ""; } catch (e) { return ""; } };
+  const ownCount = () => ownText().split(/[;\n]/).filter((x) => x.trim()).length;
+  const ICON_PLUS = '<svg viewBox="0 0 10 10" width="10" height="10"><path d="M5 1v8M1 5h8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>', ICON_CHECK = '<svg viewBox="0 0 10 10" width="10" height="10"><path d="M1.5 5.2l2.3 2.3 4.7-5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  function addOwn(eq) {
+    let s; try { s = JSON.parse(localStorage.getItem("ff-motion") || "{}"); } catch (e) { s = {}; }
+    s.st = s.st || {}; s.st.own = s.st.own || {};
+    const cur = (s.st.own.__rel || "").trim();
+    s.st.own.__rel = cur ? cur + "; " + eq : eq;
+    localStorage.setItem("ff-motion", JSON.stringify(s));
+  }
   function formsHTML(r) {
     const inCat = (f) => !formCat || f.vars.some((id) => model.vars.get(id).group === formCat);
     const picked = new Set(state.givens), withPicked = model.formulas.filter((f) => f.vars.some((id) => picked.has(id))); // at least one picked quantity
     const list = (formScope === "usable" ? r.usable : formScope === "with" ? withPicked : model.formulas).filter(inCat);
     return '<div class="seg" style="margin-bottom:8px"><button data-scope="usable" class="' + (formScope === "usable" ? "on" : "") + '">Usable now (' + r.usable.length + ')</button><button data-scope="with" class="' + (formScope === "with" ? "on" : "") + '" data-tip="Every formula that contains at least one of your chosen quantities">With my quantities (' + withPicked.length + ')</button><button data-scope="all" class="' + (formScope === "all" ? "on" : "") + '">All (' + model.formulas.length + ")</button></div>" +
       '<div class="fcats"><button data-fcat=""' + (formCat ? "" : ' class="on"') + ">All topics</button>" + [...VG.keys()].map((g) => '<button data-fcat="' + esc(g) + '"' + (formCat === g ? ' class="on"' : "") + ">" + esc(UI.tc(g)) + "</button>").join("") + "</div>" +
-      '<div class="fgrid">' + list.map((f) => '<div class="card"><div class="small">' + esc(f.name) + tags(f) + fInfo(f) + '</div><div class="eq">' + E.formulaHTML(model, f) + "</div></div>").join("") + "</div>";
+      (ownCount() ? '<p class="small muted ownc" style="margin:0 0 8px">' + ownCount() + ' in <a href="motion.html#own">your own equations</a></p>' : "") +
+      '<div class="fgrid">' + list.map((f) => '<div class="card"><button class="addeq" data-addeq="' + esc(f.id) + '" data-tip="Add to your own equations (Setups &amp; Motion), to solve it together with others">' + ICON_PLUS + '</button><div class="small">' + esc(f.name) + tags(f) + fInfo(f) + '</div><div class="eq">' + E.formulaHTML(model, f) + "</div></div>").join("") + "</div>";
   }
 
   let lastResult = null, givenKey = null, popKey = null, lastCount = 0;
@@ -343,6 +369,14 @@
   document.addEventListener("click", (e) => {
     const q = (s) => e.target.closest(s);
     let el;
+    if ((el = q("[data-addeq]"))) {
+      const fo = model.formulas.find((x) => x.id === el.dataset.addeq); if (!fo) return;
+      addOwn(fo.eq); el.innerHTML = ICON_CHECK; el.classList.add("done");
+      const box = $("forms"), n = ownCount(), html = n + ' in <a href="motion.html#own">your own equations</a>';
+      let p = box.querySelector("p.ownc"); if (!p) { p = document.createElement("p"); p.className = "small muted ownc"; p.style.margin = "0 0 8px"; box.querySelector(".fgrid").before(p); }
+      p.innerHTML = html; box._html = box.innerHTML;
+      return;
+    }
     if ((el = q("[data-target]"))) return setTarget(el.dataset.target);
     if ((el = q("[data-clr]"))) { const id = el.dataset.clr; delete state.vals[id]; document.querySelectorAll('[data-val="' + id + '"]').forEach((f) => { f.value = ""; f.dispatchEvent(new Event("change", { bubbles: true })); }); UI.shrink([el], () => { el.hidden = true; el.getAnimations().forEach((a) => a.cancel()); }); const lb = el.closest(".g").querySelector(".dd-btn"), s0 = el.closest(".g").querySelector("select"); if (lb && s0) lb.textContent = s0.selectedOptions[0].textContent; save(); render(); return; }
     if ((el = q("[data-rm]"))) { delete state.vals[el.dataset.rm]; state.givens = state.givens.filter((x) => x !== el.dataset.rm); }
@@ -350,7 +384,8 @@
     else if ((el = q("[data-addvar]"))) { if (!state.givens.includes(el.dataset.addvar)) state.givens.push(el.dataset.addvar); }
     else if ((el = q("[data-addcond]"))) setCond(el.dataset.addcond, true);
     else if ((el = q("#clear"))) { state.givens = []; state.conds = []; state.cvals = {}; state.vals = {}; setTarget(""); }
-    else if ((el = q("[data-scope]"))) { formScope = el.dataset.scope; $("forms").innerHTML = formsHTML(lastResult); UI.pop($("forms")); return; }
+    else if ((el = q("[data-scope]"))) { const O = ["usable", "with", "all"], dir = Math.sign(O.indexOf(el.dataset.scope) - O.indexOf(formScope)) || 1; formScope = el.dataset.scope; const f = $("forms"); f.innerHTML = formsHTML(lastResult); f._html = f.innerHTML; UI.pop(f, { seed: true });
+      if (!matchMedia("(prefers-reduced-motion: reduce)").matches) [...f.children].forEach((c, i) => c.animate([{ opacity: 0, transform: `translateX(${dir * 48}px)` }, { opacity: 1, transform: "none" }], { duration: 520, delay: Math.min(i, 8) * 45, easing: "cubic-bezier(.34,1.2,.64,1)", fill: "backwards" })); return; } // a new list: slide it in at once (no waiting on hundreds of cards)
     else if ((el = q("[data-fcat]"))) { formCat = el.dataset.fcat; $("forms").innerHTML = formsHTML(lastResult); UI.pop($("forms")); return; }
     else if ((el = q("[data-sympy]"))) {
       const code = A.sympyCode(model, lastResult, el.dataset.sympy), pre = $("py-" + el.dataset.sympy);

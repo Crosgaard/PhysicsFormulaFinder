@@ -327,7 +327,7 @@ details[open] > :not(summary) { transform-origin: top left; animation: unfold .4
 #cover.up { animation: blindUp .5s var(--soft) forwards; }
 @keyframes blindDown { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } }
 @keyframes blindUp { from { clip-path: inset(0 0 0 0); } to { clip-path: inset(0 0 100% 0); } }
-body > :not(header):not(#tip):not(#cover) { animation: none; }
+body > :not(header):not(#tip):not(#cover):not(#guideSheet) { animation: none; }
 /* setups: same row height whether a row has a field or not */
 #moTab tr:not(:first-child) { height: 56px; } /* room for a fraction from the start, so rows never grow when results appear */
 /* pV rows: in and out are the same movement, reversed */
@@ -415,8 +415,6 @@ details.guide a { color: var(--main); }
 .page { flex: 1; position: relative; }
 .given .g .clr { display: block; font-size: 11.5px; color: var(--mut); padding: 0; margin-top: 3px; }
 .given .g .clr[hidden] { display: none; }
-.reset-btn { display: block; margin: 0 0 10px; padding: 4px 12px; font-size: 13px; }
-.page > .reset-btn { position: absolute; right: 0; top: 0; margin: 0; z-index: 2; }
 .split.slim.three { grid-template-columns: 250px 1fr 340px; }
 .eqside { border-radius: 0; border-left: 1px solid var(--line); overflow: auto; padding: 14px 14px 30px; flex: none; }
 #cover.skel > div.m { padding: 22px 28px; border-right: 1px solid var(--line); }
@@ -462,3 +460,53 @@ button.copy { margin-left: 8px; }
 #given .g.fromsit input { background: transparent; border-style: dashed; }
 #given .g.fromsit .from { margin-left: auto; font-size: .78em; color: #b85500; }
 #given .g.fromsit .u { margin-left: 6px; color: #8a6a50; }
+
+/* Guide tab */
+.guide { max-width: 760px; margin: 0 auto; line-height: 1.6; }
+.guide h2 { margin: 0 0 12px; } .guide h3 { margin: 28px 0 8px; } .guide h4 { margin: 18px 0 6px; }
+.guide p, .guide ul, .guide ol { margin: 0 0 10px; } .guide li { margin: 3px 0; }
+.guide code { background: #f5ebdd; padding: 1px 5px; border-radius: 4px; font-size: .92em; }
+/* Guide sits at the far right of the tab bar */
+.top .navgrp.help { margin-left: auto; border-left: 0; }
+.top .nav-i { width: 18px; height: 18px; line-height: 16px; font-size: 12px; margin: 0; vertical-align: -3px; border-color: currentColor; color: inherit; }
+/* Guide panel: wipes down from under the tab bar over the page, and back up */
+.top { position: relative; }
+.top [data-guide] { cursor: pointer; }
+#guideSheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; background: var(--bg); overflow: auto; visibility: hidden; transform: translateY(-100%); box-shadow: 0 10px 28px rgba(90, 50, 20, .14); }
+#guideSheet > .page { min-height: 100%; }
+html body > #guideSheet { animation: none; }
+html body > #guideSheet.open { visibility: visible; animation: sheetDown .8s cubic-bezier(.3, 1.12, .5, 1) forwards; }
+html body > #guideSheet.shut { visibility: visible; animation: sheetUp .62s cubic-bezier(.55, 0, .35, 1) forwards; }
+html body > #guideSheet.shut.fast { animation-duration: .3s; }
+@keyframes sheetDown { from { transform: translateY(-100%); } to { transform: none; } }
+@keyframes sheetUp { from { transform: none; } to { transform: translateY(-100%); visibility: hidden; box-shadow: none; } }
+
+/* + on a formula card: add it to Setups & Motion → Your own equations */
+.fgrid .card { position: relative; }
+.addeq { position: absolute; top: 10px; right: 10px; width: 20px; height: 20px; padding: 0; display: flex; align-items: center; justify-content: center; border-radius: 50%; opacity: .55; }
+.addeq svg { display: block; }
+.fgrid .card > .small { padding-right: 24px; }
+.fgrid .card:hover .addeq, .addeq.done { opacity: 1; }
+.addeq.done { color: var(--main); border-color: var(--main); }
+.ownc a { color: var(--main); text-decoration: none; } .ownc a:hover { text-decoration: underline; }
+
+/* Clear link at the right end of a page's tab bar (Vectors, Uncertainty), like pV Cycle's Clear */
+.tabs > .tabs-clear { margin-left: auto; align-self: center; }
+
+/* rendered preview of typed equations */
+.eqprev:empty { display: none; }
+.eqprev { margin: 8px 0 0; padding: 6px 10px; background: #f5ebdd; border-radius: 6px; font-size: 15px; line-height: 2.1; }
+.eqsep { display: inline-block; width: 2em; }
+.eqin { font-size: 1.05em; line-height: 2.1; white-space: nowrap; }
+/* square roots: the √ stretches to the height of what's under it and joins the bar */
+.rad { display: inline-flex; align-items: stretch; vertical-align: middle; margin: 0 1px; }
+.rad > .sqrt { border-top: 1.2px solid currentColor; padding: 2px 3px 0 2px; }
+.rsign { width: .62em; flex: none; background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 30' preserveAspectRatio='none'%3E%3Cpath d='M0 19 L2.6 17.5 L5.4 29.6 L9.4 0.3 L10 0.3' fill='none' stroke='black' stroke-width='1.2' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") no-repeat 0 0 / 100% 100%;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 30' preserveAspectRatio='none'%3E%3Cpath d='M0 19 L2.6 17.5 L5.4 29.6 L9.4 0.3 L10 0.3' fill='none' stroke='black' stroke-width='1.2' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") no-repeat 0 0 / 100% 100%; }
+.ridx { font-size: .6em; margin-right: -.45em; align-self: flex-start; }
+/* an open dropdown sits above the rows after it (rows can form their own layers while animating) */
+.dd:has(> .dd-list:not(.hidden)), td:has(.dd-list:not(.hidden)), tr:has(.dd-list:not(.hidden)), .row:has(.dd-list:not(.hidden)) { position: relative; z-index: 60; }
+/* Setups: closing the left panel keeps the equations column on the right */
+body.side-closed .split.slim.three { grid-template-columns: 44px 1fr 340px; }
+body.side-closed .split.slim.three.xsplit { grid-template-columns: 44px 1fr 400px; }

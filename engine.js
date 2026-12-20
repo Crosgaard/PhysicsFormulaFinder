@@ -138,9 +138,9 @@
       }
       case "neg": return "−" + (node.e.k === "bin" && (node.e.op === "+" || node.e.op === "-") ? "(" + R(node.e) + ")" : R(node.e));
       case "call": {
-        if (node.fn === "sqrt") return '√<span class="sqrt">' + R(node.a, { noParen: true }) + "</span>";
+        if (node.fn === "sqrt") return '<span class="rad"><span class="rsign"></span><span class="sqrt">' + R(node.a, { noParen: true }) + "</span></span>";
         if (node.fn === "abs") return "|" + R(node.a, { noParen: true }) + "|";
-        if (node.fn === "cbrt") return '<sup>3</sup>√<span class="sqrt">' + R(node.a, { noParen: true }) + "</span>";
+        if (node.fn === "cbrt") return '<span class="rad"><sup class="ridx">3</sup><span class="rsign"></span><span class="sqrt">' + R(node.a, { noParen: true }) + "</span></span>";
         const nm = { log: "ln", asin: "sin<sup>−1</sup>", acos: "cos<sup>−1</sup>", atan: "tan<sup>−1</sup>" }[node.fn] || node.fn;
         return nm + "(" + R(node.a, { noParen: true }) + ")";
       }
@@ -186,6 +186,24 @@
     const fById = new Map(formulas.map((f) => [f.id, f]));
     const sym = (id) => (vars.get(id) ? vars.get(id).sym : "??" + id);
     return { data, vars, conds, formulas, fById, sym };
+  }
+
+  // names written the way the booklet writes them: th → θ, v0 → v₀, muk → μₖ, dx → Δx
+  const GREEK = { th: "θ", theta: "θ", alpha: "α", beta: "β", omega: "ω", mu: "μ", lambda: "λ", rho: "ρ", phi: "φ", tau: "τ", sigma: "σ", sig: "σ", eta: "η", eps: "ε", gamma: "γ", delta: "δ", pi: "π" };
+  function nameSym(n) {
+    const u = n.match(/^([A-Za-z]+)_(\w+)$/); // I_1 → I₁, omega_A → ω_A
+    if (u) return (GREEK[u[1]] || u[1]) + "<sub>" + u[2] + "</sub>";
+    let m = n.match(/^(d)(x|y|v|t|T|U|K|E|S|V|p)$/); if (m) return "Δ" + m[2];
+    m = n.match(/^([A-Za-z]+?)(\d+|k|s|i|f)?$/); const b = m ? m[1] : n, sub = m && m[2];
+    return (GREEK[b] || GREEK[n] || b) + (sub && !GREEK[n] ? "<sub>" + sub + "</sub>" : "");
+  }
+  // typed maths (equations separated by ";") → rendered HTML; null if a part can't be read
+  function mathHTML(text, sym) {
+    sym = sym || nameSym;
+    const parts = String(text).split(";").map((s) => s.trim()).filter(Boolean);
+    try {
+      return parts.map((p) => /=/.test(p) ? (() => { const a = parseEquation(p); return render(a.lhs, sym) + " = " + render(a.rhs, sym); })() : render(parseExpression(p), sym)).join('<span class="eqsep"></span>');
+    } catch (err) { return null; }
   }
 
   function formulaHTML(model, f) {
@@ -425,6 +443,15 @@
             num.push(n);
           })(node);
           const prod = (arr) => arr.length === 0 ? { k: "num", v: 1 } : arr.map((x) => wrap(P(x))).reduce((a, b) => ({ k: "bin", op: "*", l: a, r: b }));
+          // √a·√b/√c → √(ab/c) (fine for the positive quantities of physics)
+          const isR = (n) => strip(n).k === "call" && strip(n).fn === "sqrt";
+          const rn = num.filter(isR), rd = den.filter(isR);
+          if (rn.length + rd.length >= 2) {
+            const args = (arr) => arr.map((n) => strip(n).a);
+            const inner = rd.length ? { k: "bin", op: "/", l: prod(args(rn)), r: prod(args(rd)) } : prod(args(rn));
+            num.splice(0, num.length, ...num.filter((n) => !isR(n)), { k: "call", fn: "sqrt", a: inner });
+            den.splice(0, den.length, ...den.filter((n) => !isR(n)));
+          }
           // numbers first
           num.sort((a, b) => (strip(b).k === "num") - (strip(a).k === "num"));
           let out = den.length ? { k: "bin", op: "/", l: prod(num), r: prod(den.map(strip)) } : prod(num);
@@ -441,7 +468,7 @@
     return node;
   }
 
-  const api = { parseExpression, evaluate, toStr, substitute, countVar, prettify, parseEquation, collectVars, dimOf, render, buildModel, formulaHTML, checkUnits, solve, derivation, suggestions, conditionGains };
+  const api = { nameSym, mathHTML, parseExpression, evaluate, toStr, substitute, countVar, prettify, parseEquation, collectVars, dimOf, render, buildModel, formulaHTML, checkUnits, solve, derivation, suggestions, conditionGains };
   root.FormulaEngine = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof window !== "undefined" ? window : globalThis);

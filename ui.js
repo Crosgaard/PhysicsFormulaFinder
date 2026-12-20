@@ -9,7 +9,6 @@
 //        UI.morph(el)    a box changing height;  UI.grow / UI.shrink  unfold / fold;  UI.fadeOut  wipe
 //        UI.rise(els)    replay the page-open rise on some elements
 //   4. Page open: content rises in under the skeleton (RISE lists what rises per page)
-//   5. Reset buttons on Vectors and Uncertainty
 // The maths lives in data.js / engine.js / algebra.js / units.js; each page's own logic in its page script.
 // 1. Tooltips and in-page tabs
 (function () {
@@ -281,8 +280,33 @@
       sessionStorage.setItem("ff-cover", "1");
       setTimeout(() => (location.href = href), Math.max(380, Math.min(dur, 520)));
     };
+    // Guide: a panel under the tab bar on every page. The i wipes it down over the page and back up;
+    // The tab highlight stays on the page's own tab, behind the guide.
+    let sheetEl = null, guideOpen = false, busy = false;
+    const gBtn = top && top.querySelector("[data-guide]");
+    const openGuide = () => {
+      if (busy || guideOpen || !window.GUIDE_MD) return; busy = true; guideOpen = true;
+      if (!sheetEl) { sheetEl = document.createElement("div"); sheetEl.id = "guideSheet"; sheetEl.innerHTML = '<div class="page"><article class="guide">' + UI.md(window.GUIDE_MD) + "</article></div>"; document.body.appendChild(sheetEl); }
+      sheetEl.style.top = top.getBoundingClientRect().bottom / zoomK() + "px";
+      sheetEl.className = "open";
+      setTimeout(() => (busy = false), 820);
+    };
+    const closeGuide = (fast) => new Promise((res) => {
+      if (!guideOpen) return res(); guideOpen = false; busy = true;
+      sheetEl.className = fast ? "shut fast" : "shut";
+      setTimeout(() => { if (!guideOpen) sheetEl.className = ""; busy = false; res(); }, fast ? 300 : 640);
+    });
+    if (gBtn) {
+      gBtn.addEventListener("click", (e) => { e.preventDefault(); if (busy) return; guideOpen ? closeGuide() : openGuide(); });
+      document.addEventListener("keydown", (e) => { if (e.key === "Escape" && guideOpen && !busy) closeGuide(); });
+    }
     if (top) top.addEventListener("click", (e) => {
       const a = e.target.closest("a[href]");
+      if (a && guideOpen && !e.ctrlKey && !e.metaKey && !e.shiftKey) { // a tab while the guide is open: put the guide away first
+        e.preventDefault(); if (busy) return;
+        closeGuide(true).then(() => { if (!a.classList.contains("on")) go(a, a.getAttribute("href")); });
+        return;
+      }
       if (!a || a.classList.contains("on") || e.ctrlKey || e.metaKey || e.shiftKey || reduce) return;
       e.preventDefault(); go(a, a.getAttribute("href"));
     });
@@ -544,6 +568,23 @@
       a.onfinish = () => { if (--left === 0) done(); };
     });
   };
+  // tiny markdown for the guide: headings, lists, bold, italics, code, paragraphs
+  window.UI.md = (src) => {
+    const esc = (t) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    const inl = (t) => esc(t).replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>").replace(/\*([^*]+)\*/g, "<i>$1</i>");
+    let h = "", list = null, para = [];
+    const flushP = () => { if (para.length) h += "<p>" + inl(para.join(" ")) + "</p>"; para = []; };
+    const flushL = () => { if (list) h += "</" + list + ">"; list = null; };
+    for (const raw of src.split("\n")) {
+      const line = raw.trimEnd(); let m;
+      if (!line.trim()) { flushP(); flushL(); continue; }
+      if ((m = line.match(/^(#{1,3}) (.*)/))) { flushP(); flushL(); const n = m[1].length; h += `<h${n + 1}>` + inl(m[2]) + `</h${n + 1}>`; continue; }
+      if ((m = line.match(/^\s*(-|\d+\.) (.*)/))) { flushP(); const t = m[1] === "-" ? "ul" : "ol"; if (list !== t) { flushL(); h += "<" + t + ">"; list = t; } h += "<li>" + inl(m[2]) + "</li>"; continue; }
+      flushL(); para.push(line.trim());
+    }
+    flushP(); flushL();
+    return h;
+  };
   window.UI.slide = (el) => { if (reduce || !el) return; el.classList.remove("slide-in"); void el.offsetWidth; el.classList.add("slide-in"); };
 })();
 // opening a page: its blocks rise in one after another (like Past Exams)
@@ -572,21 +613,6 @@ document.addEventListener("DOMContentLoaded", () => {
     setTimeout(stop, 4000);
   })();
 });
-// Reset button on the calculator pages: forgets the page's saved inputs and starts fresh
-(function () {
-  const KEYS = { "vectors.html": "ff-vec", "uncertainty.html": "" };
-  document.addEventListener("DOMContentLoaded", () => {
-    const page = (location.pathname.split("/").pop() || "").toLowerCase();
-    if (!(page in KEYS)) return;
-    const host = document.querySelector(".page");
-    if (!host) return;
-    const b = document.createElement("button");
-    b.type = "button"; b.className = "reset-btn"; b.textContent = "Reset";
-    b.addEventListener("click", () => { if (KEYS[page]) localStorage.removeItem(KEYS[page]); location.reload(); });
-    const burger = host.querySelector(".burger");
-    burger ? burger.after(b) : host.prepend(b);
-  });
-})();
 // re-run the page-open rise on a set of elements (e.g. a table after changing its setup)
 window.UI = window.UI || {};
 window.UI.rise = (els) => {

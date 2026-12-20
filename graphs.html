@@ -8,7 +8,7 @@
 </head>
 <body class="g-study">
 <script>if (document.documentElement.classList.contains("arriving")) { const s = sessionStorage.getItem("ff-skelhtml"); if (s) document.write(s); }</script>
-<header class="top"><div class="brand">Physics <span>10060</span></div><div class="navgrp solve"><div><a href="index.html">Formula Finder</a><a href="motion.html">Setups &amp; Motion</a><a href="cycle.html">pV Cycle</a><a href="vectors.html">Vectors &amp; Fields</a></div></div><div class="navgrp check"><div><a href="uncertainty.html">Uncertainty</a></div></div><div class="navgrp study"><div><a href="exams.html">Past Exams</a><a href="graphs.html" class="on">Graphs</a></div></div></header>
+<header class="top"><div class="brand">Physics <span>10060</span></div><div class="navgrp solve"><div><a href="index.html">Formula Finder</a><a href="motion.html">Setups &amp; Motion</a><a href="cycle.html">pV Cycle</a><a href="vectors.html">Vectors &amp; Fields</a><a href="uncertainty.html">Uncertainty</a><a href="exams.html">Past Exams</a><a href="graphs.html" class="on">Graphs</a></div></div><div class="navgrp help"><div><a role="button" tabindex="0" data-guide aria-label="Guide" data-tip="Guide"><span class="info nav-i">i</span></a></div></div></header>
 <main class="page">
 <div class="tabs" data-for="g">
   <button data-tab="sa" class="on">Slope &amp; Area</button>
@@ -51,8 +51,25 @@
 <li>Adiabatic expansion cools the gas (W &gt; 0, Q = 0, so ΔU &lt; 0). Isothermal expansion: ΔU = 0, so Q = W &gt; 0.</li>
 <li>Closed loop: the area inside is the net work. Clockwise is a heat engine, counter-clockwise a refrigerator or heat pump.</li>
 </ul>
+<h3>Signs from the direction of a step</h3>
+<table class="t gt">
+<tr><th>step on the pV diagram</th><th>W (by the gas)</th><th>ΔU (follows T)</th><th>Q = ΔU + W</th></tr>
+<tr><td>→ right, p constant (isobaric expansion)</td><td>&gt; 0</td><td>&gt; 0</td><td>&gt; 0</td></tr>
+<tr><td>← left, p constant (isobaric compression)</td><td>&lt; 0</td><td>&lt; 0</td><td>&lt; 0</td></tr>
+<tr><td>↑ up, V constant (isochoric)</td><td>0</td><td>&gt; 0</td><td>&gt; 0</td></tr>
+<tr><td>↓ down, V constant (isochoric)</td><td>0</td><td>&lt; 0</td><td>&lt; 0</td></tr>
+<tr><td>↘ along an isotherm, expanding</td><td>&gt; 0</td><td>0</td><td>&gt; 0</td></tr>
+<tr><td>↖ along an isotherm, compressing</td><td>&lt; 0</td><td>0</td><td>&lt; 0</td></tr>
+<tr><td>↘ along an adiabat, expanding</td><td>&gt; 0</td><td>&lt; 0</td><td>0</td></tr>
+<tr><td>↖ along an adiabat, compressing</td><td>&lt; 0</td><td>&gt; 0</td><td>0</td></tr>
+</table>
+<ul class="facts">
+<li>Any step: W has the sign of ΔV (right = positive). ΔU has the sign of Δ(pV): ending further up/right means a hotter isotherm.</li>
+<li>When W and ΔU have the same sign, Q has that sign too. When they differ, compare with the adiabat through the start: ending above it, heat went in (Q &gt; 0); below it, heat came out (Q &lt; 0).</li>
+</ul>
 </section>
 </main>
+<script src="guide.js"></script>
 <script src="ui.js"></script>
 <script>
 UI.tabs(document);

@@ -57,6 +57,17 @@ for (const f of model.formulas) {
   test(f.id + "  " + f.eq, () => E.checkUnits(model, f));
 }
 
+// every formula against all the others: random consistent worlds (tools/crosscheck.js). A formula with the right units
+// but the wrong physics disagrees with the formulas around it. Thermal expansion (dV = beta*V1*dT) shares V1, dV, dT
+// with the gas laws but is a different object, so those mixes are expected to clash.
+test("formulas agree with each other in random worlds", () => {
+  const { checked, bad } = require("./tools/crosscheck.js").crossCheck(20000);
+  // known clashes that are not errors: thermal expansion vs gas laws (t3, t9, t11), a situation's filled-in value
+  // over-constraining random givens (p3: y = 0), and the γ exponent amplifying the booklet's rounded k_B vs R/N_A (g19)
+  const MIX = new Set(["t3", "t9", "t11", "p3", "g19"]);
+  assert.deepStrictEqual([...bad.keys()].filter((id) => !MIX.has(id)), []);
+  assert.ok(checked.size >= 110, "only " + checked.size + " formulas cross-checked");
+});
 console.log("Search");
 test("Hall voltage straight from I, B, l, n, A", () => {
   const r = solve(["Icur", "B", "lH", "nc", "Ac"]);

@@ -323,7 +323,7 @@
     ["circular_surface", "Circular contact surface (area from diameter)", "Heat", {}],
     ["monatomic", "Monatomic gas (f = 3)", "Gases", {"fdof": 3}],
     ["diatomic", "Diatomic gas (f = 5)", "Gases", {"fdof": 5}],
-    ["isochoric", "Isochoric process (constant volume)", "Gases", {}],
+    ["isochoric", "Isochoric process (constant volume)", "Gases", {"dV": 0}],
     ["isobaric", "Isobaric process (constant pressure)", "Gases", {}],
     ["isothermal", "Isothermal process (constant temperature)", "Gases", {}],
     ["adiabatic", "Adiabatic process (Q = 0, reversible)", "Gases", {}],

@@ -7,11 +7,11 @@
   const BASE = root.PHYS_DATA || (typeof require !== "undefined" ? require("./data.js") : null);
   const G = BASE.constants.filter((c) => c.id === "g" || c.id === "pi");
 
-  function mkData(vars, eqs, zeros) {
+  function mkData(vars, eqs, zeros, consts) {
     return {
       units: BASE.units,
       variables: vars.map(([id, sym, name, unit]) => ({ id, sym, name, unit, group: "" })),
-      constants: G,
+      constants: consts || G,
       conditions: (zeros || []).map((id) => ({ id: "zero_" + id, label: id + " = 0", group: "", sets: { [id]: 0 } })),
       formulas: eqs.map(([eq, name], i) => ({ id: "m" + i, sec: "", name, eq, cond: [], src: "setup", note: "" })),
     };
@@ -61,6 +61,21 @@
     });
     return { vars, eqs, bad };
   }
+  // ---- your own equations: every name you use becomes a row; g and pi are known constants ----
+  const ownSym = E.nameSym;
+  function ownData(text) {
+    const vars = [], eqs = [], bad = [], seen = new Set(BASE.constants.map((c) => c.id)), book = new Map(BASE.variables.map((v) => [v.id, v]));
+    (text || "").split(/[;\n]/).map((l) => l.trim()).filter(Boolean).forEach((l) => {
+      try {
+        const ast = E.parseEquation(l), used = E.collectVars(ast.lhs); E.collectVars(ast.rhs, used);
+        const trig = new Set([...l.matchAll(/(?:sin|cos|tan)\(\s*([A-Za-z_]\w*)\s*\)/g)].map((m) => m[1]));
+        // keep the order the names appear in
+        for (const [n] of l.matchAll(/[A-Za-z_]\w*/g)) if (used.has(n) && !seen.has(n)) { seen.add(n); vars.push(book.has(n) ? [n, book.get(n).sym, book.get(n).name, book.get(n).unit] : [n, ownSym(n), "", trig.has(n) ? "rad" : "1"]); }
+        eqs.push([l, "Your equation"]);
+      } catch (e) { bad.push(l); }
+    });
+    return { vars, eqs, bad, consts: BASE.constants };
+  }
   const range = (n) => Array.from({ length: n }, (_, i) => i + 1);
 
   // ---- standard setups. Each equation is one line of a free-body diagram / conservation law. ----
@@ -70,67 +85,83 @@
   const MOVE = [["L", "L", "distance moved", "m"], ["v0", "v<sub>0</sub>", "speed at the start", "m/s"], ["v", "v", "speed at the end", "m/s"], ["t", "t", "time taken", "s"]];
   const MOVE_EQ = [["v^2 = v0^2 + 2*a*L", "constant a: speed after moving L"], ["L = v0*t + (1/2)*a*t^2", "constant a: distance in time t"]];
   const SETUPS = [
-    { id: "incl_down", name: "Block sliding down an incline (kinetic friction)", pic: "Positive direction: down the slope. Forces: gravity mg, normal force N ⊥ slope, friction f<sub>k</sub> up the slope.",
+    { id: "incl_down", name: "Block sliding down an incline (kinetic friction)", pic: "Positive: down the slope.",
       vars: [M, TH, ["muk", "μ<sub>k</sub>", "kinetic friction coefficient", "1"], ACC("acceleration down the slope"), NN, ["fk", "f<sub>k</sub>", "kinetic friction", "N"], ...SLIDE],
       eqs: [["N = m*g*cos(th)", "⊥ slope: no acceleration"], ["fk = muk*N", "kinetic friction"], ["m*a = m*g*sin(th) - fk", "Newton's 2nd law along the slope"],
         ["v^2 = v0^2 + 2*a*L", "constant a: speed after sliding L"], ["L = v0*t + (1/2)*a*t^2", "constant a: distance in time t"], ["h = L*sin(th)", "height dropped"], ["Eth = fk*L", "heat = friction × distance"]], given: ["m", "th", "muk"] },
-    { id: "incl_up", name: "Block sliding up an incline (slowing down)", pic: "Positive direction: down the slope, so a is the deceleration. Friction points down the slope while the block moves up.",
+    { id: "incl_up", name: "Block sliding up an incline (slowing down)", pic: "Positive: down the slope, so a is the deceleration.",
       vars: [M, TH, ["muk", "μ<sub>k</sub>", "kinetic friction coefficient", "1"], ACC("deceleration (pointing down the slope)"), NN, ["fk", "f<sub>k</sub>", "kinetic friction", "N"], ...SLIDE],
       eqs: [["N = m*g*cos(th)", "⊥ slope: no acceleration"], ["fk = muk*N", "kinetic friction"], ["m*a = m*g*sin(th) + fk", "Newton's 2nd law along the slope"],
         ["v^2 = v0^2 - 2*a*L", "slowing down: speed after sliding L up"], ["L = v0*t - (1/2)*a*t^2", "slowing down: distance in time t"], ["h = L*sin(th)", "height gained"], ["Eth = fk*L", "heat = friction × distance"]], given: ["m", "th", "muk"] },
-    { id: "incl_drag", name: "Sliding down at constant speed with air drag (top speed)", pic: "At the top (terminal) speed a = 0: gravity along the slope balances friction and drag, F<sub>D</sub> = ½ρC<sub>D</sub>Av².",
+    { id: "incl_drag", name: "Sliding down at constant speed with air drag (top speed)", pic: "At top speed a = 0.",
       vars: [M, TH, ["muk", "μ<sub>k</sub>", "kinetic friction coefficient", "1"], NN, ["fk", "f<sub>k</sub>", "kinetic friction", "N"], ["Fd", "F<sub>D</sub>", "air drag", "N"], ["rho", "ρ", "air density", "kg/m³"], ["CD", "C<sub>D</sub>", "drag coefficient", "1"], ["A", "A", "frontal area", "m²"], ["v", "v", "top speed", "m/s"]],
       eqs: [["N = m*g*cos(th)", "⊥ slope"], ["fk = muk*N", "kinetic friction"], ["Fd = (1/2)*rho*CD*A*v^2", "air drag"], ["m*g*sin(th) = fk + Fd", "top speed: forces along the slope balance (a = 0)"]], given: ["m", "th", "muk", "rho", "CD", "A"] },
-    { id: "incl_static", name: "Block at rest on an incline (about to slip)", pic: "Static friction f<sub>s</sub> holds the block. At the limit f<sub>s</sub> = μ<sub>s</sub>N, so μ<sub>s</sub> here is the smallest value that holds it.",
+    { id: "qB_circle", name: "Charge in a uniform magnetic field: circular path", pic: "Curves toward F = qv × B. Enter q with its sign.", dir: true,
+      vars: [["m", "m", "mass", "kg"], ["q", "q", "charge (with sign)", "C"], ["U", "ΔV", "accelerating voltage (from rest), if any", "V"], ["v", "v", "speed (⊥ B)", "m/s"], ["B", "B", "magnetic field", "T"],
+        ["R", "R", "radius of the circle", "m"], ["T", "T", "period (time for one full circle)", "s"], ["d", "d", "exit distance from the entry point (half circle, entering ⊥ to the edge)", "m"]],
+      eqs: [["abs(q)*U = (1/2)*m*v^2", "accelerated from rest through ΔV"], ["R = m*v/(abs(q)*B)", "magnetic force gives the centripetal force: qvB = mv²/R"], ["T = 2*pi*m/(abs(q)*B)", "period (independent of v)"], ["d = 2*R", "half a circle back out"]], given: ["m", "q", "v", "B"] },
+    { id: "qB_select", name: "Charge in crossed E and B fields: straight through (velocity selector)", pic: "Straight path: the electric and magnetic forces cancel, qE = qvB.",
+      vars: [["m", "m", "mass", "kg"], ["q", "q", "charge (with sign)", "C"], ["U", "ΔV", "accelerating voltage (from rest), if any", "V"], ["v", "v", "speed", "m/s"], ["E", "E", "electric field between the plates", "V/m"], ["B", "B", "magnetic field", "T"]],
+      eqs: [["abs(q)*U = (1/2)*m*v^2", "accelerated from rest through ΔV"], ["v*B = E", "forces cancel: qE = qvB"]], given: ["E", "B"] },
+    { id: "fall_term", name: "Falling at top (terminal) speed", pic: "At top speed a = 0: drag balances the weight.",
+      vars: [M, ["Fd", "F<sub>D</sub>", "air drag force", "N"], ["rho", "ρ", "air density", "kg/m³"], ["CD", "C<sub>D</sub>", "drag coefficient", "1"], ["A", "A", "cross-section area facing the air", "m²"], ["v", "v<sub>t</sub>", "terminal speed", "m/s"]],
+      eqs: [["Fd = m*g", "top speed: drag balances the weight (a = 0)"], ["Fd = (1/2)*rho*CD*A*v^2", "air drag"]], given: ["m", "rho", "CD", "A"] },
+    { id: "fall_heat", name: "Falling a height with air drag: heat produced", pic: "",
+      vars: [M, ["Fd", "F<sub>D</sub>", "air drag force (constant, or the average)", "N"], ["h", "h", "height fallen", "m"], ["Eth", "E<sub>th</sub>", "heat produced by the drag", "J"], ["c", "c", "specific heat of the object", "J/(kg·K)"], ["dT", "ΔT", "temperature rise of the object (if it keeps all the heat)", "K"]],
+      eqs: [["Eth = Fd*h", "heat = work done by the drag"], ["Eth = m*c*dT", "heat warms the object"]], given: ["m", "Fd", "h", "c"] },
+    { id: "flat_drag", name: "Driving on flat ground at top speed", pic: "At top speed a = 0: the drive force balances drag and rolling friction.",
+      vars: [M, ["F", "F", "drive force from the wheels / pedals", "N"], ["Fd", "F<sub>D</sub>", "air drag force", "N"], ["rho", "ρ", "air density", "kg/m³"], ["CD", "C<sub>D</sub>", "drag coefficient", "1"], ["A", "A", "cross-section area facing the air", "m²"], ["v", "v", "top speed", "m/s"], ["mur", "μ<sub>r</sub>", "rolling-resistance coefficient (0 if not given)", "1"], ["fr", "f<sub>r</sub>", "rolling friction", "N"], ["P", "P", "power delivered", "W"]],
+      eqs: [["Fd = (1/2)*rho*CD*A*v^2", "air drag"], ["fr = mur*m*g", "rolling friction"], ["F = Fd + fr", "top speed: forces balance (a = 0)"], ["P = F*v", "power = force × speed"]], given: ["m", "rho", "CD", "A", "mur"] },
+    { id: "incl_static", name: "Block at rest on an incline (about to slip)", pic: "At the limit f<sub>s</sub> = μ<sub>s</sub>N.",
       vars: [M, TH, ["mus", "μ<sub>s</sub>", "static friction coefficient needed", "1"], NN, ["fs", "f<sub>s</sub>", "static friction", "N"]],
       eqs: [["N = m*g*cos(th)", "⊥ slope"], ["fs = m*g*sin(th)", "along the slope: forces balance"], ["fs = mus*N", "limit of static friction"]], given: ["m", "th"] },
-    { id: "atwood", name: "Two masses over an ideal pulley (Atwood)", pic: "Massless pulley and rope. Positive: m₂ moves down, m₁ moves up. Same tension T on both sides.",
+    { id: "atwood", name: "Two masses over an ideal pulley (Atwood)", pic: "Positive: m₂ down, m₁ up.",
       vars: [["m1", "m<sub>1</sub>", "mass going up", "kg"], ["m2", "m<sub>2</sub>", "mass going down", "kg"], ACC("acceleration of the masses"), ["Ts", "T", "rope tension", "N"], ...MOVE],
       eqs: [["Ts - m1*g = m1*a", "Newton on m₁ (up positive)"], ["m2*g - Ts = m2*a", "Newton on m₂ (down positive)"], ...MOVE_EQ], given: ["m1", "m2"] },
-    { id: "atwood_I", name: "Two masses over a pulley with moment of inertia", pic: "Pulley of radius R and moment of inertia I (disc: I = ½MR²), rope doesn't slip. The tensions differ: T₁ on the m₁ side, T₂ on the m₂ side.",
+    { id: "atwood_I", name: "Two masses over a pulley with moment of inertia", pic: "Positive: m₂ down, m₁ up. The rope doesn't slip, so the tensions differ.",
       vars: [["m1", "m<sub>1</sub>", "mass going up", "kg"], ["m2", "m<sub>2</sub>", "mass going down", "kg"], ["Ip", "I", "moment of inertia of the pulley", "kg·m²"], ["Rp", "R", "radius of the pulley", "m"], ACC("acceleration of the masses"),
         ["T1", "T<sub>1</sub>", "tension on the m₁ side", "N"], ["T2", "T<sub>2</sub>", "tension on the m₂ side", "N"], ["alpha", "α", "angular acceleration of the pulley", "rad/s²"], ...MOVE],
       eqs: [["T1 - m1*g = m1*a", "Newton on m₁"], ["m2*g - T2 = m2*a", "Newton on m₂"], ["(T2 - T1)*Rp = Ip*alpha", "Newton for rotation on the pulley: τ = Iα"], ["a = alpha*Rp", "rope doesn't slip"], ...MOVE_EQ], given: ["m1", "m2", "Ip", "Rp"] },
-    { id: "table", name: "Block on a table pulled by a hanging mass", pic: "m₁ slides on a horizontal table with kinetic friction; an ideal pulley at the edge; m₂ hangs and falls.",
+    { id: "table", name: "Block on a table pulled by a hanging mass", pic: "Positive: m₂ down.",
       vars: [["m1", "m<sub>1</sub>", "mass on the table", "kg"], ["m2", "m<sub>2</sub>", "hanging mass", "kg"], ["muk", "μ<sub>k</sub>", "kinetic friction coefficient", "1"], ACC("acceleration"), ["Ts", "T", "rope tension", "N"], ...MOVE],
       eqs: [["Ts - muk*m1*g = m1*a", "Newton on m₁ (friction μ<sub>k</sub>m₁g)"], ["m2*g - Ts = m2*a", "Newton on m₂"], ...MOVE_EQ], given: ["m1", "m2", "muk"] },
-    { id: "flat_curve", name: "Car on a flat curve: maximum speed", pic: "Static friction gives the centripetal force. At the maximum speed friction is at its limit μ<sub>s</sub>mg.",
+    { id: "flat_curve", name: "Car on a flat curve: maximum speed", pic: "",
       vars: [M, ["r", "r", "radius of the curve", "m"], ["mus", "μ<sub>s</sub>", "static friction coefficient", "1"], ["v", "v", "maximum speed", "m/s"], ["fs", "f<sub>s</sub>", "friction force", "N"]],
       eqs: [["fs = m*v^2/r", "friction = centripetal force"], ["fs = mus*m*g", "limit of static friction (N = mg)"]], given: ["m", "r", "mus"] },
-    { id: "bank0", name: "Banked curve without friction", pic: "The horizontal part of N gives the centripetal force; the vertical part holds up the car.",
+    { id: "bank0", name: "Banked curve without friction", pic: "",
       vars: [M, TH, ["r", "r", "radius of the curve", "m"], ["v", "v", "speed", "m/s"], NN],
       eqs: [["N*cos(th) = m*g", "vertical: forces balance"], ["N*sin(th) = m*v^2/r", "horizontal: centripetal force"]], given: ["m", "th", "r"] },
-    { id: "bank_max", name: "Banked curve with friction: maximum speed", pic: "At the maximum speed static friction μ<sub>s</sub>N points down the slope.",
+    { id: "bank_max", name: "Banked curve with friction: maximum speed", pic: "Friction points down the slope.",
       vars: [M, TH, ["r", "r", "radius of the curve", "m"], ["mus", "μ<sub>s</sub>", "static friction coefficient", "1"], ["v", "v", "maximum speed", "m/s"], NN],
       eqs: [["N*cos(th) - mus*N*sin(th) = m*g", "vertical: forces balance"], ["N*sin(th) + mus*N*cos(th) = m*v^2/r", "horizontal: centripetal force"]], given: ["m", "th", "r", "mus"] },
-    { id: "bank_min", name: "Banked curve with friction: minimum speed", pic: "At the minimum speed static friction μ<sub>s</sub>N points up the slope.",
+    { id: "bank_min", name: "Banked curve with friction: minimum speed", pic: "Friction points up the slope.",
       vars: [M, TH, ["r", "r", "radius of the curve", "m"], ["mus", "μ<sub>s</sub>", "static friction coefficient", "1"], ["v", "v", "minimum speed", "m/s"], NN],
       eqs: [["N*cos(th) + mus*N*sin(th) = m*g", "vertical: forces balance"], ["N*sin(th) - mus*N*cos(th) = m*v^2/r", "horizontal: centripetal force"]], given: ["m", "th", "r", "mus"] },
-    { id: "loop_top", name: "Top of a vertical circle (loop, or ball on a string)", pic: "At the top both gravity and N (or the string tension) point down, toward the centre. The smallest speed that keeps contact has N = 0, which gives v = √(gr).",
+    { id: "loop_top", name: "Top of a vertical circle (loop, or ball on a string)", pic: "Just keeps contact: N = 0.",
       vars: [M, ["r", "r", "radius", "m"], ["v", "v", "speed at the top", "m/s"], ["N", "N", "normal force or tension at the top", "N"]],
       eqs: [["N + m*g = m*v^2/r", "Newton toward the centre"]], given: ["m", "r", "v"] },
-    { id: "loop_bottom", name: "Bottom of a vertical circle", pic: "At the bottom N (or tension) points up, toward the centre; gravity points away.",
+    { id: "loop_bottom", name: "Bottom of a vertical circle", pic: "",
       vars: [M, ["r", "r", "radius", "m"], ["v", "v", "speed at the bottom", "m/s"], ["N", "N", "normal force or tension at the bottom", "N"]],
       eqs: [["N - m*g = m*v^2/r", "Newton toward the centre"]], given: ["m", "r", "v"] },
-    { id: "conical", name: "Conical pendulum", pic: "A mass on a string of length L goes round in a horizontal circle; the string makes angle θ with the vertical.",
+    { id: "conical", name: "Conical pendulum", pic: "θ is the string's angle from the vertical.",
       vars: [M, ["Ls", "L", "string length", "m"], ["th", "θ", "angle from the vertical", "rad"], ["Ts", "T", "string tension", "N"], ["r", "r", "radius of the circle", "m"], ["v", "v", "speed", "m/s"], ["Tp", "T<sub>p</sub>", "period (time per round)", "s"]],
       eqs: [["Ts*cos(th) = m*g", "vertical: forces balance"], ["Ts*sin(th) = m*v^2/r", "horizontal: centripetal force"], ["r = Ls*sin(th)", "geometry"], ["v = 2*pi*r/Tp", "speed = circumference / period"]], given: ["m", "Ls", "th"] },
-    { id: "rolling", name: "Rolling without slipping down an incline", pic: "Moment of inertia I = c·mR² (solid ball c = 2/5, solid cylinder c = 1/2, hoop c = 1). Static friction f<sub>s</sub> up the slope makes it spin.",
+    { id: "rolling", name: "Rolling without slipping down an incline", pic: "I = c·mR²: ball c = 2/5, cylinder 1/2, hoop 1.",
       vars: [M, TH, ["c", "c", "factor in I = c·mR²", "1"], ["R", "R", "radius", "m"], ACC("acceleration down the slope"), ["fs", "f<sub>s</sub>", "static friction", "N"], ["alpha", "α", "angular acceleration", "rad/s²"], ...MOVE],
       eqs: [["m*a = m*g*sin(th) - fs", "Newton along the slope"], ["fs*R = c*m*R^2*alpha", "τ = Iα about the centre"], ["a = alpha*R", "rolling without slipping"], ...MOVE_EQ], given: ["m", "th", "c", "R"] },
-    { id: "rolling_E", name: "Rolling down a height h (energy)", pic: "Starts from rest, rolls without slipping, I = c·mR². All of mgh becomes translational + rotational kinetic energy.",
+    { id: "rolling_E", name: "Rolling down a height h (energy)", pic: "I = c·mR²: ball c = 2/5, cylinder 1/2, hoop 1.",
       vars: [M, ["h", "h", "height dropped", "m"], ["c", "c", "factor in I = c·mR²", "1"], ["R", "R", "radius", "m"], ["v", "v", "speed at the bottom", "m/s"], ["omega", "ω", "angular speed at the bottom", "rad/s"]],
       eqs: [["m*g*h = (1/2)*m*v^2 + (1/2)*c*m*R^2*omega^2", "energy conservation"], ["v = omega*R", "rolling without slipping"]], given: ["m", "h", "c", "R"] },
-    { id: "elevator", name: "Person on a scale in an elevator", pic: "a > 0 when the elevator accelerates upward (speeding up going up, or braking going down). The scale shows N.",
+    { id: "elevator", name: "Person on a scale in an elevator", pic: "Positive: up. The scale shows N.",
       vars: [M, ["a", "a", "acceleration (up positive)", "m/s²"], ["N", "N", "scale reading (normal force)", "N"]],
       eqs: [["N - m*g = m*a", "Newton (up positive)"]], given: ["m", "a"] },
-    { id: "elastic", name: "Elastic collision in 1D", pic: "Velocities with signs (right positive). Momentum is conserved, and in an elastic collision the relative velocity reverses (same as kinetic energy conserved, without the trivial solution).",
+    { id: "elastic", name: "Elastic collision in 1D", pic: "Velocities with signs (right positive).",
       vars: [["m1", "m<sub>1</sub>", "mass 1", "kg"], ["m2", "m<sub>2</sub>", "mass 2", "kg"], ["v1", "v<sub>1</sub>", "velocity of 1 before", "m/s"], ["v2", "v<sub>2</sub>", "velocity of 2 before", "m/s"], ["u1", "u<sub>1</sub>", "velocity of 1 after", "m/s"], ["u2", "u<sub>2</sub>", "velocity of 2 after", "m/s"]],
       eqs: [["m1*v1 + m2*v2 = m1*u1 + m2*u2", "momentum conservation"], ["v1 - v2 = u2 - u1", "elastic: relative velocity reverses"]], given: ["m1", "m2", "v1", "v2"] },
-    { id: "inelastic", name: "Perfectly inelastic collision (they stick)", pic: "Velocities with signs. ΔK is negative: kinetic energy lost to heat and deformation.",
+    { id: "inelastic", name: "Perfectly inelastic collision (they stick)", pic: "Velocities with signs (right positive).",
       vars: [["m1", "m<sub>1</sub>", "mass 1", "kg"], ["m2", "m<sub>2</sub>", "mass 2", "kg"], ["v1", "v<sub>1</sub>", "velocity of 1 before", "m/s"], ["v2", "v<sub>2</sub>", "velocity of 2 before", "m/s"], ["u", "u", "common velocity after", "m/s"], ["dK", "ΔK", "change in kinetic energy", "J"]],
       eqs: [["m1*v1 + m2*v2 = (m1 + m2)*u", "momentum conservation"], ["dK = (1/2)*(m1 + m2)*u^2 - (1/2)*m1*v1^2 - (1/2)*m2*v2^2", "ΔK = K after − K before"]], given: ["m1", "m2", "v1", "v2"] },
-    { id: "ballistic", name: "Ballistic pendulum", pic: "A bullet m₁ hits a hanging block m₂ (at rest) and sticks; together they swing up to height h. Momentum is conserved in the hit, mechanical energy in the swing.",
+    { id: "ballistic", name: "Ballistic pendulum", pic: "",
       vars: [["m1", "m<sub>1</sub>", "bullet mass", "kg"], ["m2", "m<sub>2</sub>", "block mass", "kg"], ["h", "h", "height of the swing", "m"], ["v1", "v<sub>1</sub>", "bullet speed", "m/s"], ["u", "u", "speed right after the hit", "m/s"]],
       eqs: [["m1*v1 = (m1 + m2)*u", "momentum conservation in the hit"], ["(1/2)*(m1 + m2)*u^2 = (m1 + m2)*g*h", "energy conservation in the swing"]], given: ["m1", "m2", "h"] },
   ];
@@ -158,7 +189,7 @@
   }
   function run(data, given, zeros, values) {
     const { model, res, list } = symbolic(data, given, zeros);
-    const consts = {}; for (const c of G) consts[c.id] = c.value;
+    const consts = {}; for (const c of data.constants || G) consts[c.id] = c.value;
     const rows = [];
     for (const { id, k, gf } of list) {
       const vals = gf.variants.map((v) => {
@@ -199,28 +230,29 @@
   const Un = root.Units || (typeof require !== "undefined" ? require("./units.js") : null);
   function parseVal(x, varUnit, id, pick) {
     if (x === undefined || x === null || String(x).trim() === "") return null;
-    const m = String(x).trim().match(/^([-−+]?[\d.,]+(?:[eE][-+]?\d+)?(?:\s*[·x×*]\s*10\^?\(?[-−]?\d+\)?)?)\s*(.*)$/);
-    if (!m) throw new Error(`can't read "${x}"`);
-    const num = Un.parseNumber(m[1]);
+    const { num, unit } = Un.splitValue(x); // a number or a little calculation, optionally followed by a unit
     if (!Number.isFinite(num)) throw new Error(`can't read "${x}"`);
-    return Un.toSI(num, m[2].trim() || pick || "", varUnit, BASE.units, Un.isAbsTemp({ unit: varUnit, id: id || "" }));
+    return Un.toSI(num, unit || pick || "", varUnit, BASE.units, Un.isAbsTemp({ unit: varUnit, id: id || "" }));
   }
 
   // ---------- UI ----------
   // unit picker next to a given value (same list as the Formula Finder; "" = SI unit). A unit typed in the box wins.
-  const uSel = (id, unit, cur) => { if (cur === undefined && unit === "rad") cur = "°"; // angles: degrees unless you pick rad const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;" }[c])), si = unit === "1" ? "" : unit, list = Un.choices(unit, BASE.units, cur);
+  const uSel = (id, unit, cur) => { if (cur === undefined && unit === "rad") cur = "°"; /* angles: degrees unless you pick rad */ const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;" }[c])), si = unit === "1" ? "" : unit, list = Un.choices(unit, BASE.units, cur);
     return list.length < 2 ? "" : `<select class="usel" data-id="${id}" data-f="u">` + list.map((u) => `<option value="${u === si ? "" : esc(u)}"${(u === si ? !cur : u === cur) ? " selected" : ""}>${esc(u || "–")}</option>`).join("") + "</select>"; };
   // side menu: one entry per kind of situation; close variants are switched with buttons above the table
   // Side menu: one entry per kind of situation. Each variant has a path of choices; each level of the path is one row of buttons.
   const MENU = [
     ["Motion", [["Several phases, one object", [["phases", []]]], ["Two objects (meet / overtake)", [["two", []]]]]],
-    ["Forces", [["Incline", [["incl_down", ["sliding down"]], ["incl_up", ["sliding up, slowing"]], ["incl_static", ["at rest, about to slip"]], ["incl_drag", ["constant speed, air drag"]]]],
+    ["Forces", [["Incline", [["incl_down", ["sliding down"]], ["incl_up", ["sliding up, slowing"]], ["incl_static", ["at rest, about to slip"]]]],
+      ["Air drag", [["incl_drag", ["sliding down a slope", "top speed"]], ["fall_term", ["falling", "top speed"]], ["fall_heat", ["falling", "heat produced"]], ["flat_drag", ["driving on flat ground, top speed"]]]],
       ["Pulley", [["atwood", ["two hanging masses", "light pulley"]], ["atwood_I", ["two hanging masses", "pulley has mass (I)"]], ["table", ["one on a table, one hanging"]]]],
       ["Elevator / scale", [["elevator", []]]]]],
     ["Circular motion", [["Curve", [["flat_curve", ["flat"]], ["bank0", ["banked", "no friction needed"]], ["bank_max", ["banked", "max speed"]], ["bank_min", ["banked", "min speed"]]]],
       ["Vertical circle", [["loop_top", ["at the top"]], ["loop_bottom", ["at the bottom"]]]], ["Conical pendulum", [["conical", []]]]]],
     ["Rotation", [["Rolling", [["rolling", ["Forces"]], ["rolling_E", ["Energy"]]]]]],
     ["Collisions", [["Collision", [["elastic", ["elastic"]], ["inelastic", ["they stick", "then move on together"]], ["ballistic", ["they stick", "then swing up (ballistic pendulum)"]]]]]],
+    ["Fields", [["Charge in a magnetic field", [["qB_circle", ["circular path"]], ["qB_select", ["straight through (velocity selector)"]]]]]],
+    ["Custom", [["Your own equations", [["own", []]]]]],
   ];
   // hovers on variant buttons that name a method, saying when to pick it
   const BTIP = { rolling: "Use when the question involves the angle, acceleration, friction or time (Newton's 2nd law + torque)",
@@ -246,14 +278,15 @@
 <section class="content"><div class="row"><h2 id="moTitle" style="margin:0"></h2><span style="flex:1"></span><button class="link" id="moReset" data-tip="Clear this table">Reset</button><button class="link" id="moPy" data-tip="Copy as a SymPy cell">SymPy</button></div><div id="moOpts" class="mo-opts"></div>
 <div id="moPic" class="muted small" style="margin:4px 0 12px"></div>
 <div class="cols"><div style="flex:1 1 560px"><table class="t" id="moTab"></table>
-<div class="row" style="margin-top:10px"><input id="moRel" style="flex:1;min-width:260px" placeholder="Extra relation"></div><div id="moBad" class="bad small"></div></div>
+<div class="row" style="margin-top:10px;align-items:center"><span id="moRelL" class="muted small" style="white-space:nowrap">Extra relation</span><input id="moRel" style="flex:1;min-width:260px" placeholder="m2 = 2*m1"></div><div id="moPrev" class="eqprev"></div><div id="moBad" class="bad small"></div></div>
 </div>
 <details class="py hidden" id="moCodeD"><summary class="small muted">SymPy code</summary><pre class="py" id="moCode"></pre></details></section>
 <aside class="eqcol eqside"><table class="t" style="width:100%"><tr><th>Equations</th></tr></table><ol id="moEq"></ol></aside></main>`;
     const $ = (s) => el.querySelector(s);
     function current() {
-      if (mode === "phases") return { data: phaseData(nPh, $("#moRel").value), title: "Several phases, one object", pic: "Constant acceleration in each phase; the speed at the end of one phase is the start of the next." };
-      if (mode === "two") return { data: twoData(meet, $("#moRel").value), title: "Two objects at the same time", pic: "Same clock t for both. Positions along one line." };
+      if (mode === "phases") return { data: phaseData(nPh, $("#moRel").value), title: "Several phases, one object", pic: "" };
+      if (mode === "two") return { data: twoData(meet, $("#moRel").value), title: "Two objects at the same time", pic: "Same clock t for both." };
+      if (mode === "own") return { data: ownData($("#moRel").value), title: "Your own equations", pic: "g, π and the booklet constants are known." };
       const s = SETUPS.find((x) => x.id === mode);
       return { data: addRelations(s.vars.slice(), s.eqs.slice(), $("#moRel").value), setup: s, title: GROUP[mode].name, pic: s.pic };
     }
@@ -269,24 +302,34 @@
       const given = Object.keys(s).filter((id) => s[id].k === "given" && has(id)), zeros = Object.keys(s).filter((id) => s[id].k === "zero" && has(id));
       const values = {}, bad = data.bad.slice();
       for (const id of given) { const vu = data.vars.find((v) => v[0] === id)[3]; try { const x = parseVal(s[id].v, vu, id, s[id].u ?? (vu === "rad" ? "°" : "")); if (x !== null) values[id] = x; } catch (e) { bad.push(id + ": " + e.message); } }
-      return { d: mkData(data.vars, data.eqs, zeros), given, zeros, values, bad };
+      return { d: mkData(data.vars, data.eqs, zeros, data.consts), given, zeros, values, bad };
     }
     function table() {
       const cur = current();
       if (cur.setup && !st[mode]) { st[mode] = {}; cur.setup.given.forEach((g) => (st[mode][g] = { k: "given", v: "" })); }
-      $("#moTitle").textContent = cur.title; $("#moPic").innerHTML = cur.pic; opts();
+      $("#moTitle").textContent = cur.title; $("#moPic").innerHTML = cur.pic; $("#moPic").hidden = !cur.pic; opts();
       el.querySelectorAll(".menu li[data-mode]").forEach((li) => { const on = GROUP[li.dataset.mode].vs === GROUP[mode].vs; li.classList.toggle("on", on); if (on) li.dataset.mode = mode; });
       $("#moRel").dataset.tip = "Names: " + cur.data.vars.map((v) => v[0]).join(", ");
+      $("#moRel").placeholder = mode === "own" ? "m*g*h = 1/2*m*v^2;  v = omega*r" : "m2 = 2*m1"; $("#moRelL").textContent = mode === "own" ? "Equations" : "Extra relation";
       $("#moTab").innerHTML = '<tr><th></th><th>quantity</th><th></th><th data-tip="Every formula here is checked with random numbers">result</th></tr>' + cur.data.vars.map(([id, sym, name, unit]) => {
         const c = stateOf(id);
         return `<tr data-row="${id}"><td class="sym" data-tip="${esc(id)}">${sym}</td><td>${name} <span class="muted small">${esc(unit === "1" ? "" : unit)}</span></td><td><span class="seg st">${[["", "?"], ["given", "given"], ["zero", "0"]].map(([k, t]) => `<button data-id="${id}" data-k="${k}" class="${c.k === k ? "on" : ""}">${t}</button>`).join("")}</span></td>` +
-          `<td>${c.k === "given" ? `<input data-id="${id}" data-f="v" value="${esc(c.v)}" placeholder="value">${uSel(id, unit, c.u)}` : ""}<span class="out" id="mo_${id}"></span></td></tr>`;
+          `<td>${c.k === "given" ? `<input data-id="${id}" data-f="v" value="${esc(c.v)}">${uSel(id, unit, c.u)}` : ""}<span class="out" id="mo_${id}"></span></td></tr>`;
       }).join("");
       results();
     }
+    // the typed equations drawn as maths, live while typing (the solve itself runs on Enter / leaving the box)
+    const BOOKSYM = new Map(BASE.variables.concat(BASE.constants).map((v) => [v.id, v.sym]));
+    function preview() {
+      const ok = $("#moRel").value.split(/[;\n]/).map((l) => l.trim()).filter((l) => l && E.mathHTML(l));
+      $("#moPrev").innerHTML = ok.length ? E.mathHTML(ok.join(";"), (n) => BOOKSYM.get(n) || ownSym(n)) : "";
+    }
+    el.addEventListener("keyup", (e) => { if (e.target.id === "moRel") preview(); });
     function results() {
       const cur = current(), { d, given, zeros, values, bad } = solveNow(cur.data);
+      if (cur.setup && cur.setup.dir) { const q = values.q, p = $("#moPic"); p.textContent = !Number.isFinite(q) || q === 0 ? cur.pic : q > 0 ? "Positive charge: curves toward v × B (right-hand rule). Exits d from the entry point on that side." : "Negative charge: curves opposite to v × B (opposite the right-hand rule). Exits d from the entry point on that side."; }
       $("#moBad").textContent = bad.length ? "Can't read: " + bad.join("; ") : "";
+      preview();
       let r;
       try { r = run(d, given, zeros, values); } catch (e) { $("#moBad").textContent = e.message; return; }
       $("#moEq").innerHTML = r.model.formulas.map((f) => `<li><span class="eq">${E.formulaHTML(r.model, f)}</span></li>`).join("");
@@ -301,14 +344,15 @@
       }
       evenRows();
     }
-    // every row gets the height of the tallest row this setup has needed, so toggling given/0 never moves the table
-    const rowH = {};
+    // rows share one height (the tallest this setup has needed, up to room for one fraction), so toggling given/0
+    // rarely moves the table; a row with a taller result (nested fractions) grows on its own instead of stretching all
+    const rowH = {}, CAP = 72;
     function evenRows() {
       const rows = [...el.querySelectorAll("#moTab tr[data-row]")];
       rows.forEach((tr) => (tr.style.height = ""));
-      const need = Math.max(48, ...rows.map((tr) => tr.offsetHeight));
-      rowH[mode] = Math.max(rowH[mode] || 0, Math.ceil(need));
-      rows.forEach((tr) => (tr.style.height = rowH[mode] + "px"));
+      const hs = rows.map((tr) => tr.offsetHeight);
+      rowH[mode] = Math.min(CAP, Math.max(rowH[mode] || 0, 48, ...hs.filter((h) => h <= CAP)));
+      rows.forEach((tr, i) => (tr.style.height = hs[i] > rowH[mode] ? "" : rowH[mode] + "px"));
     }
     el.addEventListener("click", (e) => {
       const t = e.target.closest("button, li[data-mode]"); if (!t) return;
@@ -348,7 +392,7 @@
     const warm = () => { const s = todo.shift(); if (!s) return; try { symbolic(mkData(s.vars, s.eqs, []), s.given, []); } catch (e) { /* shown when picked */ } setTimeout(warm, 30); };
     setTimeout(warm, 400);
   }
-  const api = { phaseData, twoData, SETUPS, mkData, run, sympy, parseVal, addRelations, mount };
+  const api = { phaseData, twoData, SETUPS, mkData, run, sympy, parseVal, addRelations, mount, ownData };
   root.Motion = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof window !== "undefined" ? window : globalThis);

@@ -287,11 +287,13 @@
     givens.delete(target); for (const id of variant.steps.keys()) givens.delete(id);
     const rand = rng(12345);
     let finite = 0, pass = 0;
-    for (let s = 0; s < 60; s++) {
+    // if the usual samples (0.3–3) almost never land in the formula's domain (e.g. acos(m·g/F) needs m·g < F),
+    // keep sampling over a wide positive range (10⁻³–10³) until a few finite cases are found
+    for (let s = 0; s < 400 && (s < 60 || finite < 3); s++) {
       const vals = Object.assign({}, consts);
       for (const g of givens) {
-        const mag = 0.3 + 2.7 * rand();
-        vals[g] = s < 20 ? mag : rand() < 0.5 ? -mag : mag;
+        const mag = s < 60 ? 0.3 + 2.7 * rand() : 10 ** (-3 + 6 * rand());
+        vals[g] = s < 20 || s >= 60 ? mag : rand() < 0.5 ? -mag : mag;
       }
       // condition values
       for (const [id, k] of result.known) if (k.how === "condition") vals[id] = k.value;

@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Guide · Physics 10060</title>
+<link rel="stylesheet" href="style.css">
+<script>if (sessionStorage.getItem("ff-cover")) document.documentElement.classList.add("arriving");</script>
+</head>
+<body class="g-study">
+<script>if (document.documentElement.classList.contains("arriving")) { const s = sessionStorage.getItem("ff-skelhtml"); if (s) document.write(s); }</script>
+<header class="top"><div class="brand">Physics <span>10060</span></div><div class="navgrp solve"><div><a href="index.html">Formula Finder</a><a href="motion.html">Setups &amp; Motion</a><a href="cycle.html">pV Cycle</a><a href="vectors.html">Vectors &amp; Fields</a><a href="uncertainty.html">Uncertainty</a><a href="exams.html">Past Exams</a><a href="graphs.html">Graphs</a></div></div><div class="navgrp help"><div><a href="help.html" class="on" aria-label="Guide" data-tip="Guide"><span class="info nav-i">i</span></a></div></div></header>
+<main class="page"><article class="guide" id="guide"></article></main>
+<script src="ui.js"></script>
+<script src="guide.js"></script>
+<script>
+// tiny markdown: headings, lists, bold, italics, code, paragraphs
+(function () {
+  const esc = (t) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  const inl = (t) => esc(t).replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>").replace(/\*([^*]+)\*/g, "<i>$1</i>");
+  let h = "", list = null, para = [];
+  const flushP = () => { if (para.length) h += "<p>" + inl(para.join(" ")) + "</p>"; para = []; };
+  const flushL = () => { if (list) h += "</" + list + ">"; list = null; };
+  for (const raw of GUIDE_MD.split("\n")) {
+    const line = raw.trimEnd(); let m;
+    if (!line.trim()) { flushP(); flushL(); continue; }
+    if ((m = line.match(/^(#{1,3}) (.*)/))) { flushP(); flushL(); const n = m[1].length; h += `<h${n + 1}>` + inl(m[2]) + `</h${n + 1}>`; continue; }
+    if ((m = line.match(/^\s*(-|\d+\.) (.*)/))) { flushP(); const t = m[1] === "-" ? "ul" : "ol"; if (list !== t) { flushL(); h += "<" + t + ">"; list = t; } h += "<li>" + inl(m[2]) + "</li>"; continue; }
+    if (list && /^\s+\S/.test(raw)) { h = h.replace(/<\/li>$/, " " + inl(line.trim()) + "</li>"); continue; }
+    flushL(); para.push(line.trim());
+  }
+  flushP(); flushL();
+  document.getElementById("guide").innerHTML = h;
+})();
+</script>
+</body>
+</html>

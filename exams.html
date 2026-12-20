@@ -8,10 +8,12 @@
 </head>
 <body class="g-study">
 <script>if (document.documentElement.classList.contains("arriving")) { const s = sessionStorage.getItem("ff-skelhtml"); if (s) document.write(s); }</script>
-<header class="top"><div class="brand">Physics <span>10060</span></div><div class="navgrp solve"><div><a href="index.html">Formula Finder</a><a href="motion.html">Setups &amp; Motion</a><a href="cycle.html">pV Cycle</a><a href="vectors.html">Vectors &amp; Fields</a></div></div><div class="navgrp check"><div><a href="uncertainty.html">Uncertainty</a></div></div><div class="navgrp study"><div><a href="exams.html" class="on">Past Exams</a><a href="graphs.html">Graphs</a></div></div></header>
+<header class="top"><div class="brand">Physics <span>10060</span></div><div class="navgrp solve"><div><a href="index.html">Formula Finder</a><a href="motion.html">Setups &amp; Motion</a><a href="cycle.html">pV Cycle</a><a href="vectors.html">Vectors &amp; Fields</a><a href="uncertainty.html">Uncertainty</a><a href="exams.html" class="on">Past Exams</a><a href="graphs.html">Graphs</a></div></div><div class="navgrp help"><div><a role="button" tabindex="0" data-guide aria-label="Guide" data-tip="Guide"><span class="info nav-i">i</span></a></div></div></header>
 <main id="p"></main>
+<script src="guide.js"></script>
 <script src="ui.js"></script>
 <script src="data.js"></script>
+<script src="engine.js"></script>
 <script src="sol/index.js"></script>
 <script src="sol/2025-12.js"></script>
 <script src="sol/2026-06.js"></script>
@@ -20,7 +22,9 @@
 <script src="sol/2024-06.js"></script>
 <script src="sol/2017.js"></script>
 <script src="sol/2025-tr.js"></script>
+<script src="sol/zz-own.js"></script>
 <script src="exams.js"></script>
+<script src="exams-opts.js"></script>
 <script src="examsearch.js"></script>
 <script>window.ExamSearch.mount(document.getElementById('p'), window.EXAMS);</script>
 </body>

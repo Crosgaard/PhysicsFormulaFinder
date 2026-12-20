@@ -48,11 +48,15 @@
     return { E, V, B, parts };
   }
 
+  // typed numbers may be little calculations (units.js calc)
+  const N = (x) => (typeof window !== "undefined" && window.Units ? window.Units.calc(x) : Number(String(x).replace(",", ".")));
   function fmt(x) { return Number.isFinite(x) ? Number(x.toPrecision(4)).toString() : "—"; }
   const ang = (v) => { const a = (Math.atan2(v[1], v[0]) * 180) / Math.PI; return '<span data-tip="from +x, counter-clockwise">' + fmt(a < 0 ? a + 360 : a) + "°</span>"; };
   const ARROW = { "+x": "→", "-x": "←", "+y": "↑", "-y": "↓", "+z": "⊙", "-z": "⊗" };
 
   function mount(el) {
+    const DEF = { F: "qvB", q: "1", a: "+x", b: "-z", am: "", bm: "", qm: "", wI: "+y", wP: "+x", lN: "+z", lB: "-z", lC: "1" };
+    const TABKEYS = { rh: ["F", "q", "a", "b", "am", "bm", "qm"], wire: ["wI", "wP"], lenz: ["lN", "lB", "lC"] };
     const S = Object.assign({ F: "qvB", q: "1", a: "+x", b: "-z", am: "", bm: "", qm: "", wI: "+y", wP: "+x", lN: "+z", lB: "-z", lC: "1",
       src: "charge 0 0 2e-9\ncharge 0.04 0 -2e-9", px: "0.02", py: "0.03", q0: "", I0: "" }, JSON.parse(localStorage.getItem("ff-vec") || "{}"));
     const save = () => localStorage.setItem("ff-vec", JSON.stringify(S));
@@ -76,17 +80,17 @@
     function rowsUI() {
       $("#sRows").innerHTML = '<tr><th></th><th>x (m)</th><th>y (m)</th><th colspan="2"></th><th></th></tr>' + S.rows.map((r, i) =>
         `<tr><td class="${r.t === "charge" ? "kq" : "kw"}">${r.t === "charge" ? "charge" : "wire"}</td><td><input data-r="${i}" data-f="x" value="${esc(r.x)}"></td><td><input data-r="${i}" data-f="y" value="${esc(r.y)}"></td>` +
-        (r.t === "charge" ? `<td class="sym">q</td><td><input data-r="${i}" data-f="v" value="${esc(r.v)}" placeholder="C"></td>` : `<td>${ioSeg('data-rio="' + i + '" data-io', r.out)}</td><td><input data-r="${i}" data-f="v" value="${esc(r.v)}" placeholder="|I| (A)"></td>`) +
+        (r.t === "charge" ? `<td class="sym">q</td><td><input data-r="${i}" data-f="v" value="${esc(r.v)}" placeholder="2e-6"> <span class="muted small">C</span></td>` : `<td>${ioSeg('data-rio="' + i + '" data-io', r.out)}</td><td><input data-r="${i}" data-f="v" value="${esc(r.v)}" placeholder="3"> <span class="muted small">A</span></td>`) +
         `<td><button class="link" data-rdel="${i}" data-tip="Remove">×</button></td></tr>`).join("");
     }
-    el.innerHTML = `<div class="tabs" data-for="vec"><button data-tab="rh" class="on">Force &amp; Torque Direction</button><button data-tab="wire">Field Around a Wire</button><button data-tab="lenz">Induced Current</button><button data-tab="sup">Superposition</button></div>
+    el.innerHTML = `<div class="tabs" data-for="vec"><button data-tab="rh" class="on">Force &amp; Torque Direction</button><button data-tab="wire">Field Around a Wire</button><button data-tab="lenz">Induced Current</button><button data-tab="sup">Superposition</button><button class="link tabs-clear" id="vClear" data-tip="Clear this tab">Clear</button></div>
 <section data-pane="rh" data-of="vec"><div id="rhIn"></div><div id="rhOut"></div></section>
 <section data-pane="wire" data-of="vec"><div id="wIn"></div><div id="wOut"></div></section>
 <section data-pane="lenz" data-of="vec"><div id="lIn"></div><div id="lOut"></div></section>
-<section data-pane="sup" data-of="vec"><div class="cols"><div><h3 style="margin-top:0">Sources</h3><table class="t" id="sRows"></table>
+<section data-pane="sup" data-of="vec"><p class="muted small" style="margin:0 0 10px">Place point charges and long wires (through the page) at (x, y). Get the total E and B field at P, and the force on a test charge or current there.</p><div class="cols"><div><h3 style="margin-top:0">Sources</h3><table class="t" id="sRows"></table>
 <div class="row" style="margin-top:6px"><button class="link" data-add="charge">+ charge</button><button class="link" data-add="wire">+ wire</button></div>
 <h3>Field point P</h3><div class="row"><span class="sym">x</span> <input id="sPx" size="7" value="${S.px}"> <span class="sym">y</span> <input id="sPy" size="7" value="${S.py}"> <span class="muted">m</span></div>
-<h3>Test object at P</h3><table class="t"><tr><td class="sym">q₀</td><td></td><td><input id="sQ0" size="8" value="${S.q0}" placeholder="C"></td></tr><tr><td class="sym">I₀</td><td>${ioSeg("data-i0", S.I0dir)}</td><td><input id="sI0" size="8" value="${S.I0mag}" placeholder="|I| (A)"></td></tr></table></div>
+<h3>Test object at P</h3><table class="t"><tr><td class="sym">q₀</td><td></td><td><input id="sQ0" size="8" value="${S.q0}" placeholder="2e-6"> <span class="muted small">C</span></td></tr><tr><td class="sym">I₀</td><td>${ioSeg("data-i0", S.I0dir)}</td><td><input id="sI0" size="8" value="${S.I0mag}" placeholder="3"> <span class="muted small">A</span></td></tr></table></div>
 <div id="sSk"></div><div style="flex:1 1 380px" id="sOut"></div></div></section>`;
     const $ = (s) => el.querySelector(s);
     const esc = (x) => String(x).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -95,7 +99,7 @@
       const l = L[S.F];
       $("#rhIn").innerHTML = `<div class="row" style="margin-bottom:10px"><span class="seg">${[["qvB", "F = qv × B"], ["ILB", "F = IL × B"], ["muB", "τ = μ × B"], ["ab", "a × b"]].map(([k, t]) => `<button data-fk="${k}" class="${S.F === k ? "on" : ""}">${t}</button>`).join("")}</span>
 ${S.F === "qvB" ? `<span class="seg"><button data-q="1" class="${S.q === "1" ? "on" : ""}">+ charge</button><button data-q="-1" class="${S.q === "-1" ? "on" : ""}">− charge</button></span>` : ""}</div>
-<table class="t"><tr><td class="sym">${l[0]}</td><td>${dirs("a")}</td><td><input id="am" size="7" value="${S.am}" placeholder="|${l[0]}|"></td></tr><tr><td class="sym">${l[1]}</td><td>${dirs("b")}</td><td><input id="bm" size="7" value="${S.bm}" placeholder="|${l[1]}|"></td></tr>${S.F === "qvB" ? `<tr><td class="sym">q</td><td></td><td><input id="qm" size="7" value="${S.qm}" placeholder="|q|"></td></tr>` : ""}</table>`;
+<table class="t"><tr><td class="sym">${l[0]}</td><td>${dirs("a")}</td><td><input id="am" size="7" value="${S.am}" ></td></tr><tr><td class="sym">${l[1]}</td><td>${dirs("b")}</td><td><input id="bm" size="7" value="${S.bm}" ></td></tr>${S.F === "qvB" ? `<tr><td class="sym">q</td><td></td><td><input id="qm" size="7" value="${S.qm}" ></td></tr>` : ""}</table>`;
       $("#wIn").innerHTML = `<table class="t"><tr><td>current I</td><td>${dirs("wI")}</td></tr><tr><td>point is on the</td><td>${dirs("wP")} <span class="muted">side of the wire</span></td></tr></table>`;
       $("#lIn").innerHTML = `<table class="t"><tr><td>loop lies in</td><td><span class="seg">${[["+z", "the page"], ["+x", "yz-plane"], ["+y", "xz-plane"]].map(([k, t]) => `<button data-d="lN" data-v="${k}" class="${S.lN === k ? "on" : ""}">${t}</button>`).join("")}</span></td></tr>
 <tr><td>external B</td><td>${dirs("lB")}</td></tr><tr><td>flux through the loop</td><td><span class="seg"><button data-lc="1" class="${S.lC === "1" ? "on" : ""}" data-tip="B gets stronger, the loop moves into the field, or its area grows">increasing</button><button data-lc="0" class="${S.lC === "0" ? "on" : ""}">decreasing</button></span></td></tr></table>`;
@@ -104,7 +108,7 @@ ${S.F === "qvB" ? `<span class="seg"><button data-q="1" class="${S.q === "1" ? "
       const l = L[S.F], a = DIRS[S.a], b = DIRS[S.b], sgn = S.F === "qvB" ? +S.q : 1;
       const c = scale(cross(a, b), sgn);
       let h = `<div class="card answer" style="max-width:560px"><div class="label">${l[2]} points</div><div class="eq big final">${name(c)}</div>`;
-      const am = Number(S.am), bm = Number(S.bm), qm = S.F === "qvB" ? Number(S.qm) : 1;
+      const am = N(S.am), bm = N(S.bm), qm = S.F === "qvB" ? N(S.qm) : 1;
       if (am && bm && qm) { const sin = norm(cross(a, b)) / (norm(a) * norm(b)); h += `<div>|${l[2]}| = ${S.F === "qvB" ? "|q|" : ""}${l[0]}${l[1]} sin θ = <span class="val">${fmt(qm * am * bm * sin)}</span></div>`; }
       if (S.F === "qvB" && sgn < 0) h += `<div class="small muted">v × B points ${name(cross(a, b))}; the negative charge flips it.</div>`;
       $("#rhOut").innerHTML = h + "</div>";
@@ -118,11 +122,11 @@ ${S.F === "qvB" ? `<span class="seg"><button data-q="1" class="${S.q === "1" ? "
       const src = [], bad = [];
       S.src.split("\n").forEach((line, i) => {
         const t = line.trim().split(/\s+/); if (!t[0]) return;
-        const [ty, x, y, v] = [t[0].toLowerCase(), ...t.slice(1).map((z) => Number(z.replace(",", ".")))];
+        const [ty, x, y, v] = [t[0].toLowerCase(), ...t.slice(1).map((z) => N(z))];
         if (!["charge", "wire"].includes(ty) || [x, y, v].some((z) => !Number.isFinite(z))) { bad.push(i + 1); return; }
         src.push(ty === "charge" ? { type: "charge", x, y, q: v } : { type: "wire", x, y, I: v });
       });
-      const Pt = { x: Number(S.px), y: Number(S.py) }, r = superpose(src, Pt);
+      const Pt = { x: N(S.px), y: N(S.py) }, r = superpose(src, Pt);
       let s = bad.length ? `<p class="bad">Can't read line ${bad.join(", ")}.</p>` : "";
       if (src.some((q) => q.type === "charge")) s += `<div class="card answer"><div class="label">Electric field at P</div><div class="eq final">|E| = <span class="val">${fmt(norm(r.E))} N/C</span> at ${ang(r.E)}</div><div class="small">E = (${fmt(r.E[0])}, ${fmt(r.E[1])}) N/C · V = ${fmt(r.V)} V</div>` + (Number(S.q0) ? `<div class="small">F on q₀ = (${fmt(S.q0 * r.E[0])}, ${fmt(S.q0 * r.E[1])}) N, |F| = ${fmt(Math.abs(S.q0) * norm(r.E))} N</div>` : "") + "</div>";
       if (src.some((q) => q.type === "wire")) { s += `<div class="card answer"><div class="label">Magnetic field at P</div><div class="eq final">|B| = <span class="val">${fmt(norm(r.B))} T</span> at ${ang(r.B)}</div><div class="small">B = (${fmt(r.B[0])}, ${fmt(r.B[1])}) T</div>`; const I0 = Number(S.I0); if (I0) { const f = [-I0 * r.B[1], I0 * r.B[0]]; s += `<div class="small">F/L on I₀ = (${fmt(f[0])}, ${fmt(f[1])}) N/m, |F/L| = ${fmt(norm(f))} N/m</div>`; } s += "</div>"; }
@@ -156,6 +160,14 @@ ${S.F === "qvB" ? `<span class="seg"><button data-q="1" class="${S.q === "1" ? "
       return g + `</svg><div class="small muted">${src.some((q) => q.type === "charge") ? '<span style="color:#d23c1e">━</span> E &nbsp; ' : ""}${src.some((q) => q.type === "wire") ? '<span style="color:#2a2522">━</span> B' : ""}</div>`;
     }
     el.addEventListener("click", (e) => {
+      if (e.target.closest("#vClear")) {
+        const tab = (el.querySelector('.tabs[data-for="vec"] button.on') || {}).dataset;
+        if (!tab) return;
+        if (tab.tab === "sup") { S.rows = []; S.px = ""; S.py = ""; S.q0 = ""; S.I0mag = ""; S.I0dir = true; syncSrc(); rowsUI(); }
+        else (TABKEYS[tab.tab] || []).forEach((k) => (S[k] = DEF[k]));
+        save(); inputs(); run();
+        return;
+      }
       const b = e.target.closest("button"); if (!b || b.closest(".tabs")) return;
       if (b.dataset.d) S[b.dataset.d] = b.dataset.v;
       else if (b.dataset.fk) S.F = b.dataset.fk;
