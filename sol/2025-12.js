@@ -65,11 +65,11 @@ S("Dec 2025", 16, { app: "full", answer: "B,H",
 S("Dec 2025", 17, { app: "none", answer: "B",
   read: [["a = 0.95 m/s² (previous question), far below g", "something pushes the ball up: the electric force is upward"], ["“q = 0.13 mC”", "positive charge: the force is along E⃗"]],
   hand: ["F_E = qE⃗ points up and q > 0, so E⃗ points up (B)."] });
-S("Dec 2025", 18, { app: "part", answer: "C",
+S("Dec 2025", 18, { app: "full", answer: "C",
   read: [["ball falling with a < g", "Newton 2 downward: mg − qE = ma"]],
-  inApp: ["Formula Finder gives a = 0.95 m/s² (as in Q16)."],
-  hand: ["E = m(g − a)/q = 0.053·(9.82 − 0.95)/0.13·10⁻³ ≈ 3.6·10³ V/m = 3.6 kV/m."],
-  checks: [{ kind: "finder", g: { dx: 0.2, t: 0.65 }, c: ["from_rest", "const_acc"], t: "a", unit: "m/s²", want: 0.947 }, { kind: "calc", f: "0.053*(9.82-2*0.2/0.65**2)/0.13e-3/1000", unit: "kV/m", want: 3.6 }] });
+  inApp: ["Setups & Motion → Custom → Your own equations: $q*E = m*(g - a);  d = 1/2*a*t^2$", "Give q = 0.13·10⁻³, m = 0.053, d = 0.20, t = 0.65. Find E."],
+  hand: ["The fall from rest gives a (d = ½at²). Newton's 2nd law with the upward electric force: mg − qE = ma.", "E ≈ 3.6·10³ V/m = 3.6 kV/m (C)."],
+  checks: [{ kind: "own", eq: "q*E = m*(g - a);  d = 1/2*a*t^2", g: { q: 0.00013, m: 0.053, d: 0.2, t: 0.65 }, t: "E", unit: "N/C", want: 3618 }, { kind: "calc", f: "0.053*(9.82-2*0.2/0.65**2)/0.13e-3/1000", unit: "kV/m", want: 3.6 }] });
 S("Dec 2025", 19, { app: "none", answer: "C,D,F",
   read: [["figure: +q at the top, −q at the two lower corners, point in the centre", "all three are the same distance r from the centre"]],
   hand: ["V = kq/r − kq/r − kq/r = −kq/r < 0 (A false).", "E from +q points away from it (down); from each −q towards it (down-left, down-right); the sideways parts cancel, so E points down (C) and is not zero (B false).", "A negative charge there has U = (−q′)V > 0, so bringing it in from infinity (U = 0) takes W > 0 (D).", "Force on a negative charge is opposite E: up (F)."] });

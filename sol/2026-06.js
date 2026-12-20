@@ -41,11 +41,11 @@ S("Jun 2026", 10, { app: "full", answer: "F",
 S("Jun 2026", 11, { app: "none", answer: "A,D,F,H",
   read: [["point masses on massless bars", "I = Σ m·r² about the axis"]],
   hand: ["A: 4 masses at r → 4mr². B: 3 masses at r → 3mr². C: 1 mass at 2r → 4mr². D: 2 masses at 3r/2 → 2·(9/4)mr² = 4.5mr².", "So I_A > I_B (A), I_C < I_D (D), I_A = I_C (F), I_B < I_C (H)."] });
-S("Jun 2026", 12, { app: "part", answer: "F",
+S("Jun 2026", 12, { app: "full", answer: "F",
   read: [["“dropped from rest from a height h”", "speed at impact from free fall: v = √(2gh)"], ["“completely inelastic … sticks”, pivot", "kinetic energy is lost, but angular momentum about the pivot is conserved"], ["figure: m = 2.00 kg, h = 1.80 m, M = 12.0 kg, L = 4.00 m, pivot in the middle", "the ball hits at L/2 from the pivot"]],
-  inApp: ["Formula Finder: “Starts from rest”, a = 9.82, Δx = 1.80 m → v ≈ 5.95 m/s."],
-  hand: ["Angular momentum before: m·v·(L/2) = 2·5.95·2 = 23.8 kg·m²/s.", "I after = ML²/12 + m(L/2)² = 16 + 8 = 24 kg·m².", "ω = 23.8/24 = 0.991 rad/s."],
-  checks: [{ kind: "finder", g: { a: 9.82, dx: 1.8 }, c: ["from_rest", "const_acc"], t: "v", unit: "m/s", want: 5.946 }, { kind: "calc", f: "2*sqrt(2*9.82*1.8)*2/(12*16/12+2*4)", unit: "rad/s", want: 0.991 }] });
+  inApp: ["Setups & Motion → Custom → Your own equations: $m*sqrt(2*g*h)*L/2 = (Mr*L^2/12 + m*(L/2)^2)*omega$", "Give m = 2, h = 1.8, L = 4, Mr = 12. Find ω."],
+  hand: ["The ball falls from rest: v = √(2gh). The collision is quick, so angular momentum about the pivot is conserved: mv·L/2 before, (ML²/12 + m(L/2)²)ω after.", "ω = 0.991 rad/s (F)."],
+  checks: [{ kind: "own", eq: "m*sqrt(2*g*h)*L/2 = (Mr*L^2/12 + m*(L/2)^2)*omega", g: { m: 2, h: 1.8, L: 4, Mr: 12 }, t: "omega", unit: "rad/s", want: 0.991 }, { kind: "calc", f: "2*sqrt(2*9.82*1.8)*2/(12*16/12+2*4)", unit: "rad/s", want: 0.991 }] });
 S("Jun 2026", 13, { app: "full", answer: "A,B,C",
   read: [["“thin-walled flywheel”", "a ring: the most energy it can hold per kg is E/m = σ/(2ρ)"], ["“σ = 2500 MPa, density 2 g/cm³”", "ρ = 2000 kg/m³"]],
   inApp: ["Formula Finder. Situation: thin hoop. Given σ = 2500 MPa, density 2 g/cm³. Find E/m ≈ 0.625 MJ/kg."],

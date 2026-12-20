@@ -13,9 +13,11 @@ S("Jun 2025", 4, { app: "full", answer: "I",
   inApp: ["Setups & Motion → Two objects → they meet.", "A: x₀ = 0, v₀ = 50, a = −9.82. B: x₀ = 100, v₀ = 0, a = −9.82.", "Read t = 2 s and the meeting position x ≈ 80.4 m."],
   hand: ["The gravity terms cancel in the difference: 50t = 100 → t = 2 s.", "Height: 50·2 − ½·9.82·2² = 80.4 m."],
   checks: [{ kind: "setup", id: "two:1", g: { v0A: 50, x0B: 100, aA: -9.82, aB: -9.82 }, z: ["x0A", "v0B"], t: "xA", unit: "m", want: 80.4 }] });
-S("Jun 2025", 5, { app: "none", answer: "B",
-  read: [["“with the water … time T”, “against … time 2T”, same distance", "speed downstream v + v₀, upstream v − v₀, and distance = speed × time both ways"]],
-  hand: ["(v + v₀)·T = (v − v₀)·2T → v + v₀ = 2v − 2v₀ → v = 3v₀ (B)."] });
+S("Jun 2025", 5, { app: "full", answer: "B",
+  read: [["“with the water … time T”, “against … time 2T”, same distance","speed downstream v + v₀, upstream v − v₀, and distance = speed × time both ways"]],
+  hand: ["(v + v₀)·T = (v − v₀)·2T → v + v₀ = 2v − 2v₀ → v = 3v₀ (B)."],
+  inApp: ["Setups & Motion → Custom → Your own equations: $(v + v0)*T = (v - v0)*2*T$","Set v₀, T to given with empty boxes and v to ?. The result is the answer formula."],
+  checks: [{kind: "own",eq: "(v + v0)*T = (v - v0)*2*T",g: {v0: 2,T: 1},t: "v",unit: "",si: "1",want: 6}] });
 S("Jun 2025", 6, { app: "none", answer: "C",
   read: [["“constant horizontal speed … dives down … constant horizontal speed low”", "vertical velocity: 0, then downward, then 0 again"], ["a_y is the slope of v_y(t)", "speeding up downward = negative a_y; slowing the descent = positive a_y"]],
   hand: ["a_y = 0, then negative (starting the dive), then positive (stopping the dive), then 0: graph C."] });
@@ -29,16 +31,16 @@ S("Jun 2025", 8, { app: "full", answer: "D",
   inApp: ["Formula Finder. Given F_net = 20 N, m = 2.0 kg (both blocks). Find a = 10 m/s²."],
   hand: ["a_cm = F/(2m) = 20/2.0 = 10 m/s². The friction values only matter for each block separately."],
   checks: [{ kind: "finder", g: { Fnet: 20, m: 2 }, c: [], t: "a", unit: "m/s²", want: 10 }] });
-S("Jun 2025", 9, { app: "part", answer: "A",
+S("Jun 2025", 9, { app: "full", answer: "A",
   read: [["v(t) graph: after the push, v falls in a straight line from 2 m/s at t = 5 s to 0 at t = 24 s", "constant deceleration while it slides: only kinetic friction acts"], ["sliding on level ice", "μ_k·mg = m·a → μ_k = a/g"]],
-  inApp: ["Formula Finder. Situation: “Comes to rest”. Given v₀ = 2 m/s, t = 19 s → a ≈ −0.105 m/s²."],
-  hand: ["μ_k = |a|/g = 0.105/9.82 ≈ 0.011 ≈ 0.01 (A)."],
-  checks: [{ kind: "finder", g: { v0: 2, t: 19 }, c: ["const_acc", "ends_at_rest"], t: "a", unit: "m/s²", want: -0.105 }, { kind: "calc", f: "2/19/9.82", unit: "", want: 0.0107 }] });
-S("Jun 2025", 10, { app: "part", answer: "F",
+  inApp: ["Setups & Motion → Custom → Your own equations: $muk*g = v0/t$", "Give v0 = 2, t = 19. Find μk."],
+  hand: ["Friction is the only horizontal force, so it gives the deceleration: μk·mg = m·a, and a = v₀/t when it stops after t.", "μk ≈ 0.011 ≈ 0.01 (A)."],
+  checks: [{ kind: "own", eq: "muk*g = v0/t", g: { v0: 2, t: 19 }, t: "muk", unit: "", want: 0.0107 }, { kind: "calc", f: "2/19/9.82", unit: "", want: 0.0107 }] });
+S("Jun 2025", 10, { app: "full", answer: "F",
   read: [["figure: R = 1.00 m, m = 1.00 kg, v = 10.0 m/s at the bottom", "energy is conserved on the way up (the string does no work)"], ["“string is horizontal”", "the weight is R higher; gravity is now vertical (tangential), so only the string gives the centripetal force: T = mv²/R"]],
-  inApp: ["Formula Finder. Situations: “No friction or air resistance”, “Potential energy: gravity near Earth only”. Given m = 1, v₀ = 10, start height y₀ = 0, end height y = 1 → v² ≈ 80.4 m²/s² (v ≈ 8.96 m/s)."],
-  hand: ["v² = v₀² − 2gR = 100 − 19.6 = 80.4 m²/s².", "T = mv²/R = 80.4 N."],
-  checks: [{ kind: "finder", g: { m: 1, v0: 10, y0: 0, y: 1 }, c: ["no_nc", "pe_gravity", "no_rotation"], t: "v", unit: "m/s", want: 8.96 }, { kind: "calc", f: "1*(100-2*9.82*1)/1", unit: "N", want: 80.4 }] });
+  inApp: ["Setups & Motion → Custom → Your own equations: $1/2*m*v0^2 = 1/2*m*v^2 + m*g*rs;  Ft = m*v^2/rs$", "Give m = 1, v0 = 10, rs = 1. Find Ft."],
+  hand: ["Energy: the weight rises R when the string is horizontal. There the string is the only force toward the centre, so it alone gives mv²/R.", "T = 80.4 N (F)."],
+  checks: [{ kind: "own", eq: "1/2*m*v0^2 = 1/2*m*v^2 + m*g*rs;  Ft = m*v^2/rs", g: { m: 1, v0: 10, rs: 1 }, t: "Ft", unit: "", si: "1", want: 80.4 }, { kind: "calc", f: "1*(100-2*9.82*1)/1", unit: "N", want: 80.4 }] });
 S("Jun 2025", 11, { app: "full", answer: "D",
   read: [["“released from rest … smooth table”", "total momentum is 0 before and stays 0 (no external horizontal force)"]],
   inApp: ["Formula Finder. Situations: “Momentum conserved”, both at rest before. Given m₁ = 2, m₂ = 6, v₂ after = 1 m/s. Find v₁ after = −3 m/s (speed 3 m/s, to the left)."],

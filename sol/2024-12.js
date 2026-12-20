@@ -18,9 +18,11 @@ S("Dec 2024", 4, { app: "none", answer: "G",
 S("Dec 2024", 5, { app: "none", answer: "D",
   read: [["figure: the string runs left from m₁ over the pulley to m₂", "the string always pulls m₁ to the left (negative)"], ["“first moves right, later left”, rough table", "friction flips: first it points left (against motion), then right"]],
   hand: ["Moving right: string and friction both point left → large negative a.", "Moving left: string left, friction right → smaller negative a.", "Negative all the time, jumping from more negative to less negative: graph D."] });
-S("Dec 2024", 6, { app: "none", answer: "G",
-  read: [["“accelerates upwards with a”, mass M plus people", "Newton's 2nd law on everything that moves together: T − (total mass)·g = (total mass)·a"]],
-  hand: ["Two people: T₂ = (M + 2m)(g + a). One person: T₁ = (M + m)(g + a).", "T₂ − T₁ = m(a + g) (G)."] });
+S("Dec 2024", 6, { app: "full", answer: "G",
+  read: [["“accelerates upwards with a”, mass M plus people","Newton's 2nd law on everything that moves together: T − (total mass)·g = (total mass)·a"]],
+  hand: ["Two people: T₂ = (M + 2m)(g + a). One person: T₁ = (M + m)(g + a).","T₂ − T₁ = m(a + g) (G)."],
+  inApp: ["Setups & Motion → Custom → Your own equations: $T2 = (M + 2*m)*(g + a);  T1 = (M + m)*(g + a);  dT = T2 - T1$","Set M, m, a to given with empty boxes and ΔT to ?. The result is the answer formula."],
+  checks: [{kind: "own",eq: "T2 = (M + 2*m)*(g + a);  T1 = (M + m)*(g + a);  dT = T2 - T1",g: {M: 70,m: 60,a: 1},t: "dT",unit: "",si: "1",want: 649.2}] });
 S("Dec 2024", 7, { app: "none", answer: "E,F",
   read: [["A moves left ΔxA, B moves right ΔxB", "the spring is stretched by ΔxA + ΔxB in total"], ["“A and B are now stationary”", "the spring pulls both ends with the same force kΔx"]],
   hand: ["Spring force = k·(total stretch) = k(ΔxA + ΔxB), felt at both ends (E and F)."] });
@@ -44,11 +46,11 @@ S("Dec 2024", 12, { app: "full", answer: "A",
   inApp: ["Formula Finder: givens n = 0.0200 mol, p₁ = 1.35 atm, V₁ = 3.20 L. Find T₁."],
   hand: ["T = pV/(nR) = 1.35·101325·3.20·10⁻³/(0.0200·8.314) ≈ 2633 K (A)."],
   checks: [{ kind: "finder", g: { n: 0.02, p1: 1.35 * 101325, V1: 3.2e-3 }, c: [], t: "T1", unit: "K", want: 2633 }] });
-S("Dec 2024", 13, { app: "part", answer: "G",
+S("Dec 2024", 13, { app: "full", answer: "G",
   read: [["“uses 60 W and cools at 192 W”", "W = 60 W in, Q_C = 192 W out of the cold box (per second): K_R = Q_C/W"], ["“−18 °C … 23 °C”, “compared to a Carnot refrigerator”", "best possible K = T_C/(T_H − T_C) in kelvin; the answer is the ratio"]],
-  inApp: ["Formula Finder: Q_C = 192, W = 60 → K_R = 3.2.", "Same search: T_C = −18 °C, T_H = 23 °C → Carnot K_RC = 6.22."],
-  hand: ["The ratio is not a formula in the app: 3.2/6.22 = 0.51 = 51 % (G)."],
-  checks: [{ kind: "finder", g: { QC: 192, Wc: 60 }, c: [], t: "KR", unit: "", want: 3.2 }, { kind: "finder", g: { Tc: 255.15, Th: 296.15 }, c: [], t: "KRC", unit: "", want: 6.22 }, { kind: "calc", f: "3.2/(255.15/41)", unit: "", want: 0.514 }] });
+  inApp: ["Setups & Motion → Custom → Your own equations: $ratio = (QC/Wc)/(Tc/(Th - Tc))$", "Give Q_C = 192, W = 60, T_C = −18 °C, T_H = 23 °C. Find ratio."],
+  hand: ["Actual COP K = Q_C/W; Carnot COP K_C = T_C/(T_H − T_C) in kelvin. \"Compared to a Carnot refrigerator\" is the ratio.", "0.51 = 51 % (G)."],
+  checks: [{ kind: "own", eq: "ratio = (QC/Wc)/(Tc/(Th - Tc))", g: { QC: 192, Wc: 60, Tc: 255.15, Th: 296.15 }, t: "ratio", unit: "", si: "1", want: 0.514 }, { kind: "calc", f: "3.2/(255.15/41)", unit: "", want: 0.514 }] });
 S("Dec 2024", 14, { app: "none", answer: "A,D,F,G",
   read: [["AB: V grows", "the gas does work, W > 0"], ["BC: V constant, p falls", "T falls (pV = nRT), no work → heat leaves, Q < 0"], ["CD: V shrinks", "work is done on the gas, W < 0"], ["DA: V constant, p rises", "T rises → heat is added, Q > 0"]],
   hand: ["A, D, F, G."] });
@@ -74,23 +76,27 @@ S("Dec 2024", 19, { app: "none", answer: "E",
   read: [["“same material”, lengths and diameters", "R = ρL/A with A = πd²/4, so R ∝ L/d²"]],
   hand: ["R_A/R_B = (10/1²)/(50/2²) = 10/12.5 = 4/5 (E)."],
   checks: [{ kind: "calc", f: "(10/1)/(50/4)", unit: "", want: 0.8 }] });
-S("Dec 2024", 20, { app: "none", answer: "C",
-  read: [["frictionless, constant E", "energy: the field does work qE·l (the block moves l along E)"], ["“tension when the string is first parallel to E”", "circular motion around O: net inward force = mv²/l"]],
-  hand: ["½mv² = qEl → mv²/l = 2qE.", "At that point the string pulls toward O and qE pulls away: T − qE = 2qE → T = 3qE (C)."] });
+S("Dec 2024", 20, { app: "full", answer: "C",
+  read: [["frictionless, constant E","energy: the field does work qE·l (the block moves l along E)"],["“tension when the string is first parallel to E”","circular motion around O: net inward force = mv²/l"]],
+  hand: ["½mv² = qEl → mv²/l = 2qE.","At that point the string pulls toward O and qE pulls away: T − qE = 2qE → T = 3qE (C)."],
+  inApp: ["Setups & Motion → Custom → Your own equations: $1/2*m*v^2 = q*E*l;  T - q*E = m*v^2/l$","Set m, q, E, l to given with empty boxes and T to ?. The result is the answer formula."],
+  checks: [{kind: "own",eq: "1/2*m*v^2 = q*E*l;  T - q*E = m*v^2/l",g: {m: 1,q: 1,E: 2,l: 1},t: "T",unit: "",si: "1",want: 6}] });
 S("Dec 2024", 21, { app: "none", answer: "B,F",
   read: [["figure: the electron (−e) circles C anticlockwise", "it needs a force toward C all the time"]],
   hand: ["A positive charge in C attracts the electron (B). A negative one repels; a plane or uniform E gives a constant force, not a central one.", "Magnetic: F = −e·v × B. On the right side v points up; B out of the plane gives v × B to the right, so F points left, toward C (F)."] });
 S("Dec 2024", 22, { app: "none", answer: "E",
   read: [["figure: I₁ and I₂ circulate in opposite directions", "the two solenoids' fields on the axis point opposite ways"], ["no values for I₁, I₂", "which one wins depends on their sizes"]],
   hand: ["Opposite fields along x, magnitudes ∝ the currents: the direction depends on I₁/I₂ (E)."] });
-S("Dec 2024", 23, { app: "part", answer: "D",
+S("Dec 2024", 23, { app: "full", answer: "D",
   read: [["“accelerated from rest over 200 V”", "½mv² = eΔV gives the speed"], ["two planes ±σ", "E = σ/ε₀ between them"], ["“move in a straight line”", "electric and magnetic forces cancel: qE = qvB → B = E/v"]],
-  inApp: ["Formula Finder: situation “Between two oppositely charged infinite planes”, σ = 1.00·10⁻⁶ C/m² → E = 1.13·10⁵ V/m."],
-  hand: ["v = √(2eΔV/m) = √(2·1.602·10⁻¹⁹·200/1.67·10⁻²⁷) = 1.96·10⁵ m/s.", "B = E/v = 1.13·10⁵/1.96·10⁵ = 0.577 T (D)."],
-  checks: [{ kind: "finder", g: { sigc: 1e-6 }, c: ["two_planes"], t: "E", unit: "V/m", want: 1.129e5 }, { kind: "calc", f: "(1e-6/8.854e-12)/Math.sqrt(2*1.602e-19*200/1.67e-27)", unit: "T", want: 0.577 }] });
-S("Dec 2024", 24, { app: "none", answer: "B",
-  read: [["string from the ceiling via pulleys, m hanging at the end", "the string tension is T = mg everywhere"], ["the lower pulley hangs in a loop of string", "two string parts hold it: 2T upward"], ["only the lower side of the loop is in B", "F = IlB on that side; the vertical sides' forces cancel"]],
-  hand: ["Equilibrium of the loop: 2mg = IlB (the magnetic force pulls down).", "I = 2mg/(Bl) (B)."] });
+  inApp: ["Setups & Motion → Custom → Your own equations: $e*U = 1/2*mp*v^2;  v*B = sigc/eps0$", "Give U = 200, mp = 1.67·10⁻²⁷, σ = 1.00·10⁻⁶. Find B."],
+  hand: ["Accelerating from rest: eΔV = ½mv². A straight path means the electric and magnetic forces cancel: qE = qvB, with E = σ/ε₀ between two oppositely charged planes.", "B = 0.577 T (D)."],
+  checks: [{ kind: "own", eq: "e*U = 1/2*mp*v^2;  v*B = sigc/eps0", g: { U: 200, mp: 1.67e-27, sigc: 0.000001 }, t: "B", unit: "T", want: 0.577 }, { kind: "calc", f: "(1e-6/8.854e-12)/Math.sqrt(2*1.602e-19*200/1.67e-27)", unit: "T", want: 0.577 }] });
+S("Dec 2024", 24, { app: "full", answer: "B",
+  read: [["string from the ceiling via pulleys, m hanging at the end","the string tension is T = mg everywhere"],["the lower pulley hangs in a loop of string","two string parts hold it: 2T upward"],["only the lower side of the loop is in B","F = IlB on that side; the vertical sides' forces cancel"]],
+  hand: ["Equilibrium of the loop: 2mg = IlB (the magnetic force pulls down).","I = 2mg/(Bl) (B)."],
+  inApp: ["Setups & Motion → Custom → Your own equations: $2*m*g = I*l*B$","Set m, l, B to given with empty boxes and I to ?. The result is the answer formula."],
+  checks: [{kind: "own",eq: "2*m*g = I*l*B",g: {m: 0.1,l: 0.2,B: 0.5},t: "I",unit: "",si: "1",want: 19.64}] });
 S("Dec 2024", 25, { app: "none", answer: "D,G",
   read: [["electron sent up, then bends right", "F = −e·v × B must point right when v is up"], ["“spiral” inward", "the radius r = mv/(eB) shrinks"]],
   hand: ["v = up, F = right: v × B must point left, so B points into the screen (D).", "A shrinking radius means B grows with time (G)."] });

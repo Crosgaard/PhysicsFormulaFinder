@@ -44,12 +44,13 @@ S("Jun 2024", 11, { app: "none", answer: "B",
 S("Jun 2024", 12, { app: "none", answer: "C",
   read: [["box falls from rest, pulley with mass, no slipping", "constant acceleration a, and ω = v/R"]],
   hand: ["With constant a from rest: $v^2 = 2*a*y$, so v ∝ √y, and $omega = v/R$ ∝ √y.", "A square-root curve, steep at first: C."] });
-S("Jun 2024", 13, { app: "none", answer: "D",
-  read: [["“smooth surface”, disc placed on top, common angular velocity", "no outside torque: angular momentum is conserved (like a perfectly inelastic collision)"]],
+S("Jun 2024", 13, { app: "full", answer: "D",
+  read: [["“smooth surface”, disc placed on top, common angular velocity","no outside torque: angular momentum is conserved (like a perfectly inelastic collision)"]],
   hand: ["$I1*omega1 = (I1 + I2)*(3/5)*omega1$, so $I1 + I2 = 5/3*I1$ and $I2 = 2/3*I1$ (D)."],
-  checks: [{ kind: "calc", f: "5/3-1", unit: "", want: 0.667 }] });
-S("Jun 2024", 14, { app: "part", answer: "A",
+  checks: [{kind: "own",eq: "I1*omega1 = (I1 + I2)*(3/5)*omega1",g: {I1: 3,omega1: 2},t: "I2",unit: "",si: "1",want: 2},{kind: "calc",f: "5/3-1",unit: "",want: 0.667}],
+  inApp: ["Setups & Motion → Custom → Your own equations: $I1*omega1 = (I1 + I2)*(3/5)*omega1$","Set I₁, ω₁ to given with empty boxes and I₂ to ?. The result is the answer formula."] });
+S("Jun 2024", 14, { app: "full", answer: "A",
   read: [["ball on a fibre in a horizontal circle at constant speed", "the fibre supplies the centripetal force F = mv²/R"], ["“σ = F/A”, “not to break”", "A ≥ F/σ_max, with A = πd²/4"]],
-  inApp: ["Formula Finder: m = 50 kg, v = 100 m/s, R_c = 1.0 m → F_c = 5.0·10⁵ N."],
-  hand: ["A = 5.0·10⁵/1600·10⁶ = 3.13·10⁻⁴ m².", "d = √(4A/π) = 0.020 m = 2.0 cm (A)."],
-  checks: [{ kind: "finder", g: { m: 50, v: 100, Rc: 1 }, c: [], t: "Fc", unit: "N", want: 5e5 }, { kind: "calc", f: "Math.sqrt(4*(5e5/1600e6)/Math.PI)", unit: "m", want: 0.020 }] });
+  inApp: ["Setups & Motion → Custom → Your own equations: $m*v^2/rc = sig*pi*dia^2/4$", "Give m = 50, v = 100, rc = 1.0, σ = 1600 MPa. Find dia."],
+  hand: ["The fiber supplies the centripetal force mv²/R, and that force divided by the cross-section πd²/4 may at most be σ_max.", "d = 0.020 m = 2.0 cm (A)."],
+  checks: [{ kind: "own", eq: "m*v^2/rc = sig*pi*dia^2/4", g: { m: 50, v: 100, rc: 1, sig: 1600000000 }, t: "dia", unit: "", si: "1", want: 0.02 }, { kind: "calc", f: "Math.sqrt(4*(5e5/1600e6)/Math.PI)", unit: "m", want: 0.02 }] });

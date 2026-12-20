@@ -3,16 +3,19 @@ const A17 = "Aug 2017 (10022)", M17 = "May 2017 (10022)";
 S(A17, 1, { app: "none", answer: "B",
   read: [["“starts from rest … constant acceleration a”, then brakes with 2a to a stop", "the braking takes half as long as the speeding up: t₂ = t₁/2"], ["“the whole movement takes time T”", "t₁ + t₁/2 = T → t₁ = 2T/3"]],
   hand: ["Top speed $v = a*t1$, which is $v = 2*a*T/3$.", "v(t) is a triangle, so the distance is $d = 1/2*v*T$, which is $d = a*T^2/3$ (B).", "This entry also contains Question 2 (two x(t) curves); the stored key is only for Question 1."] });
-S(A17, 3, { app: "none", answer: "D",
-  read: [["“dropped from a plane flying at horizontal velocity v”", "the projectile keeps v horizontally and starts with v_y = 0"], ["“height h”", "fall time from h = ½gt²"]],
-  hand: ["t = √(2h/g), so L = v·t = v·√(2h/g) (D)."] });
+S(A17, 3, { app: "full", answer: "D",
+  read: [["“dropped from a plane flying at horizontal velocity v”","the projectile keeps v horizontally and starts with v_y = 0"],["“height h”","fall time from h = ½gt²"]],
+  hand: ["t = √(2h/g), so L = v·t = v·√(2h/g) (D)."],
+  inApp: ["Setups & Motion → Custom → Your own equations: $L = v*t;  h = 1/2*g*t^2$","Set v, h to given with empty boxes and L to ?. The result is the answer formula."],
+  checks: [{kind: "own",eq: "L = v*t;  h = 1/2*g*t^2",g: {v: 3,h: 2},t: "L",unit: "",si: "1",want: 1.915}] });
 S(A17, 4, { app: "none", answer: "C",
   read: [["one string over a massless, frictionless pulley", "the tension T is the same on both loads"], ["M > m, released", "M accelerates down (mg_M > T), m accelerates up (T > mg_m)"]],
   hand: ["Pick the pair where both up-arrows are equal, M's weight is longer than T, and m's weight is shorter than T: C."] });
-S(A17, 5, { app: "none", answer: "A",
+S(A17, 5, { app: "full", answer: "A",
   read: [["“equilibrium” water level", "water out = water in: A_hole·v_out = 3.2·10⁻⁴ m³/s"], ["surface speed ≈ 0, open to air", "Torricelli (Bernoulli): v_out = √(2gh)"]],
-  hand: ["Fluids are not in the app.", "A_hole = π·0.005² = 7.85·10⁻⁵ m² → v_out = 4.07 m/s.", "h = v²/(2g) = 0.84 m (A)."],
-  checks: [{ kind: "calc", f: "(3.2e-4/(Math.PI*0.005**2))**2/(2*9.82)", unit: "m", want: 0.84 }] });
+  hand: ["At equilibrium the outflow equals the inflow: Q = A·v. Torricelli (energy per kg): gh = ½v².", "h = 0.84 m (A)."],
+  checks: [{ kind: "own", eq: "Qv = pi*r^2*v;  g*h = 1/2*v^2", g: { Qv: 0.00032, r: 0.005 }, t: "h", unit: "", si: "1", want: 0.84 }, { kind: "calc", f: "(3.2e-4/(Math.PI*0.005**2))**2/(2*9.82)", unit: "m", want: 0.84 }],
+  inApp: ["Setups & Motion → Custom → Your own equations: $Qv = pi*r^2*v;  g*h = 1/2*v^2$", "Give Qv = 3.2·10⁻⁴ (inflow), r = 0.005 (hole). Find h."] });
 S(A17, 6, { app: "none", answer: "C,G",
   read: [["smooth horizontal bottom", "n₁ points straight up"], ["side wall leans outward by θ", "the wall's normal n₂ points inward AND upward, at θ from the horizontal"], ["uniform horizontal circle", "net force = mv²/R toward the centre, zero vertically"]],
   hand: ["Vertical: $n1 + n2*sin(th) = m*g$ (C).", "Horizontal: $n2*cos(th) = m*v^2/R$ (G)."] });
@@ -27,9 +30,11 @@ S(A17, 8, { app: "full", answer: "A",
 S(A17, 9, { app: "none", answer: "D",
   read: [["“released”, smooth axis, centre of gravity drops h", "energy: Mgh = ½I₀ω² at the bottom"], ["child = rod from L·2/3 to L", "centre of mass at 5L/6 from O"], ["“force on the bearing at the lowest position”", "$F - M*g = M*omega^2*(5*L/6)$ (centripetal)"]],
   hand: ["$omega^2 = 2*M*g*h/I0$, which gives $omega^2 = 54*g*h/(19*L^2)$.", "$F = M*g + M*omega^2*(5*L/6)$ with the ω² above gives $F = M*g*(1 + 45*h/(19*L))$ (D)."] });
-S(A17, 10, { app: "none", answer: "D",
-  read: [["stick held still by a horizontal force at the top", "torque balance about A"], ["gravity acts at L/2", "lever arms: gravity (L/2)·sin θ, F L·cos θ"]],
-  hand: ["$F*L*cos(th) = m*g*(L/2)*sin(th)$, so $F = 1/2*m*g*tan(th)$ (D)."] });
+S(A17, 10, { app: "full", answer: "D",
+  read: [["stick held still by a horizontal force at the top","torque balance about A"],["gravity acts at L/2","lever arms: gravity (L/2)·sin θ, F L·cos θ"]],
+  hand: ["$F*L*cos(th) = m*g*(L/2)*sin(th)$, so $F = 1/2*m*g*tan(th)$ (D)."],
+  inApp: ["Setups & Motion → Custom → Your own equations: $F*L*cos(th) = m*g*(L/2)*sin(th)$","Set m, L, θ to given with empty boxes and F to ?. The result is the answer formula."],
+  checks: [{kind: "own",eq: "F*L*cos(th) = m*g*(L/2)*sin(th)",g: {m: 2,L: 1,th: 0.5},t: "F",unit: "",si: "1",want: 5.365}] });
 S(A17, 11, { app: "none", answer: "A",
   read: [["only gravity makes a torque about A once the finger is gone", "$tau = m*g*(L/2)*sin(th)$, so $alpha = tau/I$ ∝ sin θ"]],
   hand: ["α ∝ sin θ: zero at 0 and π, largest at π/2, negative past π: figure A."] });
@@ -56,19 +61,21 @@ S(M17, 1, { app: "none", answer: "B",
 S(M17, 2, { app: "none", answer: "B",
   read: [["v̄ = (v₁ + v₂)/2", "true when the v(t) graph is symmetric around its midpoint, e.g. a straight line"]],
   hand: ["Always true for constant acceleration, and also for some other motions with a symmetric v(t), but not in general (B)."] });
-S(M17, 3, { app: "part", answer: "B",
+S(M17, 3, { app: "full", answer: "B",
   read: [["“dropped … 1.80 m … impacts 0.87 s later”", "free fall from rest gives the planet's g"], ["planet mass known, “radius of the planet”", "g = GM/R² → R = √(GM/g)"]],
-  inApp: ["Formula Finder: situation “Starts from rest”; Δx = 1.80 m (the fall distance), t = 0.87 s → a = 4.76 m/s²."],
-  hand: ["g = GM/R² is not in the app: R = √(6.674·10⁻¹¹·1.07·10²⁴/4.76) = 3.87·10⁶ m (B)."],
-  checks: [{ kind: "finder", g: { dx: 1.8, t: 0.87 }, c: ["const_acc", "from_rest"], t: "a", unit: "m/s²", want: 4.76 }, { kind: "calc", f: "Math.sqrt(6.674e-11*1.07e24/(2*1.8/0.87**2))", unit: "m", want: 3.87e6 }] });
-S(M17, 4, { app: "none", answer: "D",
+  inApp: ["Setups & Motion → Custom → Your own equations: $G*Mp/Rp^2 = 2*d/t^2$", "Give Mp = 1.07·10²⁴, d = 1.80, t = 0.87. Find Rp."],
+  hand: ["The drop from rest gives the surface gravity: d = ½gt², so g = 2d/t². Newton's gravitation gives g = GM/R². Set them equal.", "R = 3.87·10⁶ m (B)."],
+  checks: [{ kind: "own", eq: "G*Mp/Rp^2 = 2*d/t^2", g: { Mp: 1.07e+24, d: 1.8, t: 0.87 }, t: "Rp", unit: "", si: "1", want: 3870000 }, { kind: "calc", f: "Math.sqrt(6.674e-11*1.07e24/(2*1.8/0.87**2))", unit: "m", want: 3870000 }] });
+S(M17, 4, { app: "part", answer: "D",
   read: [["pull 105 N at 30° on the first box", "horizontal part F cos 30° = 90.9 N; the vertical part lifts: N₁ = mg − F sin 30°"], ["“maximum number of boxes”", "the pull must at least match the total kinetic friction"]],
-  hand: ["Box 1 friction: 0.1·(196.4 − 52.5) = 14.4 N. Every other box: 0.1·196.4 = 19.6 N.", "90.9 − 14.4 = 76.5 N left → 76.5/19.6 = 3.9 more boxes → 3 more.", "4 boxes in total (D)."],
-  checks: [{ kind: "calc", f: "1+Math.floor((105*Math.cos(Math.PI/6)-0.1*(20*9.82-105*0.5))/(0.1*20*9.82))", unit: "", want: 4 }] });
-S(M17, 5, { app: "none", answer: "C",
+  hand: ["The pull's horizontal part must cover the friction on every box. Box 1 is lifted a bit by the pull (N = mg − F sin θ); the others have N = mg.", "nb = 4.9: a 5th box would need more than the pull gives, so round down: 4 boxes (D)."],
+  checks: [{ kind: "own", eq: "F*cos(th) = muk*(m*g - F*sin(th)) + (nb - 1)*muk*m*g", g: { F: 105, th: 0.5235987755982988, muk: 0.1, m: 20 }, t: "nb", unit: "", si: "1", want: 4.9 }, { kind: "calc", f: "1+Math.floor((105*Math.cos(Math.PI/6)-0.1*(20*9.82-105*0.5))/(0.1*20*9.82))", unit: "", want: 4 }],
+  inApp: ["Setups & Motion → Custom → Your own equations: $F*cos(th) = muk*(m*g - F*sin(th)) + (nb - 1)*muk*m*g$", "Give F = 105, θ = 30°, μk = 0.1, m = 20. Find nb."] });
+S(M17, 5, { app: "full", answer: "C",
   read: [["mass on a string, uniform horizontal circle", "a conical pendulum: the string's vertical part carries the weight"], ["“string tension is 2.4 N”, m = 100 g", "T cos A = mg"]],
-  hand: ["cos A = mg/T = 0.1·9.82/2.4 = 0.409 → A = 66° (C).", "Check with the speed: T sin A = mv²/(L sin A) gives sin²A = mv²/(TL) = 0.84 → A = 66° too.", "The app's Conical pendulum setup can't solve for the angle (it only works with θ given)."],
-  checks: [{ kind: "calc", f: "acos(0.1*9.82/2.4)*180/PI", unit: "", want: 66 }] });
+  hand: ["Vertically nothing accelerates, so the tension's vertical part carries the weight: T cos A = mg.", "A = 66° (C). Check with the speed: sin²A = mv²/(TL) = 0.84 gives 66° too."],
+  checks: [{ kind: "own", eq: "Ft*cos(th) = m*g", g: { Ft: 2.4, m: 0.1 }, t: "th", unit: "°", si: "rad", want: 66 }, { kind: "calc", f: "acos(0.1*9.82/2.4)*180/PI", unit: "", want: 66 }],
+  inApp: ["Setups & Motion → Custom → Your own equations: $Ft*cos(th) = m*g$", "Give Ft = 2.4 (string tension), m = 0.1. Find θ."] });
 S(M17, 6, { app: "none", answer: "A,E",
   read: [["spring pushes both masses equally hard for the same time", "equal and opposite momenta"], ["K = p²/(2m)", "same p → the smaller mass gets more kinetic energy"]],
   hand: ["Same momentum (A); M gets twice the kinetic energy of 2M (E)."] });
@@ -80,24 +87,31 @@ S(M17, 7, { app: "full", answer: "B",
 S(M17, 8, { app: "none", answer: "C",
   read: [["vertical rod hanging from its end A", "I = mL²/3"], ["horizontal rod, its centre a distance L below A", "parallel axis: mL²/12 + mL²"]],
   hand: ["I = 1/3 + 1/12 + 1 = 17/12 → I = 17/12·mL² (C)."] });
-S(M17, 9, { app: "none", answer: "B",
-  read: [["physical pendulum, small angles", "T = 2π√(I/(M_tot·g·d)), d = distance from A to the centre of mass"]],
-  hand: ["M_tot = 2m; d = (L/2 + L)/2 = 3L/4.", "$T = 2*pi*sqrt((17/12)*m*L^2/(2*m*g*3*L/4))$, which simplifies to $T = 2*pi*sqrt(17*L/(18*g))$ (B)."] });
-S(M17, 10, { app: "none", answer: "B",
+S(M17, 9, { app: "full", answer: "B",
+  read: [["physical pendulum, small angles","T = 2π√(I/(M_tot·g·d)), d = distance from A to the centre of mass"]],
+  hand: ["M_tot = 2m; d = (L/2 + L)/2 = 3L/4.","$T = 2*pi*sqrt((17/12)*m*L^2/(2*m*g*3*L/4))$, which simplifies to $T = 2*pi*sqrt(17*L/(18*g))$ (B)."],
+  inApp: ["Setups & Motion → Custom → Your own equations: $T = 2*pi*sqrt(I/(M*g*d));  I = 17/12*m*L^2;  M = 2*m;  d = 3/4*L$","Set m, L to given with empty boxes and T to ?. The result is the answer formula."],
+  checks: [{kind: "own",eq: "T = 2*pi*sqrt(I/(M*g*d));  I = 17/12*m*L^2;  M = 2*m;  d = 3/4*L",g: {m: 1,L: 1},t: "T",unit: "",si: "1",want: 1.949}] });
+S(M17, 10, { app: "full", answer: "B",
   read: [["bullet sticks in the edge, very fast collision", "angular momentum about A is conserved (the bearing's force has no torque)"]],
-  hand: ["m₂vR = (½m₁R² + m₂R²)·ω₀ = (1.25 + 0.000025)·0.12 = 0.150 kg·m²/s.", "v = 0.150/(0.01·0.05) = 300 m/s (B)."],
-  checks: [{ kind: "calc", f: "(0.5*1000*0.05**2+0.01*0.05**2)*0.12/(0.01*0.05)", unit: "m/s", want: 300 }] });
-S(M17, 11, { app: "none", answer: "C",
+  hand: ["The collision is quick, so angular momentum about the axle is conserved: bullet m₂vR before, (½m₁R² + m₂R²)ω₀ after.", "v = 300 m/s (B)."],
+  checks: [{ kind: "own", eq: "m2*v*rc = (1/2*m1*rc^2 + m2*rc^2)*omega", g: { m1: 1000, m2: 0.01, rc: 0.05, omega: 0.12 }, t: "v", unit: "m/s", want: 300 }, { kind: "calc", f: "(0.5*1000*0.05**2+0.01*0.05**2)*0.12/(0.01*0.05)", unit: "m/s", want: 300 }],
+  inApp: ["Setups & Motion → Custom → Your own equations: $m2*v*rc = (1/2*m1*rc^2 + m2*rc^2)*omega$", "Give m1 = 1000, m2 = 0.01, rc = 0.05, ω = 0.12. Find v."] });
+S(M17, 11, { app: "full", answer: "C",
   read: [["after the collision only gravity on the bullet does work", "energy: ½Iω₀² = m₂gR(1 − cos θ), θ measured from straight down"]],
-  hand: ["½·1.25·0.12² = 9.0·10⁻³ J; m₂gR = 4.91·10⁻³ J.", "1 − cos θ = 1.83 → cos θ = −0.83 → θ = 147° (C)."],
-  checks: [{ kind: "calc", f: "Math.acos(1-0.5*1.250025*0.0144/(0.01*9.82*0.05))*180/Math.PI", unit: "", want: 147 }] });
-S(M17, 12, { app: "none", answer: "A",
-  read: [["at the highest point ω = 0 but there is still a torque", "τ = −m₂gR sin θ (pulls the bullet back)"]],
-  hand: ["$alpha = -m2*g*R*sin(th)/((1/2*m1 + m2)*R^2)$, so $alpha = -m2*g*sin(th)/(R*(1/2*m1 + m2))$ (A)."] });
-S(M17, 13, { app: "none", answer: "D",
+  hand: ["After the collision only gravity on the bullet does work: rotational energy ½Iω₀² turns into the bullet's height gain R(1 − cos θ). The cylinder's centre doesn't move.", "θ = 147° (C)."],
+  checks: [{ kind: "own", eq: "1/2*(1/2*m1*rc^2 + m2*rc^2)*omega^2 = m2*g*rc*(1 - cos(th))", g: { m1: 1000, m2: 0.01, rc: 0.05, omega: 0.12 }, t: "th", unit: "°", si: "rad", want: 147 }, { kind: "calc", f: "Math.acos(1-0.5*1.250025*0.0144/(0.01*9.82*0.05))*180/Math.PI", unit: "", want: 147 }],
+  inApp: ["Setups & Motion → Custom → Your own equations: $1/2*(1/2*m1*rc^2 + m2*rc^2)*omega^2 = m2*g*rc*(1 - cos(th))$", "Give m1 = 1000, m2 = 0.01, rc = 0.05, ω = 0.12. Find θ."] });
+S(M17, 12, { app: "full", answer: "A",
+  read: [["at the highest point ω = 0 but there is still a torque","τ = −m₂gR sin θ (pulls the bullet back)"]],
+  hand: ["$alpha = -m2*g*R*sin(th)/((1/2*m1 + m2)*R^2)$, so $alpha = -m2*g*sin(th)/(R*(1/2*m1 + m2))$ (A)."],
+  inApp: ["Setups & Motion → Custom → Your own equations: $-m2*g*R*sin(th) = (1/2*m1 + m2)*R^2*alpha$","Set m₁, m₂, R, θ to given with empty boxes and α to ?. The result is the answer formula."],
+  checks: [{kind: "own",eq: "-m2*g*R*sin(th) = (1/2*m1 + m2)*R^2*alpha",g: {m1: 2,m2: 1,R: 0.5,th: 0.3},t: "alpha",unit: "",si: "1",want: -2.902}] });
+S(M17, 13, { app: "full", answer: "D",
   read: [["copper and aluminium in a row, same heat current", "conduction in series: thermal resistances L/(kA) add"], ["“how much nitrogen will evaporate during 60 s”", "m = P·t/L_v"]],
-  hand: ["R = 0.40/(386·5·10⁻⁴) + 0.50/(220·5·10⁻⁴) = 2.07 + 4.55 = 6.62 K/W.", "P = (298.15 − 77)/6.62 = 33.4 W → Q = 2005 J in 60 s.", "m = 2005/200000 = 0.010 kg = 10 g (D)."],
-  checks: [{ kind: "calc", f: "60*(298.15-77)/(0.4/(386*5e-4)+0.5/(220*5e-4))/200000", unit: "kg", want: 0.010 }] });
+  hand: ["The two pieces are in series, so their thermal resistances L/(kA) add, like resistors. The heat that arrives boils off nitrogen: Q = mL_v.", "m = 0.010 kg = 10 g (D)."],
+  checks: [{ kind: "own", eq: "P = (Th - Tc)/(L1/(k1*Ar) + L2/(k2*Ar));  P*t = m*Lv", g: { Th: 298.15, Tc: 77, L1: 0.4, L2: 0.5, k1: 386, k2: 220, Ar: 0.0005, t: 60, Lv: 200000 }, t: "m", unit: "kg", want: 0.01 }, { kind: "calc", f: "60*(298.15-77)/(0.4/(386*5e-4)+0.5/(220*5e-4))/200000", unit: "kg", want: 0.01 }],
+  inApp: ["Setups & Motion → Custom → Your own equations: $P = (Th - Tc)/(L1/(k1*Ar) + L2/(k2*Ar));  P*t = m*Lv$", "Give Th = 298.15 K, Tc = 77 K, L1 = 0.40, L2 = 0.50, k1 = 386, k2 = 220, Ar = 5·10⁻⁴, t = 60, Lv = 2·10⁵. Find m."] });
 S(M17, 14, { app: "none", answer: "A,B,D,G",
   read: [["isobaric V₁ → 2V₁ at p₁, then a straight line to (3V₁, 2p₁)", "work = area under the path"], ["diatomic", "C_p = 7/2·R, C_V = 5/2·R"], ["$p*V = n*R*T$", "T = pV/(nR) in each state"]],
   hand: ["$W = p1*V1 + 1/2*(p1 + 2*p1)*V1$, so $W = 5/2*p1*V1$ (A).", "After the isobar: T = 2p₁V₁/(nR) (B). Final: 6p₁V₁/(nR) (D).", "Isobaric heat: nC_pΔT = 7/2·p₁V₁ (G).", "Note: by the first law the linear step gets Q = ΔU + W = 10p₁V₁ + 1.5p₁V₁ > 0, so H also looks true; the official key leaves it out."] });

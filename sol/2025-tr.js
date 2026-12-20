@@ -36,26 +36,31 @@ S(TR, 8, { app: "full", answer: "D",
   inApp: ["Setups & Motion → Air drag → sliding down a slope → top speed: m = 100, θ = 21.3°, μ_k = 0.100. Read F_D."],
   hand: ["F_l = mg(sin θ − μ_k cos θ) = 100·9.81·(0.363 − 0.093) = 265 N (D)."],
   checks: [{ kind: "setup", id: "incl_drag", g: { m: 100, th: 21.3 * Math.PI / 180, muk: 0.1 }, z: [], t: "Fd", unit: "N", want: 265 }] });
-S(TR, 9, { app: "none", answer: "G",
+S(TR, 9, { app: "full", answer: "G",
   read: [["m hangs on a movable pulley held by two rope parts", "2T = mg (constant velocity, so no acceleration)"], ["each box slides at constant velocity, pulled by T", "T = μMg"]],
-  hand: ["μ = T/(Mg) = (mg/2)/(Mg) = m/(2M) = 2/20 = 0.10 (G)."],
-  checks: [{ kind: "calc", f: "2/(2*10)", unit: "", want: 0.1 }] });
+  hand: ["Constant velocity: no net force anywhere. The hanging mass is held by two rope segments (2T = mg), and each box is pulled by T against friction μMg.", "μ = 0.10 (G)."],
+  checks: [{ kind: "own", eq: "m*g = 2*Ft;  Ft = muk*Mb*g", g: { m: 2, Mb: 10 }, t: "muk", unit: "", want: 0.1 }, { kind: "calc", f: "2/(2*10)", unit: "", want: 0.1 }],
+  inApp: ["Setups & Motion → Custom → Your own equations: $m*g = 2*Ft;  Ft = muk*Mb*g$", "Give m = 2, Mb = 10. Find μk."] });
 S(TR, 10, { app: "full", answer: "H",
   read: [["circular orbit, period and the star's mass given", "orbital period T = 2π√(r³/(GM)); the planet's mass doesn't matter"]],
   inApp: ["Formula Finder: situation “Circular orbit”. M = 2.43·10²⁹ kg, T = 1039 days. Find r."],
   hand: ["r = (GMT²/4π²)^(1/3) = 1.49·10¹¹ m = 149·10⁶ km (H)."],
   checks: [{ kind: "finder", g: { Mb: 2.43e29, Tp: 1039 * 86400 }, c: ["circ_orbit"], t: "rg", unit: "km", want: 1.49e8 }] });
-S(TR, 11, { app: "none", answer: "C",
+S(TR, 11, { app: "full", answer: "C",
   read: [["block falls d, the cylinder rolls d up the 30° slope (rope on its axis)", "energy: the block loses mgd, the cylinder gains mgd·sin 30°"], ["solid cylinder rolling without slipping", "K = ½mv² + ½(½mr²)(v/r)² = ¾mv²; same speed v as the block"]],
-  hand: ["Write the energy balance yourself: lost mgd(1 − sin 30°) = gained ½mv² (block) + ¾mv² (rolling cylinder).", "To let the app solve it: Setups & Motion → Your own equations, type m*g*d - m*g*d*sin(th) = 1/2*m*v^2 + 3/4*m*v^2, give m = 1, d = 0.1, θ = 30°.", "v = 0.63 m/s (C). The radius cancels."],
-  checks: [{ kind: "calc", f: "sqrt(0.5*9.82*0.1/1.25)", unit: "m/s", want: 0.63 }] });
-S(TR, 12, { app: "none", answer: "D",
-  read: [["smooth surface, disc dropped on top, common ω", "angular momentum is conserved"]],
-  hand: ["$I1*omega1 = (I1 + I2)*(3/5)*omega1$, so $I2 = 2/3*I1$ (D). Same as Jun 2024 Q13."] });
-S(TR, 13, { app: "none", answer: "F",
+  hand: ["Energy: the block falls d while the cylinder rises d·sin 30°. Gained: ½mv² (block) + ¾mv² (rolling solid cylinder: ½mv² + ½·½mr²·(v/r)²).", "v = 0.63 m/s (C). The radius cancels."],
+  checks: [{ kind: "own", eq: "m*g*d - m*g*d*sin(th) = 1/2*m*v^2 + 3/4*m*v^2", g: { m: 1, d: 0.1, th: 0.5235987755982988 }, t: "v", unit: "m/s", want: 0.63 }, { kind: "calc", f: "sqrt(0.5*9.82*0.1/1.25)", unit: "m/s", want: 0.63 }],
+  inApp: ["Setups & Motion → Custom → Your own equations: $m*g*d - m*g*d*sin(th) = 1/2*m*v^2 + 3/4*m*v^2$", "Give m = 1, d = 0.1, θ = 30°. Find v."] });
+S(TR, 12, { app: "full", answer: "D",
+  read: [["smooth surface, disc dropped on top, common ω","angular momentum is conserved"]],
+  hand: ["$I1*omega1 = (I1 + I2)*(3/5)*omega1$, so $I2 = 2/3*I1$ (D). Same as Jun 2024 Q13."],
+  inApp: ["Setups & Motion → Custom → Your own equations: $I1*omega1 = (I1 + I2)*(3/5)*omega1$","Set I₁, ω₁ to given with empty boxes and I₂ to ?. The result is the answer formula."],
+  checks: [{kind: "own",eq: "I1*omega1 = (I1 + I2)*(3/5)*omega1",g: {I1: 3,omega1: 2},t: "I2",unit: "",si: "1",want: 2}] });
+S(TR, 13, { app: "full", answer: "F",
   read: [["constant air resistance over 1.0 km", "friction work = F·h = 0.14 J"], ["“how much does the raindrop warm up”", "assume all that heat stays in the drop: Q = mcΔT, c = 4190 J/(kg·K)"]],
-  hand: ["ΔT = 0.14/(8.0·10⁻⁶·4190) = 4.2 K (F)."],
-  checks: [{ kind: "calc", f: "1.4e-4*1000/(8e-6*4190)", unit: "K", want: 4.2 }] });
+  hand: ["The drag does work F_D·h on the way down, and that becomes heat in the drop (assuming it all stays there): $Fd*h = m*c*dT$.", "ΔT = 4.2 K (F)."],
+  checks: [{ kind: "setup", id: "fall_heat", g: { m: 0.000008, Fd: 0.00014, h: 1000, c: 4190 }, t: "dT", unit: "K", si: "K", want: 4.2 }, { kind: "calc", f: "1.4e-4*1000/(8e-6*4190)", unit: "K", want: 4.2 }],
+  inApp: ["Setups & Motion → Forces → Air drag → falling → heat produced.", "Give m = 8.0 mg, F_D = 1.4·10⁻⁴ N, h = 1.0 km, c = 4190. Find ΔT."] });
 S(TR, 14, { app: "full", answer: "B",
   read: [["“slowly … temperature does not change”", "reversible isothermal: ΔU = 0, so Q = W_gas"], ["“560 J of work is done on the gas”", "W_gas = −560 J, so Q = −560 J"]],
   inApp: ["Formula Finder: situation “Isothermal”. W = −560 J, T₁ = 20 °C. Find ΔS."],
