@@ -1,12 +1,16 @@
 # How to use the app
 
-Offline pages for the Physics (PF) 10060 exam: open `index.html`, no internet or install needed.
+Offline webpage for Physics 10060
+
+Open by running `index.html`.
 
 ## Formula Finder
-For questions where one quantity follows from others, one formula at a time. Give it what the question states and which situations hold; it chains the booklet formulas until it reaches what you're looking for, and shows both the chain of steps and one combined general formula. Situations decide which formulas are allowed, and some imply values (starting from rest means v₀ = 0).
+For questions where one quantity follows from others. Give it what the question states and which situations hold; it can then chain the formulas, and shows both the chain of steps and one combined general formula. Situations decide which formulas are allowed (some imply values).
 
 ## Setups & Motion
-For standard mechanics situations (inclines, pulleys, curves, collisions, motion in phases or two objects) where several equations must be solved at once. It sets up the free-body and motion equations for the chosen situation and solves for whatever is unknown.
+For standard mechanics situations (inclines, pulleys, collisions and so on) where several equations must be solved at once. It sets up the free-body and motion equations for the chosen situation and solves for whatever is unknown.
+
+You can also enter custom equations (say, ones that are equal to eachother).
 
 ## pV Cycle
 Enter the states and the process between each pair. It fills in the missing p, V, T and gives W, Q, ΔU and ΔS per process, plus totals and efficiency.
@@ -18,13 +22,16 @@ Directions from right-hand rules and Lenz's law, and the net E, V and B from poi
 Propagate ± through any formula (independent or dependent), get series statistics, and check whether two measurements agree.
 
 ## Past Exams
-Every past exam question, searchable by text or topic, each with a worked solution that says where in the app it can be solved, checked against the official key.
+Every past exam question, searchable by text or topic, each with a worked solution that says where in the app it can be solved (answers are checked against the solved exam sets).
 
 ## Graphs
 What the slope and area mean on common graphs, and how to tell pV processes apart.
 
 ## How far can I trust it?
-Formula units are checked, formulas are cross-checked against each other, answers are put back into the original formulas, and the past-exam and weekly solutions match the official keys. Large parts of the app were made with AI ("vibe coded"), so double-check anything that looks off.
+Formula units are tested, formulas are cross-checked against each other, answers are put back into the original formulas, and the past-exam and weekly solutions match the official keys. Parts of the app were made with AI, so double-check anything that looks off (you should probably do that no matter what though).
+
+
+It also only outputs the correct answer if you give it correct inputs... don't blame me for bad grades or wrong answer (I'll take credit for good grades though)
 
 # For developers
 
