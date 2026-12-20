@@ -33,7 +33,7 @@ Formula units are tested, formulas are cross-checked against each other, answers
 
 It also only outputs the correct answer if you give it correct inputs... don't blame me for bad grades or wrong answer (I'll take credit for good grades though)
 
-# For developers
+# About the code
 
 ## How it works
 Each formula connects some quantities. If you know all of them except one, you can solve for that one. The finder keeps doing this until a full pass finds nothing new. This method is called *forward chaining*. Constants (g, R, k_B, μ₀ …) always count as known.
