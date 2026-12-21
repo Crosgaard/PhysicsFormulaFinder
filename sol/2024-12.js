@@ -9,9 +9,11 @@ S("Dec 2024", 2, { app: "full", answer: "F",
   inApp: ["Uncertainty → Propagation: formula (L/2 + L/5)/2, L = 10.00 ± 0.10.", "Result: v̄ = 3.50 ± 0.035 m/s."],
   hand: ["v̄ is proportional to L, so δv̄ = 0.35·δL = 0.035 m/s (F; the option's unit 's' is a typo)."],
   checks: [{ kind: "unc", f: "(L/2+L/5)/2", inputs: { L: { value: 10, abs: 0.1 } }, out: "delta", unit: "m/s", want: 0.035 }] });
-S("Dec 2024", 3, { app: "none", answer: "D,H",
+S("Dec 2024", 3, { app: "full", answer: "D,H",
   read: [["“natural scales for time or length” built from v [m/s] and g [m/s²]", "find combinations with unit s or m"]],
-  hand: ["v/g: (m/s)/(m/s²) = s → a time (D).", "v²/g: (m²/s²)/(m/s²) = m → a length (H).", "The others give 1/m, 1/s, m²/s³ etc."] });
+  inApp: ["Units → Work out a unit: type each option with v → m/s and g → m/s^2.", "v/g = (m/s)/(m/s^2) gives s, a time (D). v²/g gives m, a length (H). The others don't come out in s or m."],
+  hand: ["Why: only these two combinations of v and g have the unit of a time or a length."],
+  checks: [{ kind: "unit", expr: "(m/s)/(m/s^2)", want: "s" }, { kind: "unit", expr: "(m/s)^2/(m/s^2)", want: "m" }] });
 S("Dec 2024", 4, { app: "full", answer: "G",
   read: [["“dω/dt = −(3g/2l)·sin θ”", "a physical pendulum; ω₀² = 3g/(2l) for a rod about its end"], ["“amplitude of 45.0°”", "too large for sin θ ≈ θ: the small-angle period 2π/ω₀ is ~4 % too short"]],
   inApp: ["Graphs → Step Through Time: $d(theta, t) = omega;  d(omega, t) = -3*g/(2*l)*sin(theta)$", "θ at t = 0: 45 (unit °), ω at t = 0: 0 rad/s, l = 1 m. Δt = 0.001 s until 5 s, RK4.", "Read the period of θ: T = 1.70 s."],
@@ -53,9 +55,11 @@ S("Dec 2024", 13, { app: "full", answer: "G",
   inApp: ["Setups & Motion → Custom → Your own equations: $ratio = (QC/Wc)/(Tc/(Th - Tc))$", "Give Q_C = 192 J and W = 60 J (the energies per second; only their ratio matters), T_C = −18 °C and T_H = 23 °C (pick °C). Find ratio."],
   hand: ["Actual COP K = Q_C/W; Carnot COP K_C = T_C/(T_H − T_C) in kelvin. \"Compared to a Carnot refrigerator\" is the ratio.", "0.51 = 51 % (G)."],
   checks: [{ kind: "own", eq: "ratio = (QC/Wc)/(Tc/(Th - Tc))", g: { QC: 192, Wc: 60, Tc: 255.15, Th: 296.15 }, t: "ratio", unit: "", si: "1", want: 0.514 }, { kind: "calc", f: "3.2/(255.15/41)", unit: "", want: 0.514 }] });
-S("Dec 2024", 14, { app: "none", answer: "A,D,F,G",
+S("Dec 2024", 14, { app: "full", answer: "A,D,F,G",
   read: [["AB: V grows", "the gas does work, W > 0"], ["BC: V constant, p falls", "T falls (pV = nRT), no work → heat leaves, Q < 0"], ["CD: V shrinks", "work is done on the gas, W < 0"], ["DA: V constant, p rises", "T rises → heat is added, Q > 0"]],
-  hand: ["A, D, F, G."] });
+  inApp: ["pV Cycle: closed cycle with 4 states, any gas. The sketch has no numbers, so use any that give its shape: A p = 200 kPa, V = 1 L; B 200 kPa, 3 L; C 100 kPa, 3 L; D 100 kPa, 1 L; n = 1 mol.", "Steps: A→B isobaric, B→C isochoric, C→D isobaric, D→A isochoric.", "Read the signs: W_AB > 0 (A), Q_BC < 0 (D), W_CD < 0 (F), Q_DA > 0 (G)."],
+  hand: ["Why: W > 0 when V grows; at constant V, Q has the sign of ΔT, and T = pV/(nR) follows p."],
+  checks: [{ kind: "cycle", gas: "mono", n: 1, closed: true, states: [{ p: 200000.0, V: 0.001 }, { p: 200000.0, V: 0.003 }, { p: 100000.0, V: 0.003 }, { p: 100000.0, V: 0.001 }], legs: ["isobaric", "isochoric", "isobaric", "isochoric"], signs: { "A→B.W": "+", "B→C.Q": "-", "C→D.W": "-", "D→A.Q": "+" } }] });
 S("Dec 2024", 15, { app: "full", answer: "D",
   read: [["“diatomic”", "C_p = 7/2·R"], ["“cooled at constant pressure from 74 °C until … 0.85 m³”", "isobaric; the end temperature follows from pV = nRT"], ["“how much heat is added”", "Q = nC_pΔT (negative, since it cools)"]],
   inApp: ["Formula Finder: situations “Isobaric” and “Diatomic gas”.", "Givens n = 0.78, p₁ = 1.5·10³ Pa, T₁ = 74 °C, V₂ = 0.85 m³. Find Q."],
@@ -71,9 +75,11 @@ S("Dec 2024", 17, { app: "full", answer: "E",
   inApp: ["Formula Finder: K_P = 4.3. Find K_R."],
   hand: ["K_R = 4.3 − 1 = 3.3 (E)."],
   checks: [{ kind: "finder", g: { KP: 4.3 }, c: [], t: "KR", unit: "", want: 3.3 }] });
-S("Dec 2024", 18, { app: "none", answer: "C,E",
+S("Dec 2024", 18, { app: "part", answer: "C,E",
   read: [["“slowly compressed”, “temperature does not change”", "reversible isothermal: heat Q < 0 leaves the gas"], ["surroundings = reservoir at the same T", "they receive exactly that heat at the same T"]],
-  hand: ["ΔS_gas = Q/T < 0 (C).", "ΔS_sur = −Q/T, so ΔS_universe = 0: reversible (E)."] });
+  inApp: ["pV Cycle: open process, 2 states: A 100 kPa, 2 L, n = 1 mol; B V = 1 L; step isothermal.", "Read ΔS_AB < 0 (C) and Q < 0: heat leaves the gas."],
+  hand: ["The surroundings get that heat at the same T: ΔS_sur = −Q/T, so ΔS_universe = 0, a reversible process (E)."],
+  checks: [{ kind: "cycle", gas: "mono", n: 1, states: [{ p: 100000.0, V: 0.002 }, { V: 0.001 }], legs: ["isothermal"], signs: { "A→B.dS": "-", "A→B.Q": "-" } }] });
 S("Dec 2024", 19, { app: "none", answer: "E",
   read: [["“same material”, lengths and diameters", "R = ρL/A with A = πd²/4, so R ∝ L/d²"]],
   hand: ["R_A/R_B = (10/1²)/(50/2²) = 10/12.5 = 4/5 (E)."],
@@ -83,9 +89,11 @@ S("Dec 2024", 20, { app: "full", answer: "C",
   hand: ["½mv² = qEl → mv²/l = 2qE.","At that point the string pulls toward O and qE pulls away: T − qE = 2qE → T = 3qE (C)."],
   inApp: ["Setups & Motion → Custom → Your own equations: $1/2*m*v^2 = q*E*l;  T - q*E = m*v^2/l$","Set m, q, E, l to given with empty boxes and T to ?. The result is the answer formula."],
   checks: [{kind: "own",eq: "1/2*m*v^2 = q*E*l;  T - q*E = m*v^2/l",g: {m: 1,q: 1,E: 2,l: 1},t: "T",unit: "",si: "1",want: 6}] });
-S("Dec 2024", 21, { app: "none", answer: "B,F",
+S("Dec 2024", 21, { app: "part", answer: "B,F",
   read: [["figure: the electron (−e) circles C anticlockwise", "it needs a force toward C all the time"]],
-  hand: ["A positive charge in C attracts the electron (B). A negative one repels; a plane or uniform E gives a constant force, not a central one.", "Magnetic: F = −e·v × B. On the right side v points up; B out of the plane gives v × B to the right, so F points left, toward C (F)."] });
+  inApp: ["Vectors & Fields → Force & Torque Direction → F = qv × B, − charge. On the right of C the electron moves up (↑); B out of the page (⊙) gives F to the left, towards C (F). B into the page would push it outwards."],
+  hand: ["A positive charge in C attracts the electron towards C (B). The other E-fields give a constant force, not one that always points at C; B to the left or right is not perpendicular to the whole orbit's plane."],
+  checks: [{ kind: "vec", op: "cross", a: "+y", b: "+z", q: -1, want: "-x" }] });
 S("Dec 2024", 22, { app: "none", answer: "E",
   read: [["figure: I₁ and I₂ circulate in opposite directions", "the two solenoids' fields on the axis point opposite ways"], ["no values for I₁, I₂", "which one wins depends on their sizes"]],
   hand: ["Opposite fields along x, magnitudes ∝ the currents: the direction depends on I₁/I₂ (E)."] });
@@ -99,9 +107,13 @@ S("Dec 2024", 24, { app: "full", answer: "B",
   hand: ["Equilibrium of the loop: 2mg = IlB (the magnetic force pulls down).","I = 2mg/(Bl) (B)."],
   inApp: ["Setups & Motion → Custom → Your own equations: $2*m*g = I*l*B$","Set m, l, B to given with empty boxes and I to ?. The result is the answer formula."],
   checks: [{kind: "own",eq: "2*m*g = I*l*B",g: {m: 0.1,l: 0.2,B: 0.5},t: "I",unit: "",si: "1",want: 19.64}] });
-S("Dec 2024", 25, { app: "none", answer: "D,G",
+S("Dec 2024", 25, { app: "part", answer: "D,G",
   read: [["electron sent up, then bends right", "F = −e·v × B must point right when v is up"], ["“spiral” inward", "the radius r = mv/(eB) shrinks"]],
-  hand: ["v = up, F = right: v × B must point left, so B points into the screen (D).", "A shrinking radius means B grows with time (G)."] });
-S("Dec 2024", 26, { app: "none", answer: "C,E,G",
+  inApp: ["Vectors & Fields → Force & Torque Direction → F = qv × B, − charge. v up (↑): try the B directions; into the page (⊗) gives F to the right, the way the path bends (D)."],
+  hand: ["The spiral winds inwards: r = mv/(eB) shrinks, so B grows with time (G)."],
+  checks: [{ kind: "vec", op: "cross", a: "+y", b: "-z", q: -1, want: "+x" }] });
+S("Dec 2024", 26, { app: "part", answer: "C,E,G",
   read: [["“current reflects the instant emf”", "I ∝ emf = −dΦ/dt, i.e. the slope of B(t)"], ["B positive out of the screen", "decreasing B → induced field out (anticlockwise); increasing B → induced field into (clockwise)"]],
-  hand: ["A: top of the peak, slope 0 → no current (C).", "B: B falling → anticlockwise (E).", "C: just after the minimum, B rising → clockwise (G)."] });
+  inApp: ["Vectors & Fields → Induced Current. Loop in the page, external B out of the page (⊙).", "Time B, B falling: flux decreasing → counter-clockwise (E). Time C, B rising: flux increasing → clockwise (G)."],
+  hand: ["Time A is the top of the peak: the slope of B(t) is 0, so no emf and no current (C)."],
+  checks: [{ kind: "vec", op: "lenz", n: "+z", B: "+z", inc: false, want: "counter-clockwise" }, { kind: "vec", op: "lenz", n: "+z", B: "+z", inc: true, want: "clockwise" }] });

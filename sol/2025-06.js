@@ -63,9 +63,11 @@ S("Jun 2025", 15, { app: "full", answer: "B",
   inApp: ["Formula Finder. Situation: circular surface. Given k = 50.2, diameter 10 cm, thickness 2 cm, T_H = 150 °C, T_C = 25 °C. Find P_cond ≈ 2464 W."],
   hand: ["P = 50.2·π·0.05²·125/0.02 = 2464 W."],
   checks: [{ kind: "finder", g: { kc: 50.2, Ds: 0.1, dth: 0.02, Th: 423.15, Tc: 298.15 }, c: ["circular_surface"], t: "Pcond", unit: "W", want: 2464 }] });
-S("Jun 2025", 16, { app: "none", answer: "B,C,F,H,I",
+S("Jun 2025", 16, { app: "full", answer: "B,C,F,H,I",
   read: [["figure: A (10, 30), B (10, 10), C (20, 10), D (20, 20); A→B→C→D→A", "the loop runs counter-clockwise"]],
-  hand: ["Counter-clockwise in pV: net work is done on the gas: a refrigerator (B).", "B → C: V grows: W_BC > 0 (C). D → A: V shrinks: W_DA < 0 (F).", "A → B: constant V, p drops → T drops → Q_AB < 0 (H). C → D: constant V, p rises → Q_CD > 0 (I)."] });
+  inApp: ["pV Cycle: closed cycle with 4 states, the figure's corners (V in L, p in kPa): A 10 L, 30 kPa; B 10 L, 10 kPa; C 20 L, 10 kPa; D 20 L, 20 kPa; n = 1 mol.", "Steps: A→B isochoric, B→C isobaric, C→D isochoric, D→A straight line.", "Read: total W < 0: a refrigerator (B); W_BC > 0 (C); W_DA < 0 (F); Q_AB < 0 (H); Q_CD > 0 (I)."],
+  hand: ["Why: counter-clockwise in pV means net work on the gas; at constant V the heat follows the change in p (and so T)."],
+  checks: [{ kind: "cycle", gas: "mono", n: 1, closed: true, states: [{ p: 30000.0, V: 0.01 }, { p: 10000.0, V: 0.01 }, { p: 10000.0, V: 0.02 }, { p: 20000.0, V: 0.02 }], legs: ["isochoric", "isobaric", "isochoric", "linear"], signs: { "total.W": "-", "B→C.W": "+", "D→A.W": "-", "A→B.Q": "-", "C→D.Q": "+" } }] });
 S("Jun 2025", 17, { app: "full", answer: "G",
   read: [["“T_B = 45.0 °C”, figure: p_B·V_B = 10·10, p_D·V_D = 20·20", "same gas: pV/T constant, so T ∝ pV"]],
   inApp: ["Formula Finder. Given p₁ = 10, V₁ = 10, T₁ = 45 °C, p₂ = 20, V₂ = 20 (any units, the same for both). Find T₂ ≈ 1273 K = 999 °C."],
@@ -86,15 +88,19 @@ S("Jun 2025", 20, { app: "part", answer: "A",
   inApp: ["Formula Finder. Situation: infinite plane. Given σ = 5.0 µC/m² → E ≈ 2.82·10⁵ N/C."],
   hand: ["qE = 10⁻⁶·2.82·10⁵ = 0.282 N up; mg = 0.05·9.8 = 0.49 N down: it falls.", "K = (0.49 − 0.282)·1.25 = 0.26 J (A)."],
   checks: [{ kind: "finder", g: { sigc: 5e-6 }, c: ["e_plane"], t: "E", unit: "N/C", want: 2.82e5 }, { kind: "calc", f: "(0.05*9.8-1e-6*5e-6/(2*8.854e-12))*1.25", unit: "J", want: 0.26 }] });
-S("Jun 2025", 21, { app: "none", answer: "E,F,G",
+S("Jun 2025", 21, { app: "full", answer: "E,F,G",
   read: [["figure: +e below-left of the electron, “?” above-left, both at 45°", "each force acts along the line to that particle"], ["“either a proton, neutron or electron”", "three cases to add up"]],
-  hand: ["+e attracts the electron towards it: down-left (F).", "Neutron: no extra force → total F.", "Proton: also attracts, up-left (H); F + H = left (G).", "Electron: repels, down-right (D); F + D = down (E)."] });
+  inApp: ["Vectors & Fields → Superposition. Put the electron at P = (0, 0) with test charge q₀ = −1.602e-19 C. The proton +e is at (−1, −1); the unknown particle at (−1, 1).", "Neutron (leave it out): the force points at 225°, down-left (F). Proton (+1.602e-19 at (−1, 1)): 180°, left (G). Electron (−1.602e-19): 270°, down (E)."],
+  hand: ["Why: the electron is pulled towards a proton and pushed away from an electron; a neutron does nothing."],
+  checks: [{ kind: "vec", op: "sup", src: [["charge", -1, -1, 1.602e-19]], P: [0, 0], q0: -1.602e-19, out: "Fangle", unit: "°", want: 225 }, { kind: "vec", op: "sup", src: [["charge", -1, -1, 1.602e-19], ["charge", -1, 1, 1.602e-19]], P: [0, 0], q0: -1.602e-19, out: "Fangle", unit: "°", want: 180 }, { kind: "vec", op: "sup", src: [["charge", -1, -1, 1.602e-19], ["charge", -1, 1, -1.602e-19]], P: [0, 0], q0: -1.602e-19, out: "Fangle", unit: "°", want: 270 }] });
 S("Jun 2025", 22, { app: "none", answer: "A,E,G,I",
   read: [["“positively charged particle at rest at P … then moves along the dotted line” (to the right)", "a positive charge accelerates along E⃗: the field points right"], ["density of field lines", "|E| is larger where the lines are closer together"]],
   hand: ["Field to the right (A).", "A and B are in the same, evenly spaced region: E(A) = E(B) (E).", "The lines are closer at D than at C: E(C) < E(D) (G).", "V falls along the field, and C is to the left of D: V(C) > V(D) (I)."] });
-S("Jun 2025", 23, { app: "none", answer: "D",
+S("Jun 2025", 23, { app: "full", answer: "D",
   read: [["“electron … opposite to the direction of the current”", "a negative charge moving backwards is a (conventional) current in the SAME direction as the wire's"]],
-  hand: ["Parallel currents attract, so the electron is pulled towards the wire (D). (Check: F = qv⃗ × B⃗ with q < 0 gives the same.)"] });
+  inApp: ["Vectors & Fields → Field Around a Wire: current up (↑), point on the right (→) side: B points into the page (⊗).", "Force & Torque Direction → F = qv × B, − charge: v down (↓, against the current), B ⊗: F points left, towards the wire (D)."],
+  hand: ["Why: an electron moving against the current is a current in the same direction, and parallel currents attract."],
+  checks: [{ kind: "vec", op: "wire", I: "+y", P: "+x", want: "-z" }, { kind: "vec", op: "cross", a: "-y", b: "-z", q: -1, want: "-x" }] });
 S("Jun 2025", 24, { app: "none", answer: "B,E,H",
   read: [["“field is zero to begin with … positive = counter-clockwise”", "Lenz: the induced current opposes the change of flux"], ["graph: a big positive pulse, then a smaller negative dip, then 0", "first the flux changes one way, then the other, then it is constant"]],
   hand: ["Counter-clockwise current makes a field out of the page, so during the pulse the field INTO the page is growing; it ends up into the page and constant (B).", "At the dip the current is clockwise (field into the page), opposing a decrease: the field still points into the page (E) and is getting weaker (H)."] });

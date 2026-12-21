@@ -23,9 +23,11 @@ S("Jun 2024", 5, { app: "part", answer: "F",
   inApp: ["Formula Finder: situations “Projectile” and “Projectile lands at the height it started from”; try v₀ and α₀ pairs and find R.", "11 m/s, 60° gives R = 10.7 m."],
   hand: ["Note 40° and 50° (and 30°/60°) pairs give the same reach, so the height of the arc matters: 60° gives the tall arc ending at 10.7 m.", "Answer F."],
   checks: [{ kind: "finder", g: { v0: 11, alpha0: Math.PI / 3 }, c: ["projectile", "same_height"], t: "Rrange", unit: "m", want: 10.67 }] });
-S("Jun 2024", 6, { app: "none", answer: "B,D,F,H",
+S("Jun 2024", 6, { app: "full", answer: "B,D,F,H",
   read: [["variables m [kg], v [m/s], L [m], g [m/s²], F [N = kg·m/s²]", "a length scale must have unit m, a time scale unit s"]],
-  hand: ["L (B) and v²/g (D) are lengths; vL is m²/s (C wrong).", "L/v (F) and √(mL/F) = √(kg·m/(kg·m/s²)) = s (H) are times; L/g is s² and v/L is 1/s."] });
+  inApp: ["Units → Work out a unit: type each option with the units of its letters, e.g. (m/s)^2/(m/s^2).", "Lengths (m): L (B) and v²/g (D). Times (s): L/v (F) and √(mL/F) = (kg·m/(kg·m/s²))^0.5 (H)."],
+  hand: ["Why: a length scale must come out in m, a time scale in s."],
+  checks: [{ kind: "unit", expr: "m", want: "m" }, { kind: "unit", expr: "(m/s)^2/(m/s^2)", want: "m" }, { kind: "unit", expr: "m/(m/s)", want: "s" }, { kind: "unit", expr: "(kg m/(kg m/s^2))^0.5", want: "s" }] });
 S("Jun 2024", 7, { app: "none", answer: "B,D,G",
   read: [["“smooth” incline", "no friction"], ["“pulled … with a constant force T⃗”", "T⃗ along the slope (B)"]],
   hand: ["Weight straight down (D), normal force perpendicular to the slope (G), pull along the slope (B)."] });

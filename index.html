@@ -17,6 +17,7 @@
   <section class="items" id="items"></section>
   <section class="content">
     <div class="head" id="head">
+    <details class="paste" id="paste"><summary>Paste question</summary><textarea id="pq" rows="4" spellcheck="false" placeholder="A 2.5 kg block slides 3.0 m down a frictionless 30° incline from rest. How fast is it moving at the bottom?"></textarea><div id="pqOut"></div></details>
     <div class="findbar"><label>Find</label><div class="dd" id="dd"><button class="dd-btn" id="ddBtn"></button><div class="dd-list hidden" id="ddList"></div></div><select id="target" class="hidden"></select><span class="muted small" id="summary"></span><button class="link hidden" id="clear">Clear all</button></div>
     <div class="given hidden" id="given"></div>
     <div class="tabs" data-for="res"><button data-tab="sol" id="tabSol">Solution</button><button data-tab="all" class="on">Everything Found<span class="n" id="nall"></span></button><button data-tab="f">Formulas<span class="n" id="nf"></span></button></div>
@@ -34,6 +35,7 @@
 <script src="algebra.js"></script>
 <script src="units.js"></script>
 <script src="mapping.js"></script>
+<script src="reader.js"></script>
 <script src="finder.js"></script>
 </body>
 </html>

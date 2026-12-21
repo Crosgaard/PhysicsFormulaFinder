@@ -160,10 +160,27 @@
     e.stopPropagation();
     const L = $("ddList");
     if (!L.classList.toggle("hidden")) {
-      L.innerHTML = [...$("target").options].map((o) => '<div class="dd-i' + (o.className === "cat" ? " cat" : o.value === "" ? " none" : "") + (o.value === (state.target || "") ? " on" : "") + '" data-v="' + esc(o.value) + '">' + esc(o.textContent) + "</div>").join("");
+      L.innerHTML = '<input type="search" class="dd-search" placeholder="Search" aria-label="Search quantities">' + [...$("target").options].map((o) => '<div class="dd-i' + (o.className === "cat" ? " cat" : o.value === "" ? " none" : "") + (o.value === (state.target || "") ? " on" : "") + '" data-v="' + esc(o.value) + '" data-k="' + esc(findKeys(o)) + '">' + esc(o.textContent) + "</div>").join("");
       const on = L.querySelector(".on"); if (on) on.scrollIntoView({ block: "center" });
+      L.querySelector(".dd-search").focus({ preventScroll: true });
     }
   });
+  // search in Find: by name, symbol, id and the words a question uses for it ("speed", "heat"…); a topic stays while one of its quantities matches
+  const SYNOF = new Map(); for (const [w, ids] of Object.entries(window.APP_MAP.SYN)) ids.forEach((id) => SYNOF.set(id, (SYNOF.get(id) || "") + " " + w));
+  function findKeys(o) { if (!o.value || o.className === "cat") return ""; const v = model.vars.get(o.value); return (o.textContent + " " + o.value + " " + (v ? plain(v.sym) : "") + (SYNOF.get(o.value) || "")).toLowerCase(); }
+  $("ddList").addEventListener("input", (e) => {
+    if (!e.target.classList.contains("dd-search")) return;
+    const q = e.target.value.trim().toLowerCase(), items = [...$("ddList").querySelectorAll(".dd-i")];
+    let cat = null, any = false;
+    const flush = () => { if (cat) cat.hidden = !any; };
+    for (const it of items) {
+      if (it.classList.contains("cat")) { flush(); cat = it; any = false; continue; }
+      const show = !q || (it.dataset.k || "").includes(q) || (!it.dataset.v && !q);
+      it.hidden = !show; if (show && it.dataset.v) any = true;
+    }
+    flush();
+  });
+  $("ddList").addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target.classList.contains("dd-search")) { const f = [...$("ddList").querySelectorAll(".dd-i[data-v]:not(.cat):not([data-v='']):not([hidden])")][0]; if (f) f.click(); } });
   $("ddList").addEventListener("click", (e) => { const i = e.target.closest(".dd-i"); if (!i) return; e.stopPropagation(); $("ddList").classList.add("hidden"); setTarget(i.dataset.v); });
   document.addEventListener("click", (e) => { if (!e.target.closest("#dd")) $("ddList").classList.add("hidden"); });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") $("ddList").classList.add("hidden"); });
@@ -358,6 +375,59 @@
   }
   function showTab(name) { document.querySelector('.tabs[data-for="res"] button[data-tab="' + name + '"]').click(); }
   function setTarget(id) { state.target = id; save(); syncPicker(); render(); showTab(id ? "sol" : "all"); document.querySelector(".content").scrollTop = 0; }
+
+  // ---------- Paste question: the reader's guesses, to check and fill in (nothing changes before "Fill in") ----------
+  let pq = null, pqT = 0;
+  const vLabel = (id) => { const v = model.vars.get(id); return v ? plain(v.sym) + " · " + short(v) : id; };
+  function readPaste() {
+    const text = $("pq").value; state.pq = text; save();
+    if (!text.trim()) { pq = null; $("pqOut").innerHTML = ""; return; }
+    const r = window.Reader.read(text);
+    // look-alikes (m / m₁ / m₂ …) start unchosen: the user picks one, nothing is guessed silently
+    const ask = r.numbers.map((n) => n.offer.length > 0);
+    pq = { r, ask, on: r.numbers.map((n) => !!n.pick), id: r.numbers.map((n, i) => (ask[i] ? "" : n.pick)), conds: new Set(r.conds), target: r.target ? r.target.id : "" };
+    drawPaste();
+  }
+  function drawPaste() {
+    if (!pq) return;
+    const left = pq.ask.filter((a, i) => a && pq.on[i] && !pq.id[i]).length; // untick a number to skip it
+    const r = pq.r, opts = (ids, cur) => '<option value="">–</option>' + ids.map((id) => '<option value="' + esc(id) + '"' + (id === cur ? " selected" : "") + ">" + esc(vLabel(id)) + "</option>").join("");
+    let h = "";
+    if (r.page !== "index.html") { const rt = r.routes.find((x) => x.id === r.page); h += '<p class="pq-page">Fits <a href="' + esc(r.page) + '">' + esc(rt ? rt.label : r.page) + "</a> better" + (rt ? ' <span class="muted small">(' + esc(rt.why) + ")</span>" : "") + "</p>"; }
+    if (r.numbers.length) h += '<table class="t pq-nums">' + r.numbers.map((n, i) => '<tr><td><input type="checkbox" data-pqon="' + i + '"' + (pq.on[i] ? " checked" : "") + '></td><td class="val">' + esc(n.raw.replace(/e(-?\d+)$/, "·10^$1") + (n.unit ? " " + n.unit : "")) + "</td><td>" +
+      (pq.ask[i] ? '<span class="pq-ask' + (pq.id[i] || !pq.on[i] ? "" : " open") + '">' + n.offer.map((id) => { const v = model.vars.get(id); return '<button class="chip' + (pq.id[i] === id ? " on" : "") + '" data-pqpick="' + i + '" data-id2="' + esc(id) + '" data-tip="' + esc(v ? v.name : id) + '">' + (v ? v.sym : esc(id)) + ' <span class="small">' + esc(v ? short(v) : "") + "</span></button>"; }).join("") + "</span> " : "") +
+      (n.cands.length ? '<select class="usel' + (pq.ask[i] && !pq.id[i] ? " pq-more" : "") + '" data-pqid="' + i + '">' + opts(n.cands, pq.id[i]) + "</select>" : '<span class="muted small">no quantity has this unit</span>') + "</td><td>" + (pq.id[i] && !n.sure && !pq.ask[i] && pq.id[i] === n.pick ? '<span class="muted small" data-tip="A guess: check it">?</span>' : "") + "</td></tr>").join("") + "</table>";
+    else h += '<p class="muted small">No numbers found.</p>';
+    const cs = [...new Set([...r.conds, ...pq.conds])];
+    if (cs.length) h += '<div class="row pq-conds">' + cs.map((c) => { const co = model.conds.get(c); return co ? '<button class="chip' + (pq.conds.has(c) ? " on" : "") + '" data-pqc="' + esc(c) + '"' + cTip(co) + ">" + esc(cShort(co)) + "</button>" : ""; }).join("") + "</div>";
+    h += '<div class="row pq-find"><span class="muted">Find</span> <select class="usel" data-pqt><option value="">–</option>' + [...$("target").options].filter((o) => o.value && o.className !== "cat").map((o) => '<option value="' + esc(o.value) + '"' + (o.value === pq.target ? " selected" : "") + ">" + esc(o.textContent) + "</option>").join("") + "</select>" + (pq.target ? "" : ' <span class="muted small">not clear from the text</span>') +
+      '<span style="flex:1"></span>' + (left ? '<span class="muted small">Choose ' + left + " first</span>" : '<span class="seg"><button class="on" id="pqFill">Fill in</button></span>') + "</div>";
+    $("pqOut").innerHTML = h;
+  }
+  function fillPaste() {
+    if (!pq) return;
+    state.givens = []; state.vals = {}; state.conds = []; state.cvals = {};
+    pq.r.numbers.forEach((n, i) => { const id = pq.id[i]; if (!pq.on[i] || !id || state.givens.includes(id)) return; state.givens.push(id); state.vals[id] = { v: n.raw + (n.unit ? " " + n.unit : "") }; });
+    [...pq.conds].forEach((c) => setCond(c, true));
+    save(); syncPicker();
+    if (pq.target) setTarget(pq.target); else { render(); showTab("all"); }
+    $("paste").open = false;
+  }
+  $("pq").addEventListener("input", () => { clearTimeout(pqT); pqT = setTimeout(readPaste, 250); });
+  $("pqOut").addEventListener("change", (e) => {
+    const t = e.target; if (!pq) return;
+    if (t.dataset.pqon !== undefined) { pq.on[+t.dataset.pqon] = t.checked; drawPaste(); }
+    else if (t.dataset.pqid !== undefined) { pq.id[+t.dataset.pqid] = t.value; pq.on[+t.dataset.pqid] = !!t.value; drawPaste(); }
+    else if (t.dataset.pqt !== undefined) pq.target = t.value;
+  });
+  $("pqOut").addEventListener("click", (e) => {
+    if (!pq) return;
+    const c = e.target.closest("[data-pqc]"); if (c) { e.stopPropagation(); const id = c.dataset.pqc; if (pq.conds.has(id)) pq.conds.delete(id); else pq.conds.add(id); c.classList.toggle("on", pq.conds.has(id)); return; }
+    const b = e.target.closest("[data-pqpick]");
+    if (b) { e.stopPropagation(); const i = +b.dataset.pqpick; pq.id[i] = b.dataset.id2; pq.on[i] = true; drawPaste(); return; }
+    if (e.target.closest("#pqFill")) { e.stopPropagation(); fillPaste(); }
+  });
+  $("pq").value = state.pq || ""; if (state.pq) setTimeout(readPaste, 0); // after the Find list is built
 
   normConds();
   // ---------- events ----------

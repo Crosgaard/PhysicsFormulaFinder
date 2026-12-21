@@ -6,7 +6,7 @@ Offline webpage for Physics 10060
 Open by running \`index.html\`.
 
 ## Formula Finder
-For questions where one quantity follows from others. Give it what the question states and which situations hold; it can then chain the formulas, and shows both the chain of steps and one combined general formula. Situations decide which formulas are allowed (some imply values).
+For questions where one quantity follows from others. Give it what the question states and which situations hold; it can then chain the formulas, and shows both the chain of steps and one combined general formula. Situations decide which formulas are allowed (some imply values). Paste question reads a question's numbers and target for you to check before Fill in.
 
 ## Setups & Motion
 For standard mechanics situations (inclines, pulleys, collisions and so on) where several equations must be solved at once. It sets up the free-body and motion equations for the chosen situation and solves for whatever is unknown.
@@ -24,6 +24,8 @@ Propagate ± through any formula (independent or dependent), get series statisti
 
 ## Units
 Convert a value to another unit, or work out what a combination of units is.
+
+The Q1 menu at the top right keeps separate saved work per question.
 
 ## Past Exams
 Every past exam question, searchable by text or topic, each with a worked solution that says where in the app it can be solved (answers are checked against the solved exam sets).

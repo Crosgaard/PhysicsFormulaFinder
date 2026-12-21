@@ -515,3 +515,30 @@ body.side-closed .split.slim.three.xsplit { grid-template-columns: 44px 1fr 400p
 main.ff :is(.card, .steps) :is(.eq, .solved) .v[data-id] { cursor: pointer; border-radius: 3px; }
 main.ff :is(.card, .steps) :is(.eq, .solved) .v[data-id].nolink { cursor: default; }
 main.ff :is(.card, .steps) :is(.eq, .solved) .v[data-id]:not(.nolink):hover { color: #e8710a; background: rgba(238,122,18,.1); }
+
+/* Formula Finder: search in the Find list, and the Paste question box */
+.dd-search { position: sticky; top: 0; z-index: 1; width: 100%; margin: 0 0 4px; box-sizing: border-box; }
+.paste { margin: 0 0 10px; }
+.paste > summary { cursor: pointer; color: var(--sub); font-size: 13px; }
+.paste textarea { width: 100%; box-sizing: border-box; margin-top: 6px; }
+.pq-nums td { padding: 3px 8px 3px 0; vertical-align: middle; }
+.pq-conds, .pq-find { margin-top: 8px; gap: 6px; align-items: center; }
+.pq-page { margin: 6px 0; }
+button.chip.on { background: var(--sel); color: var(--sel-ink); border-color: var(--sel); }
+/* saved questions, at the right of the top bar */
+.slots { margin-right: 10px; }
+.slots .dd-btn { font-size: 13px; padding: 3px 8px 3px 10px; }
+.slots .dd-list { left: auto; right: 0; min-width: 200px; }
+.slots .dd-i.slot { display: flex; align-items: center; gap: 6px; padding-left: 10px; }
+.slots .slot-n { flex: 1; }
+.slots .slot-act { display: flex; gap: 0; opacity: .5; }
+.slots .dd-i:hover .slot-act { opacity: 1; }
+.slots .slot-name { flex: 1; min-width: 0; padding: 1px 4px; }
+.slots .dd-i.none { cursor: pointer; }
+.slots .slot-confirm { cursor: default; }
+.glide-ink .slots { visibility: hidden; }
+.pq-ask { display: inline-flex; flex-wrap: wrap; gap: 4px; vertical-align: middle; }
+.pq-ask.open { outline: 1.5px solid var(--main); outline-offset: 3px; border-radius: 10px; }
+.pq-nums input[type=checkbox] { width: 15px; }
+.pq-ask .chip .small { color: inherit; opacity: .75; }
+.pq-more { width: 2.6em; }

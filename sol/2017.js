@@ -46,9 +46,11 @@ S(A17, 13, { app: "full", answer: "A",
   inApp: ["Formula Finder: n = 1.50, T₁ = 120 °C, V₁ = 2.50 L. Find p₁."],
   hand: ["p = nRT/V = 1.50·8.314·393.15/2.50·10⁻³ = 1.96·10⁶ Pa (A)."],
   checks: [{ kind: "finder", g: { n: 1.5, T1: 393.15, V1: 2.5e-3 }, c: [], t: "p1", unit: "Pa", want: 1.96e6 }] });
-S(A17, 14, { app: "none", answer: "A,B",
+S(A17, 14, { app: "full", answer: "A,B",
   read: [["a→b isobaric expansion", "T rises and the gas does work: Q > 0"], ["b→c isothermal expansion", "Q = W > 0"], ["c→d isochoric, p drops", "T drops: Q < 0"], ["d→a adiabatic", "Q = 0"]],
-  hand: ["Heat is added in a→b and b→c (A, B)."] });
+  inApp: ["pV Cycle: monatomic, closed cycle a, b, c, d with the processes from the previous question. Numbers that fit the sketch: a 200 kPa, 1 L; b V = 2 L; c V = 4 L; d V = 4 L; n = 1 mol.", "Steps: a→b isobaric, b→c isothermal, c→d isochoric, d→a adiabatic.", "Read Q: a→b > 0 (A), b→c > 0 (B), c→d < 0, d→a = 0."],
+  hand: ["Why: isobaric expansion heats the gas; isothermal expansion takes in Q = W."],
+  checks: [{ kind: "cycle", gas: "mono", n: 1, closed: true, labels: ["a", "b", "c", "d"], states: [{ p: 200000.0, V: 0.001 }, { V: 0.002 }, { V: 0.004 }, { V: 0.004 }], legs: ["isobaric", "isothermal", "isochoric", "adiabatic"], signs: { "a→b.Q": "+", "b→c.Q": "+", "c→d.Q": "-", "d→a.Q": "0" } }] });
 S(A17, 15, { app: "full", answer: "D",
   read: [["“optimal theoretical process between these two temperatures”", "Carnot: e = 1 − T_min/T_max"], ["T_max", "T_b = T_c = 393.15 K (from Q13)"], ["T_min", "T_d: get T_a from the isobar a→b, then T_d from the adiabat d→a (monatomic, V_d = V_c = 2.5 L)"]],
   inApp: ["Formula Finder, three searches:", "1) Isobaric: V₁ = 1.0 L, V₂ = 1.5 L, T₂ = 393.15 K → T₁ = T_a = 262.1 K.", "2) Adiabatic + monatomic: T₁ = 262.1 K, V₁ = 1.0 L, V₂ = 2.5 L → T₂ = T_d = 142.3 K.", "3) Carnot efficiency: T_c = 142.3 K, T_h = 393.15 K → 0.64."],
@@ -112,11 +114,11 @@ S(M17, 13, { app: "full", answer: "D",
   hand: ["The two pieces are in series, so their thermal resistances L/(kA) add, like resistors. The heat that arrives boils off nitrogen: Q = mL_v.", "m = 0.010 kg = 10 g (D)."],
   checks: [{ kind: "own", eq: "P = (Th - Tc)/(L1/(k1*Ar) + L2/(k2*Ar));  P*t = m*Lv", g: { Th: 298.15, Tc: 77, L1: 0.4, L2: 0.5, k1: 386, k2: 220, Ar: 0.0005, t: 60, Lv: 200000 }, t: "m", unit: "kg", want: 0.01 }, { kind: "calc", f: "60*(298.15-77)/(0.4/(386*5e-4)+0.5/(220*5e-4))/200000", unit: "kg", want: 0.01 }],
   inApp: ["Setups & Motion → Custom → Your own equations: $P = (Th - Tc)/(L1/(k1*Ar) + L2/(k2*Ar));  P*t = m*Lv$", "Give Th = 298.15 K, Tc = 77 K, L1 = 0.40, L2 = 0.50, k1 = 386, k2 = 220, Ar = 5·10⁻⁴, t = 60, Lv = 2·10⁵. Find m."] });
-S(M17, 14, { app: "part", answer: "A,B,D,G",
+S(M17, 14, { app: "full", answer: "A,B,D,G",
   read: [["isobaric V₁ → 2V₁ at p₁, then a straight line to (3V₁, 2p₁)", "work = area under the path"], ["diatomic", "C_p = 7/2·R, C_V = 5/2·R"], ["$p*V = n*R*T$", "T = pV/(nR) in each state"]],
-  inApp: ["Graphs → Graph Reader → p(V) pressure vs volume, counting in units of V₁ and p₁. Corners: 1 1, 2 1, 3 2.", "Read the area: W = 2.5, so W = 5/2·p₁V₁."],
-  hand: ["$W = p1*V1 + 1/2*(p1 + 2*p1)*V1$, so $W = 5/2*p1*V1$ (A).", "After the isobar: T = 2p₁V₁/(nR) (B). Final: 6p₁V₁/(nR) (D).", "Isobaric heat: nC_pΔT = 7/2·p₁V₁ (G).", "Note: by the first law the linear step gets Q = ΔU + W = 10p₁V₁ + 1.5p₁V₁ > 0, so H also looks true; the official key leaves it out."],
-  checks: [{ kind: "graph", gk: "pV", pts: "1 1\n2 1\n3 2", out: "total", unit: "p₁V₁", want: 2.5 }] });
+  inApp: ["pV Cycle: diatomic, open process with 3 states, counting in units of p₁ and V₁: A p = 1, V = 1; B V = 2; C p = 2, V = 3. Press n = 1/R, so T = pV.", "Steps: A→B isobaric, B→C straight line.", "Read: total W = 2.5 → W = 5/2·p₁V₁ (A); T_B = 2 → 2p₁V₁/(nR) (B); T_C = 6 (D); Q_AB = 3.5 → 7/2·p₁V₁ (G).", "Or: Graphs → Graph Reader → p(V), corners 1 1, 2 1, 3 2: area 2.5."],
+  hand: ["Note: by the first law the linear step gets Q = ΔU + W = 10p₁V₁ + 1.5p₁V₁ > 0, so H also looks true; the official key leaves it out."],
+  checks: [{ kind: "cycle", gas: "di", n: 0.12027904738994467, states: [{ p: 1, V: 1 }, { V: 2 }, { p: 2, V: 3 }], legs: ["isobaric", "linear"], vals: { "total.W": 2.5, "B.T": 2, "C.T": 6, "A→B.Q": 3.5 } }, { kind: "graph", gk: "pV", pts: "1 1\n2 1\n3 2", out: "total", unit: "p₁V₁", want: 2.5 }] });
 S(M17, 15, { app: "none", answer: "A,B,E,H",
   read: [["axes: S up, T to the right", "adiabatic (reversible) = constant S = a horizontal line here"], ["the other two curves", "the isochoric steps"]],
   hand: ["a→b and c→d are horizontal → adiabatic (A); b→c and d→a isochoric (B).", "a→b: T rises at constant S → adiabatic compression, volume shrinks (E).", "d→a: S falls → heat leaves the gas (H)."] });

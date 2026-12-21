@@ -632,5 +632,34 @@ test("Setups: a result shown in the unit picked beside it", () => {
   gnear(Un.fromSI(20, "km/h", "m/s", data.units, false), 72); gnear(Un.fromSI(Math.PI / 6, "°", "rad", data.units, false), 30);
 });
 
+// the question reader (Paste question) on the past questions it can solve from text alone (tools/reader-textonly.json): it must not get worse
+test("question reader keeps its score on the past exams", () => {
+  const e = require("./tools/reader-eval.js");
+  const at = (a, b, min) => { if (a / b < min) throw new Error(a + "/" + b + " < " + min); };
+  at(e.nFound, e.nWant, 0.88); at(e.idOk, e.idWant, 0.66); at(e.tOk, e.tWant, 0.57); at(e.rOk, e.rWant, 0.8);
+  at(e.reachOk, e.idWant, 0.83); at(e.sureOk, e.sureN, 0.75); // the right quantity is picked or offered; a sure pick is seldom wrong
+});
+test("question reader: units, number forms and a plain incline question", () => {
+  const R = require("./reader.js");
+  const r = R.read("A 2,5 kg block slides 3.0 m down a frictionless 30° incline, starting from rest. How fast is it moving at the bottom?");
+  const ids = r.numbers.map((n) => n.pick).join(" ");
+  if (ids !== "m d thN") throw new Error(ids);
+  if (!r.conds.includes("from_rest") || r.target.id !== "v") throw new Error(JSON.stringify(r.conds) + r.target.id);
+  const n = R.read("k = 1.4·10⁻⁴ W/(m·K), 72 km/h and −18 °C").numbers;
+  if (Math.abs(n[0].si - 1.4e-4) > 1e-9 || Math.abs(n[1].si - 20) > 1e-9 || Math.abs(n[2].si - 255.15) > 1e-6) throw new Error(JSON.stringify(n.map((x) => x.si)));
+});
+
+test("question reader: at rest / stationary / stops become the right situation", () => {
+  const R = require("./reader.js"), c = (t) => R.read(t).conds;
+  const has = (t, want, not) => { const g = c(t); if (!want.every((x) => g.includes(x)) || (not || []).some((x) => g.includes(x))) throw new Error(t + " → " + g.join(", ")); };
+  has("A 1200 kg car moving at 15 m/s hits a 900 kg car at rest. They stick together. Find their speed.", ["obj2_rest"], ["from_rest"]);
+  has("A spaceship (7500 kg, 10 km/h) docks with a stationary space station of 30000 kg.", ["obj2_rest"], ["from_rest"]);
+  has("A car accelerates from a standstill and then brakes until it comes to a standstill after 40 m.", ["from_rest", "ends_at_rest"]);
+  has("A curling stone slides 20 m before it stops. Its initial speed is 3 m/s.", ["ends_at_rest"], ["from_rest"]);
+  has("A box is released from rest at the top of a 3.0 m slope.", ["from_rest"], ["ends_at_rest"]);
+  const n = R.read("A 1200 kg car moving at 15 m/s hits a 900 kg car at rest. They stick together. Find their speed.").numbers;
+  if (n[0].offer[0] !== "m1" || n[2].offer[0] !== "m2" || n[1].offer.includes("v2i")) throw new Error(JSON.stringify(n.map((x) => x.offer)));
+});
+
 console.log("\n" + passed + " passed, " + failed + " failed");
 process.exit(failed ? 1 : 0);

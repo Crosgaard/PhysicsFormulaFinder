@@ -128,6 +128,12 @@
   });
   $("uVars").addEventListener("input", (e) => { const t = e.target; if (!t.dataset.u) return; (uIn[t.dataset.u] = uIn[t.dataset.u] || {})[t.dataset.k] = t.value; renderUnc(); });
   ["sData", "sX"].forEach((id) => $(id).addEventListener("input", renderSeries));
+  // what is typed is kept (like the other pages), so a saved question keeps it too
+  const BOXES = ["uExpr", "sData", "sX", "c1", "cd1", "c2", "cd2"];
+  const store = () => { const o = { mode, uIn }; BOXES.forEach((id) => (o[id] = $(id).value)); localStorage.setItem("ff-unc", JSON.stringify(o)); };
+  try { const o = JSON.parse(localStorage.getItem("ff-unc") || "{}"); BOXES.forEach((id) => { if (o[id] !== undefined) $(id).value = o[id]; }); Object.assign(uIn, o.uIn || {});
+    if (o.mode) { mode = o.mode; $("uMode").querySelectorAll("button").forEach((x) => x.classList.toggle("on", x.dataset.m === mode)); } } catch (e) { /* nothing kept */ }
+  document.querySelector("main").addEventListener("input", store); document.querySelector("main").addEventListener("click", () => setTimeout(store));
   ["c1", "cd1", "c2", "cd2"].forEach((id) => $(id).addEventListener("input", renderTwo));
   renderUnc(renderUncVars());
   // Clear: empties the boxes of the current tab only (the tab stays)

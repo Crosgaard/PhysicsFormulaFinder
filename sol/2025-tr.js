@@ -66,9 +66,11 @@ S(TR, 14, { app: "full", answer: "B",
   inApp: ["Formula Finder: situation “Isothermal”. W = −560 J, T₁ = 20 °C. Find ΔS."],
   hand: ["ΔS = Q/T = −560/293.15 = −1.91 J/K (B)."],
   checks: [{ kind: "finder", g: { Wgas: -560, T1: 293.15 }, c: ["isothermal"], t: "dS", unit: "J/K", want: -1.91 }] });
-S(TR, 15, { app: "none", answer: "B,C,H",
+S(TR, 15, { app: "full", answer: "B,C,H",
   read: [["a→b straight down at constant V", "isochoric, p and T fall: Q < 0"], ["b→c to the right at constant p", "isobaric expansion, T rises: Q > 0"], ["“cd is adiabatic”", "Q = 0: neither E nor F"], ["“da is isothermal”, V shrinks from d to a", "isothermal compression: Q = W < 0"]],
-  hand: ["B, C and H."] });
+  inApp: ["pV Cycle: monatomic, n = 1.3 mol, closed cycle with states a, b, c, d. Numbers that fit the sketch: a 300 kPa, 10 L; b V = 10 L, 100 kPa; c V = 40 L; d V = 61.6 L (on the adiabat from c that reaches T_a).", "Steps: a→b isochoric, b→c isobaric, c→d adiabatic, d→a isothermal.", "Read Q: ab < 0 (B), bc > 0 (C), cd = 0, da < 0 (H)."],
+  hand: ["Why: ab: p falls at constant V, so T falls; bc: expansion at constant p, so T rises; da: isothermal compression gives Q = W < 0."],
+  checks: [{ kind: "cycle", gas: "mono", n: 1.3, closed: true, labels: ["a", "b", "c", "d"], states: [{ p: 300000.0, V: 0.01 }, { p: 100000.0, V: 0.01 }, { V: 0.04 }, { V: 0.061584 }], legs: ["isochoric", "isobaric", "adiabatic", "isothermal"], signs: { "a→b.Q": "-", "b→c.Q": "+", "c→d.Q": "0", "d→a.Q": "-" } }] });
 S(TR, 16, { app: "full", answer: "B",
   read: [["a→b is vertical in the diagram", "V_b = V_a = 1.10 L"], ["b→c is horizontal", "isobaric: V/T constant"]],
   inApp: ["Formula Finder: situation “Isobaric”. V₁ = 1.10 L, T₁ = 17.0 °C, T₂ = 62.0 °C. Find V₂."],
@@ -79,10 +81,11 @@ S(TR, 17, { app: "full", answer: "C",
   inApp: ["Formula Finder: situations “Adiabatic” and “Monatomic gas”. T₁ = 62.0 °C, V₁ = 1.27 L, T₂ = 77.0 °C. Find V₂."],
   hand: ["V_d = 1.27·(335.15/350.15)^1.5 = 1.19 L (C)."],
   checks: [{ kind: "finder", g: { T1: 335.15, V1: 1.2706e-3, T2: 350.15 }, c: ["adiabatic", "monatomic"], t: "V2", unit: "L", want: 1.19 }] });
-S(TR, 18, { app: "none", answer: "A,D",
+S(TR, 18, { app: "full", answer: "A,D",
   read: [["+q at (±d, 0), −q at (0, ±d), side a = √2·d", "use symmetry first, then add the forces on one charge"]],
-  hand: ["Origin: each pair of equal, opposite-placed charges cancels → E = 0 (A). Away from the origin on an axis the charges no longer cancel (B, C false).", "Charge 1 (+q, left): pushed left by +q at 2d, kq²/(4d²); pulled toward both −q charges, x-parts 2·kq²/(2d²)·cos 45° = 0.71·kq²/d². Net to the right, along x (D).", "Charge 2 (−q, top): repelled up by charge 4 (0.25) but pulled down by both +q (0.71): net down (E false).", "U = kq²/a·(−4 + 2/√2) < 0 (F, G false)."],
-  checks: [{ kind: "calc", f: "-4+2/Math.SQRT2", unit: "", want: -2.59 }] });
+  inApp: ["Vectors & Fields → Superposition. Charges (d = 1 m, q = 1 nC): +q at (1, 0) and (−1, 0), −q at (0, 1) and (0, −1). P = (0, 0): |E| = 0 (A).", "Force on charge 1: remove it, put P at its place (−1, 0) and give the test charge q₀ = +1 nC: the force points at 0°, to the right (D)."],
+  hand: ["Why: at the origin each pair of equal charges cancels. Away from it they don't (B, C false)."],
+  checks: [{ kind: "vec", op: "sup", src: [["charge", 1, 0, 1e-09], ["charge", -1, 0, 1e-09], ["charge", 0, 1, -1e-09], ["charge", 0, -1, -1e-09]], P: [0, 0], out: "Emag", unit: "N/C", want: 0 }, { kind: "vec", op: "sup", src: [["charge", 1, 0, 1e-09], ["charge", 0, 1, -1e-09], ["charge", 0, -1, -1e-09]], P: [-1, 0], q0: 1e-09, out: "Fangle", unit: "°", want: 0 }] });
 S(TR, 19, { app: "full", answer: "D",
   read: [["two loop sides are parallel to the wire, at 10 cm and 40 cm", "force between parallel wires F = μ₀Ii·a/(2πd) on each"], ["figure: the near (bottom) side carries current the same way as I, the far side opposite", "near side is attracted (down), far side repelled (up); the perpendicular sides cancel"]],
   inApp: ["Formula Finder, force between two parallel wires: I₁ = 7.00 A, I₂ = 3.00 A, L = 0.300 m.", "d = 0.100 m → 1.26·10⁻⁵ N; d = 0.400 m → 3.15·10⁻⁶ N."],

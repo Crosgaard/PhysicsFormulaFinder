@@ -5,7 +5,7 @@ Offline webpage for Physics 10060
 Open by running `index.html`.
 
 ## Formula Finder
-For questions where one quantity follows from others. Give it what the question states and which situations hold; it can then chain the formulas, and shows both the chain of steps and one combined general formula. Situations decide which formulas are allowed (some imply values).
+For questions where one quantity follows from others. Give it what the question states and which situations hold; it can then chain the formulas, and shows both the chain of steps and one combined general formula. Situations decide which formulas are allowed (some imply values). Paste question reads a question's numbers and target for you to check before Fill in.
 
 ## Setups & Motion
 For standard mechanics situations (inclines, pulleys, collisions and so on) where several equations must be solved at once. It sets up the free-body and motion equations for the chosen situation and solves for whatever is unknown.
@@ -49,11 +49,12 @@ Each formula connects some quantities. If you know all of them except one, you c
 - `engine.js`: the search, the unit checker and the formula renderer.
 - `algebra.js`: solving each formula for one quantity, substituting up the chain, the random-number check and the SymPy export.
 - `units.js`: reading units (prefixes, compound units like kJ/(kg·K)) and converting to SI, with a dimension check.
+- `reader.js`: reads a pasted question (numbers, units, quantities, situations, target); `node tools/reader-eval.js` scores it on the past exam questions that can be solved from the text alone (`tools/reader-textonly.json`).
 - `style.css`: the shared look of all pages.
 - `uncertainty.js`: error propagation (numerical partial derivatives) and measurement statistics.
 - `motion.js` (phases, two objects, setups), `cycle.js` (pV calculator), `vectors.js` (directions, superposition), `examsearch.js` + `exams.js` (past exams, generated from the PDFs).
 - `lib/nerdamer.js`: open-source algebra library (Apache-2.0, licence in `lib/`), used to simplify and to solve quadratics.
-- `test.js`: run `node test.js` (462 tests). It checks that every formula has the same SI units on both sides, that 27 questions from past exams (Dec 2024, Jun 2025, Dec 2025, Jun 2026) and 13 theme-week exercises can be solved, that each of them gets a verified general formula, that general formulas give the exams' numeric answers, that the SymPy cell runs (if Python + SymPy are installed), that the uncertainty calculator gives the exams' answers, and that the new tabs reproduce exam answers (May 2017 Q14, Jun 2025 Q18 and Q23, Dec 2025 Q2, Q13 and Q23, Jun 2026 Q2, the braking-car question) and textbook results for all 19 setups. 13 exam questions are also solved from their numbers and units exactly as printed (km/h, mL, °C, atm, kJ/(kg·K), cm, kW…), and for each one the closest answer option has to be the correct letter.
+- `test.js`: run `node test.js` (465 tests). It checks that every formula has the same SI units on both sides, that 27 questions from past exams (Dec 2024, Jun 2025, Dec 2025, Jun 2026) and 13 theme-week exercises can be solved, that each of them gets a verified general formula, that general formulas give the exams' numeric answers, that the SymPy cell runs (if Python + SymPy are installed), that the uncertainty calculator gives the exams' answers, and that the new tabs reproduce exam answers (May 2017 Q14, Jun 2025 Q18 and Q23, Dec 2025 Q2, Q13 and Q23, Jun 2026 Q2, the braking-car question) and textbook results for all 19 setups. 13 exam questions are also solved from their numbers and units exactly as printed (km/h, mL, °C, atm, kJ/(kg·K), cm, kW…), and for each one the closest answer option has to be the correct letter.
 
 ## Adding a formula
 Add a line to the formula list in `data.js`, for example:

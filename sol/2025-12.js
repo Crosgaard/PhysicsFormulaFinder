@@ -48,15 +48,19 @@ S("Dec 2025", 11, { app: "full", answer: "C",
 S("Dec 2025", 12, { app: "none", answer: "A,F,I",
   read: [["“identical containers … same temperature”", "same V and T: compare only n and the molar mass"], ["“5 moles H₂ … 10 moles O₂”", "H₂ is much lighter; B has twice the moles; both are diatomic"]],
   hand: ["v_rms = √(3RT/M): smaller M → faster, so v_rms,A > v_rms,B (A).", "p = nRT/V: n_A < n_B → p_A < p_B (F).", "E_int = (5/2)nRT for both (diatomic): n_A < n_B → E_int,A < E_int,B (I)."] });
-S("Dec 2025", 13, { app: "none", answer: "A,E,I",
+S("Dec 2025", 13, { app: "full", answer: "A,E,I",
   read: [["“ideal gas”", "E_int depends only on T"], ["isobaric / isothermal / adiabatic expansion", "what happens to T in each"]],
-  hand: ["Isobaric expansion: V up at constant p, so T = pV/(nR) rises: ΔE > 0 (A).", "Isothermal: T constant: ΔE = 0 (E).", "Adiabatic expansion: Q = 0 and the gas does work W > 0, so ΔE = −W < 0 (I)."] });
+  inApp: ["pV Cycle: open process with 2 states. Start A at any values, e.g. 100 kPa, 1 L, n = 1 mol; end state V = 2 L.", "Run it three times with the step isobaric, isothermal and adiabatic.", "Read ΔU: > 0 (A), = 0 (E), < 0 (I)."],
+  hand: ["Why: E_int depends only on T. Isobaric expansion heats the gas, isothermal keeps T, adiabatic expansion pays the work out of E_int."],
+  checks: [{ kind: "cycle", gas: "mono", n: 1, states: [{ p: 100000.0, V: 0.001 }, { V: 0.002 }], legs: ["isobaric"], labels: ["A", "B"], signs: { "A→B.dU": "+" } }, { kind: "cycle", gas: "mono", n: 1, states: [{ p: 100000.0, V: 0.001 }, { V: 0.002 }], legs: ["isothermal"], labels: ["A", "C"], signs: { "A→C.dU": "0" } }, { kind: "cycle", gas: "mono", n: 1, states: [{ p: 100000.0, V: 0.001 }, { V: 0.002 }], legs: ["adiabatic"], labels: ["A", "D"], signs: { "A→D.dU": "-" } }] });
 S("Dec 2025", 14, { app: "none", answer: "A,C,E,F,G",
   read: [["“heat pump … supplied with W, receives Q_C, delivers Q_H”, all > 0", "energy conservation: Q_H = Q_C + W"]],
   hand: ["Q_H = Q_C + W with both positive, so Q_H > Q_C (A) and Q_H > W (C) always; B, D, H, I, J are impossible.", "Q_C and W can have any ratio, so Q_C > W, Q_C < W and Q_C = W can all happen (E, F, G)."] });
-S("Dec 2025", 15, { app: "none", answer: "A,D,E,G",
+S("Dec 2025", 15, { app: "full", answer: "A,D,E,G",
   read: [["the pV figure: A bottom-left → B bottom-right → C top-right → D top-left", "a rectangle run counter-clockwise"]],
-  hand: ["Whole cycle: back to the start, so ΔE = 0 (A). Q and W are equal to each other but not 0 (area inside), so B, C are false.", "A → B: V grows: W_AB > 0 (D).", "B → C: p rises at constant V: T rises, W = 0, so Q = ΔE > 0 (E).", "D → A: p drops at constant V: T drops, heat leaves, ΔS < 0 (F false).", "Counter-clockwise: net work is done ON the gas, as in a refrigerator (G), not a heat engine (H)."] });
+  inApp: ["pV Cycle: closed cycle with 4 states. Numbers that give the sketched rectangle: A 100 kPa, 1 L; B 100 kPa, 3 L; C 200 kPa, 3 L; D 200 kPa, 1 L; n = 1 mol.", "Steps: isobaric, isochoric, isobaric, isochoric.", "Read: total ΔU = 0 (A); total Q and W are not 0 (B, C false); W_AB > 0 (D); Q_BC > 0 (E); ΔS_DA < 0 (F false); total W < 0, so work is done on the gas: a refrigerator (G), not an engine."],
+  hand: ["Why: a closed loop returns to the same state, so ΔU = 0; run counter-clockwise, the net work is done on the gas."],
+  checks: [{ kind: "cycle", gas: "mono", n: 1, closed: true, states: [{ p: 100000.0, V: 0.001 }, { p: 100000.0, V: 0.003 }, { p: 200000.0, V: 0.003 }, { p: 200000.0, V: 0.001 }], legs: ["isobaric", "isochoric", "isobaric", "isochoric"], signs: { "total.dU": "0", "total.Q": "-", "total.W": "-", "A→B.W": "+", "B→C.Q": "+", "D→A.dS": "-" } }] });
 S("Dec 2025", 16, { app: "full", answer: "B,H",
   read: [["“starts from rest and falls h = 20 cm in t = 0.65 s … constant electric field”", "constant force → constant acceleration from rest; h and t are enough"]],
   inApp: ["Formula Finder. Situation: “Starts from rest”.", "Given Δx = 20 cm, t = 0.65 s. Find a ≈ 0.95 m/s² and v ≈ 0.62 m/s."],
@@ -70,21 +74,27 @@ S("Dec 2025", 18, { app: "full", answer: "C",
   inApp: ["Setups & Motion → Custom → Your own equations: $q*E = m*(g - a);  d = 1/2*a*t^2$", "Give q = 0.13·10⁻³, m = 0.053, d = 0.20, t = 0.65. Find E."],
   hand: ["The fall from rest gives a (d = ½at²). Newton's 2nd law with the upward electric force: mg − qE = ma.", "E ≈ 3.6·10³ V/m = 3.6 kV/m (C)."],
   checks: [{ kind: "own", eq: "q*E = m*(g - a);  d = 1/2*a*t^2", g: { q: 0.00013, m: 0.053, d: 0.2, t: 0.65 }, t: "E", unit: "N/C", want: 3618 }, { kind: "calc", f: "0.053*(9.82-2*0.2/0.65**2)/0.13e-3/1000", unit: "kV/m", want: 3.6 }] });
-S("Dec 2025", 19, { app: "none", answer: "C,D,F",
+S("Dec 2025", 19, { app: "full", answer: "C,D,F",
   read: [["figure: +q at the top, −q at the two lower corners, point in the centre", "all three are the same distance r from the centre"]],
-  hand: ["V = kq/r − kq/r − kq/r = −kq/r < 0 (A false).", "E from +q points away from it (down); from each −q towards it (down-left, down-right); the sideways parts cancel, so E points down (C) and is not zero (B false).", "A negative charge there has U = (−q′)V > 0, so bringing it in from infinity (U = 0) takes W > 0 (D).", "Force on a negative charge is opposite E: up (F)."] });
+  inApp: ["Vectors & Fields → Superposition. Charges (r = 1 m, q = 1 nC, any size): +q at (0, 1), −q at (−0.866, −0.5), −q at (0.866, −0.5). P = (0, 0).", "Read: V < 0 (A false); E is not 0 (B false) and points at 270°, down (C).", "Test charge q₀ = −1 nC: the force points at 90°, up (F). Its potential energy q₀V > 0 means work W > 0 to bring it there (D)."],
+  hand: ["Why: the two −q pull E down-left and down-right, +q pushes it down; the sideways parts cancel."],
+  checks: [{ kind: "vec", op: "sup", src: [["charge", 0, 1, 1e-09], ["charge", -0.866025, -0.5, -1e-09], ["charge", 0.866025, -0.5, -1e-09]], P: [0, 0], out: "Eangle", unit: "°", want: 270 }, { kind: "vec", op: "sup", src: [["charge", 0, 1, 1e-09], ["charge", -0.866025, -0.5, -1e-09], ["charge", 0.866025, -0.5, -1e-09]], P: [0, 0], out: "Vsign", want: "-" }, { kind: "vec", op: "sup", src: [["charge", 0, 1, 1e-09], ["charge", -0.866025, -0.5, -1e-09], ["charge", 0.866025, -0.5, -1e-09]], P: [0, 0], q0: -1e-09, out: "Fangle", unit: "°", want: 90 }] });
 S("Dec 2025", 20, { app: "none", answer: "D",
   read: [["figure: wire 1 (left, 7 A up), wire 2 (right, 13 A up), wire 3 (top, 5 A right), wire 4 (bottom, unknown)", "all at the same distance from x, so B ∝ I and only directions matter"]],
   hand: ["Right-hand rule at x: wire 1 → into the page (7), wire 2 → out (13), wire 3 → into (5). Net: 13 − 7 − 5 = 1 unit out of the page.", "Wire 4 must give 1 unit into the page at a point above it: current to the left. 1 A left (D)."] });
-S("Dec 2025", 21, { app: "none", answer: "A,D",
+S("Dec 2025", 21, { app: "full", answer: "A,D",
   read: [["“B⃗₁ into the plane”, path bends left in the lower square", "F = qv⃗ × B⃗ points left there"], ["the path turns the other way in the upper square", "B⃗₂ has the opposite direction of B⃗₁"]],
-  hand: ["v⃗ up × B⃗ into the page = left. The path bends left, so q > 0 (A).", "In the upper square the bend reverses, so B⃗₂ points out of the plane (D)."] });
+  inApp: ["Vectors & Fields → Force & Torque Direction → F = qv × B, + charge. v up (↑), B into the page (⊗): F points left, the way the path bends, so the charge is positive (A).", "In the upper square the path bends right. With v up and + charge, B out of the page (⊙) gives F to the right (D)."],
+  hand: ["Why: the force from B is always sideways to v; the bend shows which way it points."],
+  checks: [{ kind: "vec", op: "cross", a: "+y", b: "-z", q: 1, want: "-x" }, { kind: "vec", op: "cross", a: "+y", b: "+z", q: 1, want: "+x" }] });
 S("Dec 2025", 22, { app: "none", answer: "C",
   read: [["circular motion in a B-field", "qvB = mv²/r → r = mv/(|q|B): a stronger field bends more tightly"]],
   hand: ["Same particle, same speed (B does no work). The curve in the B₂ square is much tighter (smaller r) than in B₁, so |B⃗₁| < |B⃗₂| (C)."] });
-S("Dec 2025", 23, { app: "none", answer: "B,D",
+S("Dec 2025", 23, { app: "part", answer: "B,D",
   read: [["“B into the plane … increases with time”", "flux into the page grows; Lenz: the induced current opposes it"], ["emf = dΦ/dt = a²·dB/dt", "emf depends on the area, not on R"]],
-  hand: ["Opposing an increasing inward flux needs a field out of the page inside the loop: counter-clockwise current (B).", "Doubling a gives 4× the area, so 4× the emf (D). R changes the current, not the emf (E, F false)."] });
+  inApp: ["Vectors & Fields → Induced Current. Loop in the page, external B into the page (⊗), flux increasing: counter-clockwise (B)."],
+  hand: ["emf = a²·dB/dt: doubling a gives 4× the area, so 4× the emf (D). R changes the current, not the emf (E, F false)."],
+  checks: [{ kind: "vec", op: "lenz", n: "+z", B: "-z", inc: true, want: "counter-clockwise" }] });
 S("Dec 2025", 24, { app: "full", answer: "C",
   read: [["“B(t) = (0.21 T)·(2 + ωt), ω = 6.0 s⁻¹”", "B grows linearly: dB/dt = 0.21·6.0 = 1.26 T/s, the same at every t"], ["“side 10.0 cm … R = 35.0 mΩ”", "emf = a²·dB/dt, then Ohm: I = emf/R"]],
   inApp: ["Formula Finder. Situations: “Square loop”, “Uniform magnetic field over the loop”, “Single loop (N = 1)”.", "Given side 10 cm, ΔB = 1.26 T, Δt = 1 s, R = 35 mΩ, and angle θ = 0 (B is perpendicular to the loop, along its normal).", "Find the current I ≈ 360 mA.", "Or straight from B(t): Setups & Motion → Your own equations: $B = 0.21*(2 + omega*t);  emf = sq^2*d(B, t);  Icur = emf/Rres$. Give ω = 6, sq = 0.1, Rres = 0.035 and any t. Find I = 0.36 A."],

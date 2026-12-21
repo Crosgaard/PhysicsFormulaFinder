@@ -805,3 +805,55 @@ window.UI.rise = (els) => {
   // switches (given / 0 / ?, segments, tabs inside results): values they change settle in too
   document.addEventListener("click", (e) => { if (e.target.closest && e.target.closest(".seg button, [data-k]") && !e.target.closest("[data-mode], [data-n], [data-meet]") && !matchMedia("(prefers-reduced-motion: reduce)").matches) snap = take(); }, true);
 })();
+
+// ---------- Saved questions: each slot keeps what every page holds (the ff-* work keys), switch between them ----------
+(function () {
+  if (typeof document === "undefined") return;
+  const KEYS = ["ff-state", "ff-motion", "ff-cycle", "ff-graph", "ff-ode", "ff-units", "ff-vec", "ff-unc"];
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;" }[c]));
+  const load = () => { try { const s = JSON.parse(localStorage.getItem("ff-slots")); if (s && s.slots && s.slots.length) return s; } catch (e) { /* new */ } return { cur: 0, slots: [{ name: "Q1", data: {} }] }; };
+  const store = (s) => localStorage.setItem("ff-slots", JSON.stringify(s));
+  const snap = () => { const d = {}; KEYS.forEach((k) => { const v = localStorage.getItem(k); if (v !== null) d[k] = v; }); return d; };
+  const put = (d) => KEYS.forEach((k) => (d && d[k] !== undefined ? localStorage.setItem(k, d[k]) : localStorage.removeItem(k)));
+  function go(s, i) { s.slots[s.cur].data = snap(); s.cur = i; put(s.slots[i].data); store(s); location.reload(); }
+  const nextName = (s) => { let n = s.slots.length + 1; while (s.slots.some((x) => x.name === "Q" + n)) n++; return "Q" + n; };
+  document.addEventListener("DOMContentLoaded", () => {
+    const host = document.querySelector(".top .navgrp.help > div"); if (!host) return;
+    const w = document.createElement("span"); w.className = "dd sm slots";
+    w.innerHTML = '<button type="button" class="dd-btn set" data-tip="Saved questions: each keeps what you typed on every page"></button><div class="dd-list hidden"></div>';
+    host.prepend(w);
+    const btn = w.firstChild, list = w.lastChild;
+    let confirmAll = false, editing = -1;
+    const label = () => { const s = load(); btn.textContent = s.slots[s.cur].name; };
+    function draw() {
+      const s = load();
+      list.innerHTML = s.slots.map((x, i) => '<div class="dd-i slot' + (i === s.cur ? " on" : "") + '" data-i="' + i + '">' + (editing === i ? '<input class="slot-name" value="' + esc(x.name) + '">' : '<span class="slot-n">' + esc(x.name) + "</span>") +
+        '<span class="slot-act"><button class="link" data-ren="' + i + '" data-tip="Rename">✎</button>' + (s.slots.length > 1 ? '<button class="link" data-del="' + i + '" data-tip="Delete">×</button>' : "") + "</span></div>").join("") +
+        '<div class="dd-i none" data-new>+ New question</div>' +
+        (confirmAll ? '<div class="dd-i none slot-confirm">Delete every saved question? <button class="link" data-all="yes">Yes</button><button class="link" data-all="no">No</button></div>' : '<div class="dd-i none" data-clear>Clear all</div>');
+      const inp = list.querySelector(".slot-name"); if (inp) { inp.focus(); inp.select(); }
+    }
+    function rename(i, v) { const s = load(); v = v.trim(); if (v) s.slots[i].name = v.slice(0, 24); store(s); editing = -1; label(); draw(); }
+    btn.addEventListener("click", (e) => { e.stopPropagation(); document.querySelectorAll(".dd-list").forEach((l) => l !== list && l.classList.add("hidden")); confirmAll = false; editing = -1; if (list.classList.toggle("hidden")) return; draw(); });
+    list.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const t = e.target, s = load();
+      if (t.closest(".slot-name")) return;
+      if (t.dataset.ren !== undefined) { editing = +t.dataset.ren; draw(); return; }
+      if (t.dataset.del !== undefined) {
+        const i = +t.dataset.del; s.slots.splice(i, 1);
+        if (i === s.cur) { s.cur = Math.min(i, s.slots.length - 1); put(s.slots[s.cur].data); store(s); location.reload(); return; }
+        if (i < s.cur) s.cur--; store(s); draw(); return;
+      }
+      if (t.closest("[data-new]")) { s.slots[s.cur].data = snap(); s.slots.push({ name: nextName(s), data: {} }); store(s); go(load(), s.slots.length - 1); return; }
+      if (t.closest("[data-clear]")) { confirmAll = true; draw(); return; }
+      if (t.dataset.all === "no") { confirmAll = false; draw(); return; }
+      if (t.dataset.all === "yes") { store({ cur: 0, slots: [{ name: "Q1", data: {} }] }); put({}); location.reload(); return; }
+      const row = t.closest(".slot"); if (row && +row.dataset.i !== s.cur) go(s, +row.dataset.i); else list.classList.add("hidden");
+    });
+    list.addEventListener("keydown", (e) => { if (!e.target.classList.contains("slot-name")) return; e.stopPropagation(); if (e.key === "Enter") rename(editing, e.target.value); if (e.key === "Escape") { editing = -1; draw(); } }, true);
+    list.addEventListener("focusout", (e) => { if (e.target.classList.contains("slot-name") && editing >= 0) rename(editing, e.target.value); });
+    document.addEventListener("click", () => { list.classList.add("hidden"); confirmAll = false; });
+    label();
+  });
+})();

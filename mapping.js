@@ -46,6 +46,17 @@
     "no heat": ["adiabatic"], insulated: ["adiabatic"], adiabatic: ["adiabatic"], diatomic: ["diatomic"], monatomic: ["monatomic"], monoatomic: ["monatomic"],
     "no friction": ["no_nc"], frictionless: ["no_nc"], smooth: ["no_nc"], height: ["pe_gravity"], spring: ["pe_spring"],
     "orbit": ["circ_orbit"], carnot: ["carnot"], "best possible": ["carnot"], melt: ["melting"], boil: ["boiling"], evaporat: ["boiling"],
+    // more wordings, as exam questions put them (also used by the question reader)
+    collide: ["momentum_cons"], collision: ["momentum_cons"], dock: ["momentum_cons", "perfectly_inelastic"], "stick together": ["momentum_cons", "perfectly_inelastic"], "sticks to": ["momentum_cons", "perfectly_inelastic"],
+    "move together": ["momentum_cons", "perfectly_inelastic"], combined: ["perfectly_inelastic"], embed: ["momentum_cons", "perfectly_inelastic"], "elastic collision": ["elastic"], explode: ["momentum_cons", "both_rest"], recoil: ["momentum_cons", "both_rest"],
+    "temperature of the gas does not change": ["isothermal"], "temperature stays": ["isothermal"], "temperature remains": ["isothermal"], "at constant temperature": ["isothermal"],
+    "pressure is constant": ["isobaric"], "pressure remains": ["isobaric"], "volume is constant": ["isochoric"], "rigid container": ["isochoric"], "thermally insulated": ["adiabatic"],
+    helium: ["monatomic"], argon: ["monatomic"], neon: ["monatomic"], nitrogen: ["diatomic"], oxygen: ["diatomic"], "same height": ["same_height"], "level ground": ["same_height"],
+    "air resistance": ["drag_only"], "drag force": ["drag_only"], diameter: ["circular_surface"], "charge density": ["e_plane"], "infinite plane": ["e_plane"], "large plate": ["e_plane"],
+    "horizontal surface": ["flat_surface"], "horizontal floor": ["flat_surface"], "horizontal table": ["flat_surface"], "level floor": ["flat_surface"], "point charge": ["e_point"],
+    "slides down": ["pe_gravity"], "falls from": ["pe_gravity"], "dropped from": ["pe_gravity"], "above the horizontal": ["projectile"], "at an angle of": ["projectile"], sticks: ["momentum_cons", "perfectly_inelastic"],
+    "solid disk": ["shape_disk"], "solid disc": ["shape_disk"], "solid cylinder": ["shape_disk"], flywheel: ["pure_rotation"], "rotates about": ["pure_rotation"], "accelerated through": ["pe_electric"], "accelerated from rest through": ["pe_electric"],
+    "square loop": ["square_loop", "single_loop"], "circular loop": ["circular_loop", "single_loop"], "long straight wire": ["src_wire"], solenoid: ["src_solenoid"], heater: ["heat_from_power"], stove: ["heat_from_power"], delivers: ["heat_from_power"],
   };
   const R = (id, label, why, keys, topics) => ({ id, label, why, keys, topics: topics || [] });
   const ROUTES = [
