@@ -611,5 +611,26 @@ test("Step Through Time units: names get booklet units, angles read in °, d(x, 
   assert.strictEqual(+OD.period(OD.run(sys, { theta: th, omega: 0 }, { l: OD.read("100", "m", "cm") }, OD.read("1", "s", "ms"), 5), "theta").toFixed(3), 1.703);
 });
 
+test("Formula Finder: every symbol drawn in a formula is tagged with a quantity of that formula (clicking adds the right one)", () => {
+  for (const f of model.formulas) {
+    const ids = [...E.formulaHTML(model, f).matchAll(/data-id="([^"]+)"/g)].map((m) => m[1]);
+    for (const id of ids) assert.ok(model.vars.has(id) && (f.vars.includes(id) || model.vars.get(id).isConst), f.id + ": " + id);
+    for (const id of f.vars) assert.ok(ids.includes(id), f.id + " draws no " + id);
+  }
+});
+
+test("Units tab: conversions and worked-out units", () => {
+  const Un = require("./units.js"), c = (a, b) => Un.convert(a, b).value, nm = (x) => Un.named(Un.quantity(x).d, data.units)[0];
+  gnear(c("72 km/h", "m/s"), 20); gnear(c("1 kWh", "J"), 3.6e6); gnear(c("20 °C", "K"), 293.15); gnear(c("98.6 °F", "°C"), 37); gnear(c("60 rpm", "rad/s"), 2 * Math.PI);
+  assert.throws(() => Un.convert("5 m", "s"));
+  assert.deepStrictEqual(["(m/s)/(m/s^2)", "N*m/s", "kg*m^2/s^2", "V/A", "J/C", "J/(kg*K)*K"].map(nm), ["s", "W", "J", "Ω", "V", "J/kg"]);
+  gnear(Un.quantity("3 m/s / (1.5 m/s^2)").v, 2); assert.strictEqual(Un.baseForm(Un.quantity("W").d), "kg·m²/s³");
+});
+
+test("Setups: a result shown in the unit picked beside it", () => {
+  const Un = require("./units.js");
+  gnear(Un.fromSI(20, "km/h", "m/s", data.units, false), 72); gnear(Un.fromSI(Math.PI / 6, "°", "rad", data.units, false), 30);
+});
+
 console.log("\n" + passed + " passed, " + failed + " failed");
 process.exit(failed ? 1 : 0);

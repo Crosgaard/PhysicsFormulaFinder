@@ -375,9 +375,26 @@
     if (t.dataset.val) { state.vals[t.dataset.val] = Object.assign(state.vals[t.dataset.val] || {}, { [t.dataset.f]: t.value }); { const o = state.vals[t.dataset.val], c = document.querySelector('[data-clr="' + t.dataset.val + '"]'); if (c && c.hidden !== !(o.v || o.u)) { if (c.hidden) { c.getAnimations().forEach((a) => a.cancel()); c.hidden = false; UI.grow(c); } else UI.shrink([c], () => { c.hidden = true; c.getAnimations().forEach((a) => a.cancel()); }); } } save(); render(); }
     else if (t.dataset.out) { const id = t.dataset.out, pos = t.selectionStart; state.outUnit[id] = t.value; save(); render(); const el = document.querySelector('[data-out="' + id + '"]'); if (el) { el.focus(); } }
   });
+  // hover a formula symbol: its full name and unit (clicking adds it)
+  // constants and what you are looking for can't be added; something you already know: clicking goes to its box
+  const SYM = "main.ff :is(.card, .steps) :is(.eq, .solved) .v[data-id]";
+  const symRole = (id) => { const v = model.vars.get(id); return !v ? "" : v.isConst ? "const" : id === state.target ? "target" : state.givens.includes(id) || condSets().has(id) ? "known" : "add"; };
+  document.addEventListener("mouseover", (e) => {
+    const s = e.target.closest && e.target.closest(SYM), id0 = s && s.dataset.id, r = s && symRole(id0), v = r && model.vars.get(id0);
+    if (!v) return;
+    s.classList.toggle("nolink", r === "const" || r === "target");
+    s.dataset.tip = v.name + (v.unit && v.unit !== "1" ? " (" + v.unit + ")" : "") + { const: ". Constant, always known", target: ". What you are looking for", known: condSets().has(id0) && !state.givens.includes(id0) ? ". Set by the situation: click to go to it" : ". Known: click to go to its value", add: ". Click to add" }[r];
+  });
   document.addEventListener("click", (e) => {
     const q = (s) => e.target.closest(s);
     let el;
+    // a symbol in a formula card: add exactly that quantity (W vs Wc …) to what you know
+    if ((el = q(SYM)) && symRole(el.dataset.id) && !String(getSelection()).trim()) { // a drag to select/copy text adds nothing
+      const id = el.dataset.id, r = symRole(id);
+      if (r === "add") { state.givens.push(id); save(); syncPicker(); render(); }
+      else if (r === "known") { const f = document.querySelector('input[data-val="' + id + '"], input[data-cval="' + id + '"]'); if (f) { f.scrollIntoView({ block: "nearest", behavior: "smooth" }); f.focus({ preventScroll: true }); } }
+      return;
+    }
     if ((el = q("[data-addeq]"))) {
       const fo = model.formulas.find((x) => x.id === el.dataset.addeq); if (!fo) return;
       addOwn(fo.eq); el.innerHTML = ICON_CHECK; el.classList.add("done");

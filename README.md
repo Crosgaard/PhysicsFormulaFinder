@@ -21,6 +21,9 @@ Directions from right-hand rules and Lenz's law, and the net E, V and B from poi
 ## Uncertainty
 Propagate ± through any formula (independent or dependent), get series statistics, and check whether two measurements agree.
 
+## Units
+Convert a value to another unit, or work out what a combination of units is.
+
 ## Past Exams
 Every past exam question, searchable by text or topic, each with a worked solution that says where in the app it can be solved (answers are checked against the solved exam sets).
 
@@ -50,7 +53,7 @@ Each formula connects some quantities. If you know all of them except one, you c
 - `uncertainty.js`: error propagation (numerical partial derivatives) and measurement statistics.
 - `motion.js` (phases, two objects, setups), `cycle.js` (pV calculator), `vectors.js` (directions, superposition), `examsearch.js` + `exams.js` (past exams, generated from the PDFs).
 - `lib/nerdamer.js`: open-source algebra library (Apache-2.0, licence in `lib/`), used to simplify and to solve quadratics.
-- `test.js`: run `node test.js` (459 tests). It checks that every formula has the same SI units on both sides, that 27 questions from past exams (Dec 2024, Jun 2025, Dec 2025, Jun 2026) and 13 theme-week exercises can be solved, that each of them gets a verified general formula, that general formulas give the exams' numeric answers, that the SymPy cell runs (if Python + SymPy are installed), that the uncertainty calculator gives the exams' answers, and that the new tabs reproduce exam answers (May 2017 Q14, Jun 2025 Q18 and Q23, Dec 2025 Q2, Q13 and Q23, Jun 2026 Q2, the braking-car question) and textbook results for all 19 setups. 13 exam questions are also solved from their numbers and units exactly as printed (km/h, mL, °C, atm, kJ/(kg·K), cm, kW…), and for each one the closest answer option has to be the correct letter.
+- `test.js`: run `node test.js` (462 tests). It checks that every formula has the same SI units on both sides, that 27 questions from past exams (Dec 2024, Jun 2025, Dec 2025, Jun 2026) and 13 theme-week exercises can be solved, that each of them gets a verified general formula, that general formulas give the exams' numeric answers, that the SymPy cell runs (if Python + SymPy are installed), that the uncertainty calculator gives the exams' answers, and that the new tabs reproduce exam answers (May 2017 Q14, Jun 2025 Q18 and Q23, Dec 2025 Q2, Q13 and Q23, Jun 2026 Q2, the braking-car question) and textbook results for all 19 setups. 13 exam questions are also solved from their numbers and units exactly as printed (km/h, mL, °C, atm, kJ/(kg·K), cm, kW…), and for each one the closest answer option has to be the correct letter.
 
 ## Adding a formula
 Add a line to the formula list in `data.js`, for example:
@@ -61,6 +64,6 @@ Use variable ids from the variable list, plus `sqrt cbrt sin cos tan asin acos a
 
 ## Code map (2026-12-19)
 - Maths: `data.js` (formulas, quantities, situations), `engine.js` (solver), `algebra.js` (general formulas), `units.js`.
-- Pages: `index.html` + `finder.js` (Formula Finder), `motion.js`, `cycle.js`, `vectors.js`, `uncertainty.html`, `examsearch.js` + `examguide.js` + `exams.js`, `graphs.html` + `graph.js` (Graph Reader) + `ode.js` (Step Through Time).
+- Pages: `index.html` + `finder.js` (Formula Finder), `motion.js`, `cycle.js`, `vectors.js`, `uncertainty.html`, `units.html` (maths in `units.js`), `examsearch.js` + `examguide.js` + `exams.js`, `graphs.html` + `graph.js` (Graph Reader) + `ode.js` (Step Through Time).
 - Look and motion shared by all pages: `ui.js` (contents listed at its top) and `style.css`.
 - Tests: `node test.js` and `node test-weekly.js` (maths), `node tools/ui-check.js` (pages in a browser; needs Playwright).

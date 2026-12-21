@@ -22,6 +22,9 @@ Directions from right-hand rules and Lenz's law, and the net E, V and B from poi
 ## Uncertainty
 Propagate ± through any formula (independent or dependent), get series statistics, and check whether two measurements agree.
 
+## Units
+Convert a value to another unit, or work out what a combination of units is.
+
 ## Past Exams
 Every past exam question, searchable by text or topic, each with a worked solution that says where in the app it can be solved (answers are checked against the solved exam sets).
 

@@ -370,10 +370,18 @@
         if (!o) continue;
         const nums = row.values.filter((x) => x !== null);
         o.innerHTML = row.variants.map((va) => `<span class="eq">= ${E.render(va.ast, r.model.sym)}</span>`).join(" <span class='muted'>or</span> ") +
-          (nums.length ? ` <span class="val">= ${nums.map(fmt).join(" or ")} ${v.unit === "1" ? "" : v.unit}</span>` : "") +
+          (nums.length ? ` <span class="val">= ${outNums(row.id, v, nums)}</span>` : "") +
           (row.variants.length ? "" : ' <span class="tag cond" data-tip="Found, but no formula passed the random-number check. SymPy can solve it.">unchecked</span>');
       }
       evenRows();
+    }
+    // a result in the unit picked beside it (angles in ° unless rad is picked); made-up names are shown in SI
+    function outNums(id, v, nums) {
+      const c = stateOf(id), ou = c.ou !== undefined ? c.ou : v.unit === "rad" ? "°" : "", sel = uSel(id, v.unit, ou).replace('data-f="u"', 'data-f="ou"');
+      let shown = nums;
+      if (ou) { try { shown = nums.map((x) => Un.fromSI(x, ou, v.unit, BASE.units, Un.isAbsTemp({ unit: v.unit, id }))); } catch (e) { shown = nums; } }
+      const unitTxt = sel ? "" : v.unit === "1" ? (v.name ? "" : '<span class="muted small" data-tip="A name you made up: shown in SI units">SI</span>') : v.unit;
+      return shown.map(fmt).join(" or ") + " " + (sel || unitTxt);
     }
     // rows share one height (the tallest this setup has needed, up to room for one fraction), so toggling given/0
     // rarely moves the table; a row with a taller result (nested fractions) grows on its own instead of stretching all
@@ -413,7 +421,7 @@
     });
     el.addEventListener("input", (e) => {
       const t = e.target;
-      if (t.dataset.id) { stateOf(t.dataset.id); st[mode][t.dataset.id][t.dataset.f === "u" ? "u" : "v"] = t.value; save(); results(); }
+      if (t.dataset.id) { const c = stateOf(t.dataset.id); c[t.dataset.f === "u" || t.dataset.f === "ou" ? t.dataset.f : "v"] = t.value; st[mode][t.dataset.id] = c; save(); results(); }
       if (t.id === "moRel") { (st[mode] = st[mode] || {}).__rel = t.value; save(); table(); t.focus(); }
     });
     $("#moRel").value = (st[mode] && st[mode].__rel) || "";

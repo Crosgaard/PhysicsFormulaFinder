@@ -510,3 +510,8 @@ html body > #guideSheet.shut.fast { animation-duration: .3s; }
 /* Setups: closing the left panel keeps the equations column on the right */
 body.side-closed .split.slim.three { grid-template-columns: 44px 1fr 340px; }
 body.side-closed .split.slim.three.xsplit { grid-template-columns: 44px 1fr 400px; }
+
+/* formula symbols in the Formula Finder: click to add that quantity */
+main.ff :is(.card, .steps) :is(.eq, .solved) .v[data-id] { cursor: pointer; border-radius: 3px; }
+main.ff :is(.card, .steps) :is(.eq, .solved) .v[data-id].nolink { cursor: default; }
+main.ff :is(.card, .steps) :is(.eq, .solved) .v[data-id]:not(.nolink):hover { color: #e8710a; background: rgba(238,122,18,.1); }

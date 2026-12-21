@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Units · Physics 10060</title>
+<link rel="stylesheet" href="style.css">
+<script>if (sessionStorage.getItem("ff-cover")) document.documentElement.classList.add("arriving");</script>
+</head>
+<body class="g-check">
+<script>if (document.documentElement.classList.contains("arriving")) { const s = sessionStorage.getItem("ff-skelhtml"); if (s) document.write(s); }</script>
+<header class="top"><div class="brand">Physics <span>10060</span></div><div class="navgrp solve"><div><a href="index.html">Formula Finder</a><a href="motion.html">Setups &amp; Motion</a><a href="cycle.html">pV Cycle</a><a href="vectors.html">Vectors &amp; Fields</a><a href="uncertainty.html">Uncertainty</a><a href="units.html" class="on">Units</a><a href="exams.html">Past Exams</a><a href="graphs.html">Graphs</a></div></div><div class="navgrp help"><div><a role="button" tabindex="0" data-guide aria-label="Guide" data-tip="Guide"><span class="info nav-i">i</span></a></div></div></header>
+<main class="page">
+<div class="tabs" data-for="n">
+  <button data-tab="conv" class="on">Convert</button>
+  <button data-tab="dim">Work out a unit</button>
+  <button class="link tabs-clear" id="nClear" data-tip="Clear this tab">Clear</button>
+</div>
+
+<section data-pane="conv" data-of="n">
+  <div class="row"><input type="text" id="nFrom" style="width:160px" placeholder="72 km/h"> <span class="muted">to</span> <input type="text" id="nTo" style="width:110px" placeholder="m/s"></div>
+  <div id="nConv" style="max-width:520px"></div>
+</section>
+
+<section data-pane="dim" data-of="n" class="hidden">
+  <input type="text" id="nExpr" style="width:280px" placeholder="(m/s)/(m/s^2)" data-tip="Units and numbers with * / ^ and brackets. A space multiplies too.">
+  <div id="nOut" style="max-width:520px"></div>
+</section>
+</main>
+<script src="guide.js"></script>
+<script src="ui.js"></script>
+<script src="data.js"></script>
+<script src="units.js"></script>
+<script>
+// Units: convert a value, and work out what a combination of units is (maths in units.js)
+(function () {
+  const $ = (id) => document.getElementById(id), esc = UI.esc, fmt = (x) => UI.num(x);
+  const Un = window.Units, PD = window.PHYS_DATA, NS = JSON.parse(localStorage.getItem("ff-units") || "{}");
+  UI.tabs(document);
+  function render() {
+    const f = $("nFrom").value.trim(), to = $("nTo").value.trim(), x = $("nExpr").value.trim();
+    localStorage.setItem("ff-units", JSON.stringify({ f, to, x }));
+    let h = "";
+    if (f && to) { try { const r = Un.convert(f, to); h = '<div class="card answer"><div class="eq big">' + esc(f) + ' = <span class="val final">' + fmt(r.value) + " " + esc(r.unit) + "</span></div></div>"; } catch (e) { h = '<div class="card bad">' + esc(e.message) + "</div>"; } }
+    $("nConv").innerHTML = h; h = "";
+    if (x) {
+      try {
+        const q = Un.quantity(x), names = Un.named(q.d, PD.units), base = Un.baseForm(q.d), key = (d) => d.join();
+        const kinds = [...new Set(PD.variables.filter((v) => PD.units[v.unit] && key(PD.units[v.unit]) === key(q.d) && v.unit !== "1").map((v) => v.name.replace(/\s*\(.*\)\s*$/, "")))].slice(0, 4);
+        const unit = names[0] || base, val = Math.abs(q.v - 1) < 1e-12 ? "" : fmt(q.v) + " ";
+        h = '<div class="card answer"><div class="eq big">= <span class="val final">' + esc(val + (unit === "no unit" ? "" : unit)) + "</span>" + (unit === "no unit" ? ' <span class="muted">(no unit)</span>' : "") + "</div>" +
+          (base !== unit && base !== "no unit" ? '<div class="muted">in SI base units: ' + esc(base) + "</div>" : "") +
+          (names.length > 1 ? '<div class="muted">same as ' + names.slice(1).map(esc).join(", ") + "</div>" : "") +
+          (kinds.length ? '<div class="muted">e.g. ' + kinds.map(esc).join(", ") + "</div>" : "") + "</div>";
+      } catch (e) { h = '<div class="card bad">' + esc(e.message) + "</div>"; }
+    }
+    $("nOut").innerHTML = h;
+  }
+  $("nFrom").value = NS.f || ""; $("nTo").value = NS.to || ""; $("nExpr").value = NS.x || "";
+  ["nFrom", "nTo", "nExpr"].forEach((id) => $(id).addEventListener("input", render));
+  // Clear: empties the boxes of the current tab only
+  $("nClear").addEventListener("click", () => {
+    const tab = document.querySelector('.tabs[data-for="n"] button.on').dataset.tab;
+    document.querySelectorAll('[data-pane="' + tab + '"] input').forEach((x) => (x.value = ""));
+    render();
+  });
+  render();
+})();
+</script>
+</body>
+</html>

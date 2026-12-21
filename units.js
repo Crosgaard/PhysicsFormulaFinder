@@ -132,7 +132,67 @@
     if (cur && !list.includes(cur)) list.push(cur);
     return list.sort((a, b) => size(a || unit) - size(b || unit));
   }
-  const api = { parse, toSI, fromSI, parseNumber, calc, splitValue, dimText, isAbsTemp, choices };
+  // ---- the Units tab: numbers and units mixed, worked out to an SI value and its dimensions ----
+  // "3 m/s / (1.5 m/s^2)" -> { v: 2, d: [0,0,1,0,0,0] }; "(m/s)/(m/s^2)" -> { v: 1, d: s }. A space multiplies.
+  function quantity(str) {
+    const s = String(str ?? "").trim().replace(/[⁰¹²³⁴⁻]/g, (c) => SUP[c]).replace(/\*\*/g, "^").replace(/(\d),(\d)/g, "$1.$2").replace(/[−–]/g, "-").replace(/[×]/g, "*").replace(/π/g, "pi");
+    if (!s) throw new Error("empty");
+    let p = 0;
+    const ws = () => { while (s[p] === " ") p++; };
+    const Q = (v, d) => ({ v, d }), mul = (a, b) => Q(a.v * b.v, a.d.map((x, i) => x + b.d[i])), pw = (a, n) => Q(Math.pow(a.v, n), a.d.map((x) => x * n));
+    function atom() {
+      ws(); const r = s.slice(p); let m;
+      if (r[0] === "(") { p++; const v = expr(); ws(); if (s[p++] !== ")") throw new Error("missing )"); return v; }
+      if ((m = r.match(/^(\d+\.?\d*|\.\d+)(e[-+]?\d+)?/i))) { p += m[0].length; return Q(Number(m[0]), D()); }
+      if ((m = r.match(/^pi(?![A-Za-z])/))) { p += 2; return Q(Math.PI, D()); }
+      if ((m = r.match(/^(°C|degC|°F|[A-Za-zΩμµ°%]+)/))) { p += m[0].length; if (m[0] === "°F") return Q(5 / 9, D(0, 0, 0, 0, 1)); const [f, d] = symbol(m[0]); return Q(f, d.slice()); }
+      throw new Error(`can't read "${s.slice(p) || s}"`);
+    }
+    function power() {
+      let a = atom(); ws();
+      if (s[p] === "^") { p++; ws(); const m = s.slice(p).match(/^(?:\(\s*(-?\d+(?:\.\d+)?)\s*\)|(-?\d+(?:\.\d+)?))/); if (!m) throw new Error("a power needs a number"); p += m[0].length; a = pw(a, Number(m[1] ?? m[2])); }
+      else { const m = s.slice(p).match(/^(-?\d+)(?![\d.])/); if (m && /[A-Za-zΩ)]$/.test(s.slice(0, p))) { p += m[0].length; a = pw(a, Number(m[1])); } } // m2, s-1
+      return a;
+    }
+    function unary() { ws(); if (s[p] === "-") { p++; const a = unary(); return Q(-a.v, a.d); } return power(); }
+    function expr() {
+      let a = unary();
+      for (;;) {
+        ws(); const c = s[p];
+        if (c === "/") { p++; a = mul(a, pw(unary(), -1)); }
+        else if (c === "*" || c === "·" || c === "⋅") { p++; a = mul(a, unary()); }
+        else if (c && c !== ")") a = mul(a, unary());
+        else return a;
+      }
+    }
+    const r = expr(); if (p < s.length) throw new Error(`can't read "${s}"`);
+    return r;
+  }
+  // kg·m²/s³ written from dimensions
+  function baseForm(d) {
+    const n = ["kg", "m", "s", "A", "K", "mol"], sup = (x) => (x === 1 ? "" : String(x).replace(/-/g, "⁻").replace(/\d/g, (c) => "⁰¹²³⁴⁵⁶⁷⁸⁹"[c]));
+    const top = d.map((x, i) => (x > 0 ? n[i] + sup(x) : "")).filter(Boolean), bot = d.map((x, i) => (x < 0 ? n[i] + sup(-x) : "")).filter(Boolean);
+    if (!top.length && !bot.length) return "no unit";
+    return (top.join("·") || "1") + (bot.length ? "/" + (bot.length > 1 ? "(" + bot.join("·") + ")" : bot[0]) : "");
+  }
+  // named units with these dimensions, the usual name first ("W" before "J/s")
+  const PREF = ["s", "m", "kg", "A", "K", "mol", "N", "J", "W", "Pa", "C", "V", "Ω", "T", "F", "H", "Wb", "Hz", "m/s", "m/s²", "m²", "m³", "kg/m³", "N/m", "N·m", "kg·m/s", "J/K", "J/(kg·K)", "J/kg", "V/m", "A/m²"];
+  function named(d, unitsTable) {
+    const k = (x) => x.map((y) => Math.round(y * 1e6) / 1e6).join(), want = k(d), out = [];
+    for (const u of PREF) if (u === "Hz" ? want === k(D(0, 0, -1)) : BASE[u] ? k(BASE[u][1]) === want : (() => { try { return k(parse(u).dims) === want; } catch (e) { return false; } })()) out.push(u);
+    for (const u of Object.keys(unitsTable || {})) if (u !== "1" && u !== "rad" && k(unitsTable[u]) === want && !out.includes(u)) out.push(u);
+    return out;
+  }
+  // "72 km/h" to "m/s"; temperatures K, °C, °F as readings (with the offset) when both sides are one of them
+  const TEMP = { K: [1, 0], "°C": [1, 273.15], degC: [1, 273.15], "°F": [5 / 9, 459.67 * 5 / 9] };
+  function convert(from, to) {
+    const tf = String(from).trim().match(/^(-?[\d.,]+(?:e[-+]?\d+)?)\s*(K|°C|degC|°F)$/i), tt = String(to).trim();
+    if (tf && TEMP[tf[2]] && TEMP[tt]) { const K = Number(tf[1].replace(",", ".")) * TEMP[tf[2]][0] + TEMP[tf[2]][1]; return { value: (K - TEMP[tt][1]) / TEMP[tt][0], unit: tt }; }
+    const a = quantity(from), b = quantity(tt);
+    if (a.d.some((x, i) => Math.abs(x - b.d[i]) > 1e-9)) throw new Error(`${baseForm(a.d)} can't become ${baseForm(b.d)}`);
+    return { value: a.v / b.v, unit: tt };
+  }
+  const api = { parse, toSI, fromSI, parseNumber, calc, splitValue, dimText, isAbsTemp, choices, quantity, baseForm, named, convert };
   root.Units = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof window !== "undefined" ? window : globalThis);

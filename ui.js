@@ -389,6 +389,7 @@
     "cycle.html": { cols: [[0, ""]], body: "cycle" },
     "vectors.html": { cols: [[0, ""]], body: "vectors" },
     "uncertainty.html": { cols: [[0, ""]], head: "tabs", n: 3 },
+    "units.html": { cols: [[0, ""]], head: "tabs", n: 2 },
     "graphs.html": { cols: [[0, ""]], head: "tabs", n: 4 },
   };
   const navOrder = () => [...document.querySelectorAll(".top > .navgrp a[href]")].map((a) => a.getAttribute("href"));
@@ -621,7 +622,7 @@ document.addEventListener("DOMContentLoaded", () => {
       if (x.querySelector(".tabs, .seg, .menu, .findbar")) { if (d < 4) [...x.children].forEach((c) => walk(c, d + 1)); return; }
       out.push(x);
     };
-    const RISE = { "motion.html": "#moTab tr, #moEq > li, #moRel", "cycle.html": "#cyT tr, #p > .cols > * > :not(#cyT)", "vectors.html": "[data-pane] > * > *", "uncertainty.html": "[data-pane] > *, #uMode, #uMode ~ *", "graphs.html": "[data-pane] > *" };
+    const RISE = { "motion.html": "#moTab tr, #moEq > li, #moRel", "cycle.html": "#cyT tr, #p > .cols > * > :not(#cyT)", "vectors.html": "[data-pane] > * > *", "uncertainty.html": "[data-pane] > *, #uMode, #uMode ~ *", "units.html": "[data-pane] > *", "graphs.html": "[data-pane] > *" };
     const pg = (location.pathname.split("/").pop() || "").toLowerCase();
     if (RISE[pg]) document.querySelectorAll(RISE[pg]).forEach((x) => { if (x.offsetHeight > 0 && x.getBoundingClientRect().top < innerHeight && !x.closest(".tabs")) out.push(x); });
     else document.querySelectorAll("main > :not(.side):not(.items), .page:not(main), main.page").forEach((c) => [...c.children].forEach((x) => walk(x, 0)));
