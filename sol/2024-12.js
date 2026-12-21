@@ -50,9 +50,9 @@ S("Dec 2024", 12, { app: "full", answer: "A",
   checks: [{ kind: "finder", g: { n: 0.02, p1: 1.35 * 101325, V1: 3.2e-3 }, c: [], t: "T1", unit: "K", want: 2633 }] });
 S("Dec 2024", 13, { app: "full", answer: "G",
   read: [["“uses 60 W and cools at 192 W”", "W = 60 W in, Q_C = 192 W out of the cold box (per second): K_R = Q_C/W"], ["“−18 °C … 23 °C”, “compared to a Carnot refrigerator”", "best possible K = T_C/(T_H − T_C) in kelvin; the answer is the ratio"]],
-  inApp: ["Setups & Motion → Custom → Your own equations: $ratio = (QC/W)/(Tc/(Th - Tc))$", "Give Q_C = 192 J and W = 60 J (the energies per second; only their ratio matters), T_C = −18 °C and T_H = 23 °C (pick °C). Find ratio."],
+  inApp: ["Setups & Motion → Custom → Your own equations: $ratio = (QC/Wc)/(Tc/(Th - Tc))$", "Give Q_C = 192 J and W = 60 J (the energies per second; only their ratio matters), T_C = −18 °C and T_H = 23 °C (pick °C). Find ratio."],
   hand: ["Actual COP K = Q_C/W; Carnot COP K_C = T_C/(T_H − T_C) in kelvin. \"Compared to a Carnot refrigerator\" is the ratio.", "0.51 = 51 % (G)."],
-  checks: [{ kind: "own", eq: "ratio = (QC/W)/(Tc/(Th - Tc))", g: { QC: 192, W: 60, Tc: 255.15, Th: 296.15 }, t: "ratio", unit: "", si: "1", want: 0.514 }, { kind: "calc", f: "3.2/(255.15/41)", unit: "", want: 0.514 }] });
+  checks: [{ kind: "own", eq: "ratio = (QC/Wc)/(Tc/(Th - Tc))", g: { QC: 192, Wc: 60, Tc: 255.15, Th: 296.15 }, t: "ratio", unit: "", si: "1", want: 0.514 }, { kind: "calc", f: "3.2/(255.15/41)", unit: "", want: 0.514 }] });
 S("Dec 2024", 14, { app: "none", answer: "A,D,F,G",
   read: [["AB: V grows", "the gas does work, W > 0"], ["BC: V constant, p falls", "T falls (pV = nRT), no work → heat leaves, Q < 0"], ["CD: V shrinks", "work is done on the gas, W < 0"], ["DA: V constant, p rises", "T rises → heat is added, Q > 0"]],
   hand: ["A, D, F, G."] });
