@@ -112,9 +112,11 @@ S(M17, 13, { app: "full", answer: "D",
   hand: ["The two pieces are in series, so their thermal resistances L/(kA) add, like resistors. The heat that arrives boils off nitrogen: Q = mL_v.", "m = 0.010 kg = 10 g (D)."],
   checks: [{ kind: "own", eq: "P = (Th - Tc)/(L1/(k1*Ar) + L2/(k2*Ar));  P*t = m*Lv", g: { Th: 298.15, Tc: 77, L1: 0.4, L2: 0.5, k1: 386, k2: 220, Ar: 0.0005, t: 60, Lv: 200000 }, t: "m", unit: "kg", want: 0.01 }, { kind: "calc", f: "60*(298.15-77)/(0.4/(386*5e-4)+0.5/(220*5e-4))/200000", unit: "kg", want: 0.01 }],
   inApp: ["Setups & Motion → Custom → Your own equations: $P = (Th - Tc)/(L1/(k1*Ar) + L2/(k2*Ar));  P*t = m*Lv$", "Give Th = 298.15 K, Tc = 77 K, L1 = 0.40, L2 = 0.50, k1 = 386, k2 = 220, Ar = 5·10⁻⁴, t = 60, Lv = 2·10⁵. Find m."] });
-S(M17, 14, { app: "none", answer: "A,B,D,G",
+S(M17, 14, { app: "part", answer: "A,B,D,G",
   read: [["isobaric V₁ → 2V₁ at p₁, then a straight line to (3V₁, 2p₁)", "work = area under the path"], ["diatomic", "C_p = 7/2·R, C_V = 5/2·R"], ["$p*V = n*R*T$", "T = pV/(nR) in each state"]],
-  hand: ["$W = p1*V1 + 1/2*(p1 + 2*p1)*V1$, so $W = 5/2*p1*V1$ (A).", "After the isobar: T = 2p₁V₁/(nR) (B). Final: 6p₁V₁/(nR) (D).", "Isobaric heat: nC_pΔT = 7/2·p₁V₁ (G).", "Note: by the first law the linear step gets Q = ΔU + W = 10p₁V₁ + 1.5p₁V₁ > 0, so H also looks true; the official key leaves it out."] });
+  inApp: ["Graphs → Graph Reader → p(V) pressure vs volume, counting in units of V₁ and p₁. Corners: 1 1, 2 1, 3 2.", "Read the area: W = 2.5, so W = 5/2·p₁V₁."],
+  hand: ["$W = p1*V1 + 1/2*(p1 + 2*p1)*V1$, so $W = 5/2*p1*V1$ (A).", "After the isobar: T = 2p₁V₁/(nR) (B). Final: 6p₁V₁/(nR) (D).", "Isobaric heat: nC_pΔT = 7/2·p₁V₁ (G).", "Note: by the first law the linear step gets Q = ΔU + W = 10p₁V₁ + 1.5p₁V₁ > 0, so H also looks true; the official key leaves it out."],
+  checks: [{ kind: "graph", gk: "pV", pts: "1 1\n2 1\n3 2", out: "total", unit: "p₁V₁", want: 2.5 }] });
 S(M17, 15, { app: "none", answer: "A,B,E,H",
   read: [["axes: S up, T to the right", "adiabatic (reversible) = constant S = a horizontal line here"], ["the other two curves", "the isochoric steps"]],
   hand: ["a→b and c→d are horizontal → adiabatic (A); b→c and d→a isochoric (B).", "a→b: T rises at constant S → adiabatic compression, volume shrinks (E).", "d→a: S falls → heat leaves the gas (H)."] });

@@ -1,8 +1,9 @@
 // Dec 2024
-S("Dec 2024", 1, { app: "none", answer: "H",
+S("Dec 2024", 1, { app: "full", answer: "H",
   read: [["figure: a(t) is 0 until 2 s, falls to −3 m/s² at 5 s, back to 0 at 8 s", "the acceleration is not constant, so the constant-a formulas don't apply; use Δv = area under a(t)"], ["“comes to a complete stop” at 8 s", "v(8 s) = 0"]],
+  inApp: ["Graphs → Graph Reader → a(t) acceleration. Corners: 0 0, 2 0, 5 -3, 8 0 (one per line).", "Read the area: Δv = −9 m/s."],
   hand: ["Area under a(t) from 2 to 8 s: a triangle, ½·6 s·(−3 m/s²) = −9 m/s.", "v(8) = v(0) + Δv → 0 = v − 9 → v = 9 m/s (H)."],
-  checks: [{ kind: "calc", f: "0 - 0.5*6*(-3)", unit: "m/s", want: 9 }] });
+  checks: [{ kind: "graph", gk: "at", pts: "0 0\n2 0\n5 -3\n8 0", out: "total", abs: true, unit: "m/s", want: 9 }, { kind: "calc", f: "0 - 0.5*6*(-3)", unit: "m/s", want: 9 }] });
 S("Dec 2024", 2, { app: "full", answer: "F",
   read: [["“average velocity of the two objects”", "v̄ = (v₁ + v₂)/2 = (L/2 + L/5)/2 = 0.35·L"], ["“uncertainties of the times can be ignored”", "only L carries uncertainty: δL = 0.10 m"]],
   inApp: ["Uncertainty → Propagation: formula (L/2 + L/5)/2, L = 10.00 ± 0.10.", "Result: v̄ = 3.50 ± 0.035 m/s."],

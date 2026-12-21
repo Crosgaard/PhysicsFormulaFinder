@@ -12,9 +12,9 @@ S("Jun 2024", 2, { app: "full", answer: "B,C,E",
   checks: [{ kind: "unc", f: T24, inputs: { v: { value: 4.2, abs: 0 }, g: { value: 9.82, abs: 0 }, h: { value: 1.6, abs: 0.05 } }, mode: "independent", out: "delta", unit: "s", want: 0.00714 }, { kind: "unc", f: T24, inputs: { v: { value: 4.2, abs: 0.05 }, g: { value: 9.82, abs: 0 }, h: { value: 1.6, abs: 0 } }, mode: "independent", out: "delta", unit: "s", want: 0.00814 }, { kind: "unc", f: T24, inputs: { v: { value: 4.2, abs: 0 }, g: { value: 9.82, abs: 0.01 }, h: { value: 1.6, abs: 0 } }, mode: "independent", out: "delta", unit: "s", want: 0.00093 }] });
 S("Jun 2024", 3, { app: "full", answer: "I",
   read: [["figure: v = 4 m/s constant for 0–4 s, then rises linearly to 10 m/s at 10 s", "two phases: a = 0, then a = 6/6 = 1 m/s²"], ["“at t = 0 … x = 10.0 m”", "add the start position to the displacement"]],
-  inApp: ["Setups & Motion → Several phases, 2 phases.", "v₀ = 4, a₁ = 0, t₁ = 4; a₂ = 1, t₂ = 6. Read the total displacement X = 58 m."],
+  inApp: ["Setups & Motion → Several phases, 2 phases.", "v₀ = 4, a₁ = 0, t₁ = 4; a₂ = 1, t₂ = 6. Read the total displacement X = 58 m.", "Or: Graphs → Graph Reader → v(t) velocity. Corners: 0 4, 4 4, 10 10. The area is Δx = 58 m."],
   hand: ["x = 10 + 58 = 68 m (I). (Same as the area under v(t): 16 + 42.)"],
-  checks: [{ kind: "setup", id: "phases:2", g: { v0: 4, t1: 4, a2: 1, t2: 6 }, z: ["a1"], t: "X", unit: "m", want: 58 }] });
+  checks: [{ kind: "setup", id: "phases:2", g: { v0: 4, t1: 4, a2: 1, t2: 6 }, z: ["a1"], t: "X", unit: "m", want: 58 }, { kind: "graph", gk: "vt", pts: "0 4\n4 4\n10 10", out: "total", unit: "m", want: 58 }] });
 S("Jun 2024", 4, { app: "none", answer: "C,D,E,F",
   read: [["“does the car turn”", "the direction of v⃗ changes only if a⃗ has a part perpendicular to v⃗"]],
   hand: ["A and B: a⃗ along v⃗ (speeding up / braking), no turn.", "C, D, E, F: a⃗ has a sideways part, so the car turns."] });

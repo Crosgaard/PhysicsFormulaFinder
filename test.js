@@ -511,5 +511,42 @@ test("past exams: at least 140 questions, answer keys attached", () => {
   assert.strictEqual(X.find((x) => x.exam.startsWith("Aug 2017") && x.q === 3).answer, "D");
 });
 
+console.log("Graph reader (reference: numpy.trapezoid / numpy.diff)");
+const GR = require("./graph.js");
+const gnear = (a, b) => assert.ok(Math.abs(a - b) <= 1e-9 * Math.max(1, Math.abs(b)), a + " != " + b);
+test("v(t): slopes, displacement, distance", () => {
+  const r = GR.analyse("vt", GR.parse("0 0\n2 4\n5 4\n7 0\n8 -2"));
+  assert.deepStrictEqual(r.segs.map((g) => g.meaning), [2, 0, -2, -2]);
+  gnear(r.total, 19); gnear(r.totalAbs, 21); gnear(r.average, 19 / 8);
+});
+test("v(t) crossing the axis inside a piece: distance splits at the zero", () => {
+  const r = GR.analyse("vt", GR.parse("0 2\n2 -2")); gnear(r.total, 0); gnear(r.totalAbs, 2);
+});
+test("closed pV path: net work, jumps", () => {
+  const r = GR.analyse("pV", GR.parse("0.001 100000\n0.003 100000\n0.003 300000\n0.001 300000\n0.001 100000"));
+  gnear(r.total, -400); assert.ok(r.closed); assert.ok(!Number.isFinite(r.average));
+});
+test("F(t) impulse; U(x) slope sign; decimal comma", () => {
+  gnear(GR.analyse("Ft", GR.parse("0 0\n0.01 500\n0.03 0")).total, 7.5);
+  assert.strictEqual(GR.analyse("Ux", GR.parse("0 4\n1 1")).segs[0].meaning, 3);
+  assert.deepStrictEqual(GR.parse("0,5 2; 1 3"), [[0.5, 2], [1, 3]]);
+});
+
+test("chain: a = 2 from v0 = 1, x0 = 0 for 3 s gives v = 7, x = 12", () => {
+  const c = GR.chain("at", GR.parse("0 2\n3 2"), [0, 1]), p = c.pieces[0];
+  gnear(GR.val(p.poly[1], 3), 7); gnear(GR.val(p.poly[0], 3), 12);
+});
+test("chain: triangular a(t) with v0 = 9 (reference: fine-grid numpy integral)", () => {
+  const c = GR.chain("at", GR.parse("0 0\n2 0\n5 -3\n8 0"), [0, 9]), last = c.pieces[2];
+  gnear(GR.val(last.poly[1], 3), 0); gnear(GR.val(last.poly[0], 3), 45); gnear(GR.val(c.pieces[1].poly[0], 3), 40.5);
+});
+test("chain: v(t) → x matches the area, a is the slope; x(t) → v steps and jumps", () => {
+  const c = GR.chain("vt", GR.parse("0 0\n2 4\n5 4\n7 0\n8 -2"), [3]);
+  gnear(GR.val(c.pieces[3].poly[0], 1), 3 + 19); assert.deepStrictEqual(c.pieces.map((p) => p.poly[2][0]), [2, 0, -2, -2]);
+  const d = GR.chain("xt", GR.parse("0 0\n2 4\n4 4\n6 0"));
+  assert.deepStrictEqual(d.pieces.map((p) => p.poly[1][0]), [2, 0, -2]); assert.ok(d.two);
+  assert.deepStrictEqual(d.jumps.map((j) => [j.t, j.level, j.size]), [[2, 1, -2], [4, 1, -2]]);
+});
+
 console.log("\n" + passed + " passed, " + failed + " failed");
 process.exit(failed ? 1 : 0);

@@ -368,7 +368,7 @@
     "cycle.html": { cols: [[0, ""]], body: "cycle" },
     "vectors.html": { cols: [[0, ""]], body: "vectors" },
     "uncertainty.html": { cols: [[0, ""]], head: "tabs", n: 3 },
-    "graphs.html": { cols: [[0, ""]], head: "tabs", n: 2 },
+    "graphs.html": { cols: [[0, ""]], head: "tabs", n: 3 },
   };
   const navOrder = () => [...document.querySelectorAll(".top > .navgrp a[href]")].map((a) => a.getAttribute("href"));
   function cover(closing, href, dir) {

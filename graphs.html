@@ -13,6 +13,8 @@
 <div class="tabs" data-for="g">
   <button data-tab="sa" class="on">Slope &amp; Area</button>
   <button data-tab="pv">pV Diagram</button>
+  <button data-tab="rd">Graph Reader</button>
+  <button class="link tabs-clear hidden" id="gClear" data-tip="Clear this graph">Clear</button>
 </div>
 
 <section data-pane="sa" data-of="g">
@@ -68,11 +70,114 @@
 <li>When W and ΔU have the same sign, Q has that sign too. When they differ, compare with the adiabat through the start: ending above it, heat went in (Q &gt; 0); below it, heat came out (Q &lt; 0).</li>
 </ul>
 </section>
+
+<section data-pane="rd" data-of="g" class="hidden">
+  <div class="cols">
+    <div>
+      <h3 style="margin-top:0">Graph</h3>
+      <select id="gKind"></select>
+      <h3 id="gHead" data-tip="One pair per line. The same x twice makes a jump.">Corners</h3>
+      <textarea id="gPts" rows="8" style="width:220px" spellcheck="false"></textarea>
+    </div>
+    <svg id="gPlot" viewBox="0 0 420 260" width="420" height="260" role="img" aria-label="the graph"></svg>
+  </div>
+  <div id="gOut" style="max-width:720px"></div>
+  <div id="gFam" class="hidden">
+    <h3>All three graphs</h3>
+    <div class="row" id="gInit"></div>
+    <div id="gFamOut"></div>
+  </div>
+</section>
 </main>
 <script src="guide.js"></script>
 <script src="ui.js"></script>
+<script src="graph.js"></script>
 <script>
-UI.tabs(document);
+UI.tabs(document, (t) => document.getElementById("gClear").classList.toggle("hidden", t !== "rd"));
+// Graph reader: corners → slope and area of every piece (maths in graph.js)
+(function () {
+  const G = window.GraphReader, K = G.KINDS, esc = UI.esc, num = (x) => UI.num(x), $ = (id) => document.getElementById(id);
+  const S = Object.assign({ k: "vt", pts: {} }, JSON.parse(localStorage.getItem("ff-graph") || "{}"));
+  const save = () => localStorage.setItem("ff-graph", JSON.stringify(S));
+  const kind = $("gKind"), ta = $("gPts"), svg = $("gPlot"), out = $("gOut");
+  kind.innerHTML = Object.keys(K).map((k) => '<option value="' + k + '"' + (k === S.k ? " selected" : "") + ">" + esc(K[k].name) + "</option>").join("");
+  const load = () => { const k = K[S.k]; ta.value = S.pts[S.k] || ""; ta.placeholder = k.ex; $("gHead").textContent = "Corners: " + k.x + " (" + k.xu + ")  " + k.y + " (" + k.yu + ")"; };
+  function run() {
+    const k = K[S.k], P = G.parse(ta.value), r = G.analyse(S.k, P);
+    if (!r) { out.innerHTML = ""; svg.innerHTML = ""; return; }
+    let h = '<table class="t"><tr><th>piece</th><th>from → to (' + esc(k.x) + ")</th><th>from → to (" + esc(k.y) + ")</th>" + (k.slope ? "<th>" + esc(k.slope[0]) + " (" + esc(k.slope[1]) + ")</th>" : "") + (k.area ? "<th>area: " + esc(k.area[0]) + " (" + esc(k.area[1]) + ")</th>" : "") + "</tr>";
+    r.segs.forEach((g, i) => {
+      h += "<tr><td>" + (i + 1) + "</td><td>" + num(g.a[0]) + " → " + num(g.b[0]) + "</td><td>" + num(g.a[1]) + " → " + num(g.b[1]) + "</td>" + (k.slope ? "<td>" + (g.dx ? num(g.meaning) : g.jump ? "jump" : "–") + "</td>" : "") + (k.area ? "<td>" + num(g.area) + "</td>" : "") + "</tr>";
+    });
+    h += "</table>";
+    if (k.area) {
+      h += '<div class="card answer"><div class="eq">' + esc(k.area[0]) + ' = <span class="val final">' + num(r.total) + " " + esc(k.area[1]) + "</span>" + (S.k === "vt" ? ' &nbsp; distance travelled = <span class="val final">' + num(r.totalAbs) + " m</span>" : "") + "</div>";
+      if (S.k === "pV" && r.closed) h += '<p class="muted">Closed path: this is the net work, ' + (r.total > 0 ? "clockwise, a heat engine" : r.total < 0 ? "counter-clockwise, a refrigerator or heat pump" : "no area") + ".</p>";
+      h += "</div>";
+      if (Number.isFinite(r.average)) h += '<p class="muted">Average ' + esc(k.y) + " = area / Δ" + esc(k.x) + " = " + num(r.average) + " " + esc(k.yu) + "</p>";
+    }
+    if (k.note) h += '<p class="muted">' + esc(k.note) + "</p>";
+    out.innerHTML = h;
+    // the plot: axes in grey, area under each piece in orange (paler below the axis), the graph in ink
+    const xs = P.map((p) => p[0]), ys = P.map((p) => p[1]).concat(0);
+    const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+    const X = (x) => 48 + ((x - x0) / (x1 - x0 || 1)) * 356, Y = (y) => 228 - ((y - y0) / (y1 - y0 || 1)) * 206;
+    let g = '<line x1="48" y1="' + Y(0) + '" x2="408" y2="' + Y(0) + '" stroke="#b9b0a7"/><line x1="48" y1="10" x2="48" y2="232" stroke="#b9b0a7"/>';
+    if (k.area) for (const s of r.segs) g += '<polygon fill="' + (s.area < 0 ? "#fdeedd" : "#fbd9b8") + '" points="' + X(s.a[0]) + "," + Y(0) + " " + X(s.a[0]) + "," + Y(s.a[1]) + " " + X(s.b[0]) + "," + Y(s.b[1]) + " " + X(s.b[0]) + "," + Y(0) + '"/>';
+    g += '<polyline fill="none" stroke="#23201e" stroke-width="2" points="' + P.map((p) => X(p[0]).toFixed(1) + "," + Y(p[1]).toFixed(1)).join(" ") + '"/>';
+    for (const p of P) g += '<circle cx="' + X(p[0]) + '" cy="' + Y(p[1]) + '" r="3.5" fill="#ee7a12"><title>(' + num(p[0]) + ", " + num(p[1]) + ")</title></circle>";
+    const tk = (x, y, a, t) => '<text x="' + x + '" y="' + y + '" font-size="11" fill="#8b7e74" text-anchor="' + a + '">' + t + "</text>";
+    for (const x of [x0, x1]) g += tk(X(x), Math.min(250, Y(0) + 16), "middle", num(x));
+    for (const y of [y0, y1]) if (y !== 0) g += tk(42, Y(y) + 4, "end", num(y));
+    g += tk(42, Y(0) + 4, "end", "0") + tk(410, Y(0) - 6, "end", esc(k.x + " (" + k.xu + ")")) + tk(54, 18, "start", esc(k.y + " (" + k.yu + ")"));
+    svg.innerHTML = g;
+    family(P);
+  }
+  // the kinematics family: every member of x(t) → v(t) → a(t) from the one entered (maths in GraphReader.chain)
+  function family(P) {
+    const F = G.FAMILY[S.k], box = $("gFam");
+    box.classList.toggle("hidden", !F || P.length < 2);
+    if (!F || P.length < 2) return;
+    const init = (S.init && S.init[S.k]) || [], c = G.chain(S.k, P, init), lv = c.lv, L = c.L;
+    const ib = $("gInit"), sig = S.k + L;
+    if (ib.dataset.sig !== sig) {
+      ib.dataset.sig = sig;
+      let h = "";
+      for (let k = L - 1; k >= 0; k--) h += '<label class="sym">' + esc(lv[k][0]) + '₀</label> <input type="text" data-k="' + k + '" style="width:80px" placeholder="0" value="' + esc(init[k] || "") + '"> <span class="muted">' + esc(lv[k][1]) + "</span> &nbsp; ";
+      ib.innerHTML = h ? h + '<span class="muted">' + esc(lv[L - 1][0]) + (L > 1 ? " and " + esc(lv[0][0]) : "") + " start from these (blank = 0)</span>" : "";
+    }
+    const t0 = c.pieces.length ? c.pieces[0].t0 : P[0][0], t1 = c.pieces.length ? c.pieces[c.pieces.length - 1].t1 : P[0][0];
+    const show = [0, 1, 2].filter((k) => !(c.two && k === 2));
+    let h = "";
+    for (const k of show) {
+      const pts = [];
+      for (const p of c.pieces) { const n = p.poly[k].length > 2 ? 24 : 1; for (let j = 0; j <= n; j++) { const tau = ((p.t1 - p.t0) * j) / n; pts.push([p.t0 + tau, G.val(p.poly[k], tau)]); } }
+      if (!pts.length) continue;
+      const ys = pts.map((q) => q[1]).concat(0), y0 = Math.min(...ys), y1 = Math.max(...ys);
+      const X = (x) => 48 + ((x - t0) / (t1 - t0 || 1)) * 356, Y = (y) => 104 - ((y - y0) / (y1 - y0 || 1)) * 80;
+      const tk = (x, y, a, t) => '<text x="' + x + '" y="' + y + '" font-size="11" fill="#8b7e74" text-anchor="' + a + '">' + t + "</text>";
+      let g = '<svg viewBox="0 0 420 124" width="420" height="124" style="display:block" role="img" aria-label="' + esc(lv[k][0]) + '(t)"><line x1="48" y1="' + Y(0) + '" x2="408" y2="' + Y(0) + '" stroke="#b9b0a7"/><line x1="48" y1="8" x2="48" y2="108" stroke="#b9b0a7"/>';
+      g += '<polyline fill="none" stroke="' + (k === L ? "#ee7a12" : "#23201e") + '" stroke-width="2" points="' + pts.map((q) => X(q[0]).toFixed(1) + "," + Y(q[1]).toFixed(1)).join(" ") + '"/>';
+      for (const y of [y0, y1]) if (y !== 0) g += tk(42, Y(y) + 4, "end", num(y));
+      g += tk(42, Y(0) + 4, "end", "0") + tk(X(t0), Math.min(122, Y(0) + 14), "middle", num(t0)) + tk(X(t1), Math.min(122, Y(0) + 14), "middle", num(t1));
+      g += tk(54, 16, "start", esc(lv[k][0] + " (" + lv[k][1] + ")" + (k === L ? "  given" : ""))) + "</svg>";
+      h += g;
+    }
+    if (c.two) h += '<p class="muted">The corners make straight ' + esc(lv[0][0]) + " pieces, so " + esc(lv[2][0]) + " = 0 inside each piece and " + esc(lv[1][0]) + " jumps at the corners. A curved " + esc(lv[0][0]) + "(t) can't be read exactly from corner points.</p>";
+    h += '<table class="t"><tr><th>from → to (t)</th>' + show.map((k) => "<th>from → to (" + esc(lv[k][0]) + ")</th>").join("") + "</tr>";
+    for (const p of c.pieces) h += "<tr><td>" + num(p.t0) + " → " + num(p.t1) + "</td>" + show.map((k) => "<td>" + num(G.val(p.poly[k], 0)) + " → " + num(G.val(p.poly[k], p.t1 - p.t0)) + "</td>").join("") + "</tr>";
+    h += "</table>";
+    if (c.jumps.length) h += '<p class="muted">' + c.jumps.map((j) => "At t = " + num(j.t) + " s: Δ" + esc(lv[j.level][0]) + " = " + num(j.size) + " " + esc(lv[j.level][1]) + " at once").join("<br>") + "</p>";
+    $("gFamOut").innerHTML = h;
+  }
+  const setInit = (e) => { const t = e.target; if (!t.dataset.k) return; S.init = S.init || {}; (S.init[S.k] = S.init[S.k] || [])[+t.dataset.k] = t.value.trim().replace(",", "."); save(); run(); };
+  $("gInit").addEventListener("change", setInit);
+  $("gInit").addEventListener("keydown", (e) => { if (e.key === "Enter") setInit(e); });
+  kind.addEventListener("change", () => { S.k = kind.value; save(); load(); run(); });
+  ta.addEventListener("input", () => { S.pts[S.k] = ta.value; save(); run(); });
+  $("gClear").addEventListener("click", () => { delete S.pts[S.k]; if (S.init) delete S.init[S.k]; $("gInit").dataset.sig = ""; save(); load(); run(); });
+  load(); run();
+})();
 // tiny sketch per row: teal = slope (tangent), orange = area under the curve
 (function () {
   const C = {

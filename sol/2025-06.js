@@ -33,9 +33,9 @@ S("Jun 2025", 8, { app: "full", answer: "D",
   checks: [{ kind: "finder", g: { Fnet: 20, m: 2 }, c: [], t: "a", unit: "m/s²", want: 10 }] });
 S("Jun 2025", 9, { app: "full", answer: "A",
   read: [["v(t) graph: after the push, v falls in a straight line from 2 m/s at t = 5 s to 0 at t = 24 s", "constant deceleration while it slides: only kinetic friction acts"], ["sliding on level ice", "μ_k·mg = m·a → μ_k = a/g"]],
-  inApp: ["Setups & Motion → Custom → Your own equations: $muk*g = v0/t$", "Give v0 = 2, t = 19. Find μk."],
+  inApp: ["Setups & Motion → Custom → Your own equations: $muk*g = v0/t$", "Give v0 = 2, t = 19. Find μk.", "Or: Graphs → Graph Reader → v(t) velocity. Corners: 5 2, 24 0. The slope is a = −0.105 m/s²; μk = |a|/g."],
   hand: ["Friction is the only horizontal force, so it gives the deceleration: μk·mg = m·a, and a = v₀/t when it stops after t.", "μk ≈ 0.011 ≈ 0.01 (A)."],
-  checks: [{ kind: "own", eq: "muk*g = v0/t", g: { v0: 2, t: 19 }, t: "muk", unit: "", want: 0.0107 }, { kind: "calc", f: "2/19/9.82", unit: "", want: 0.0107 }] });
+  checks: [{ kind: "own", eq: "muk*g = v0/t", g: { v0: 2, t: 19 }, t: "muk", unit: "", want: 0.0107 }, { kind: "calc", f: "2/19/9.82", unit: "", want: 0.0107 }, { kind: "graph", gk: "vt", pts: "5 2\n24 0", out: "slope", abs: true, unit: "m/s²", want: 0.105 }] });
 S("Jun 2025", 10, { app: "full", answer: "F",
   read: [["figure: R = 1.00 m, m = 1.00 kg, v = 10.0 m/s at the bottom", "energy is conserved on the way up (the string does no work)"], ["“string is horizontal”", "the weight is R higher; gravity is now vertical (tangential), so only the string gives the centripetal force: T = mv²/R"]],
   inApp: ["Setups & Motion → Custom → Your own equations: $1/2*m*v0^2 = 1/2*m*v^2 + m*g*rs;  Ft = m*v^2/rs$", "Give m = 1, v0 = 10, rs = 1. Find Ft."],
