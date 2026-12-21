@@ -14,6 +14,7 @@
   <button data-tab="sa" class="on">Slope &amp; Area</button>
   <button data-tab="pv">pV Diagram</button>
   <button data-tab="rd">Graph Reader</button>
+  <button data-tab="st">Step Through Time</button>
   <button class="link tabs-clear hidden" id="gClear" data-tip="Clear this graph">Clear</button>
 </div>
 
@@ -88,12 +89,28 @@
     <div id="gFamOut"></div>
   </div>
 </section>
+
+<section data-pane="st" data-of="g" class="hidden">
+  <div class="cols">
+    <div>
+      <h3 style="margin-top:0">Equations</h3>
+      <textarea id="oEq" rows="5" style="width:340px" spellcheck="false" placeholder="d(theta, t) = omega&#10;d(omega, t) = -3*g/(2*l)*sin(theta)" data-tip="d(x, t) = … is how x changes. Other lines name = … are worked out at every step. g, π and the booklet constants are known."></textarea>
+      <div id="oBad" class="bad small"></div>
+    </div>
+  </div>
+  <div id="oPanel"></div>
+</section>
 </main>
 <script src="guide.js"></script>
 <script src="ui.js"></script>
 <script src="graph.js"></script>
+<script src="engine.js"></script>
+<script src="data.js"></script>
+<script src="units.js"></script>
+<script src="ode.js"></script>
 <script>
-UI.tabs(document, (t) => document.getElementById("gClear").classList.toggle("hidden", t !== "rd"));
+UI.tabs(document, (t) => document.getElementById("gClear").classList.toggle("hidden", t !== "rd" && t !== "st"));
+const gTab = () => document.querySelector('.tabs[data-for="g"] button.on').dataset.tab;
 // Graph reader: corners → slope and area of every piece (maths in graph.js)
 (function () {
   const G = window.GraphReader, K = G.KINDS, esc = UI.esc, num = (x) => UI.num(x), $ = (id) => document.getElementById(id);
@@ -175,8 +192,19 @@ UI.tabs(document, (t) => document.getElementById("gClear").classList.toggle("hid
   $("gInit").addEventListener("keydown", (e) => { if (e.key === "Enter") setInit(e); });
   kind.addEventListener("change", () => { S.k = kind.value; save(); load(); run(); });
   ta.addEventListener("input", () => { S.pts[S.k] = ta.value; save(); run(); });
-  $("gClear").addEventListener("click", () => { delete S.pts[S.k]; if (S.init) delete S.init[S.k]; $("gInit").dataset.sig = ""; save(); load(); run(); });
+  $("gClear").addEventListener("click", () => { if (gTab() !== "rd") return; delete S.pts[S.k]; if (S.init) delete S.init[S.k]; $("gInit").dataset.sig = ""; save(); load(); run(); });
   load(); run();
+})();
+// Step through time: equations here, the boxes, plots and readings in the shared panel (ode.js)
+(function () {
+  const $ = (id) => document.getElementById(id);
+  const S = Object.assign({ eq: "", v: {} }, JSON.parse(localStorage.getItem("ff-ode") || "{}"));
+  const save = () => localStorage.setItem("ff-ode", JSON.stringify(S));
+  const P = Stepper.panel($("oPanel"), () => S, save);
+  const show = () => { const sys = P.update(S.eq); $("oBad").textContent = sys.bad.length ? "Can't read: " + sys.bad.join("; ") : ""; };
+  $("oEq").addEventListener("change", () => { S.eq = $("oEq").value; save(); show(); });
+  $("gClear").addEventListener("click", () => { if (gTab() !== "st") return; Object.keys(S).forEach((k) => delete S[k]); Object.assign(S, { eq: "", v: {} }); save(); $("oEq").value = ""; P.reset(); show(); });
+  $("oEq").value = S.eq; show();
 })();
 // tiny sketch per row: teal = slope (tangent), orange = area under the curve
 (function () {

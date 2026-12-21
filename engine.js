@@ -317,6 +317,79 @@
     return { vars, conds };
   }
 
+  // When no single extra quantity or situation is enough: the closest route to target, a few changes away. A small
+  // AND-OR search over the formulas (each unknown is given, set by a situation, or found from a formula whose other
+  // quantities are found the same way), scored by changes needed minus givens used, so routes that use what the
+  // question gives win over unrelated shortcuts. The result is checked with solve(). A given that is never used and
+  // has the same symbol as a quantity the route needs is reported as a likely mix-up (swaps). clash(a, b): situations
+  // that can't be ticked together.
+  function routeHint(model, result, target, clash) {
+    const known = result.known, ticked = new Set(result.condIds), MAXD = 4;
+    const byVar = new Map();
+    for (const f of model.formulas) for (const v of f.vars) { if (!byVar.has(v)) byVar.set(v, []); byVar.get(v).push(f); }
+    const condOk = (c) => {
+      if (ticked.has(c)) return true;
+      const cd = model.conds.get(c);
+      for (const t of ticked) { const td = model.conds.get(t); if ((cd.excl || []).includes(t) || (td && (td.excl || []).includes(c)) || (clash && clash(t, c))) return false; }
+      return true;
+    };
+    const usedMemo = new Map();
+    const usedOf = (id) => {
+      if (usedMemo.has(id)) return usedMemo.get(id);
+      const k = known.get(id), s = new Set();
+      usedMemo.set(id, s);
+      if (k.how === "given") s.add(id); else if (k.uses) for (const u of k.uses) if (known.has(u)) for (const x of usedOf(u)) s.add(x);
+      return s;
+    };
+    const score = (o) => o.adds.size - o.used.size + o.adds.size * 1e-3, K = 6;
+    const memo = new Map();
+    // the K best ways to know id (each: the changes it needs and the givens it uses), best first
+    function ways(id, depth, top, stack) {
+      if (known.has(id)) return [{ adds: new Set(), used: usedOf(id) }];
+      const key = id + "|" + depth + "|" + stack; // a route may not come back through a quantity it is finding
+      if (!top && memo.has(key)) return memo.get(key);
+      const opts = [];
+      if (!top) {
+        opts.push({ adds: new Set(["v:" + id]), used: new Set() });
+        for (const [c, cd] of model.conds) if (id in cd.sets && condOk(c)) opts.push({ adds: new Set(["c:" + c]), used: new Set() });
+      }
+      if (depth > 0) for (const f of byVar.get(id) || []) {
+        if (!f.cond.every(condOk) || f.vars.some((u) => u !== id && (u === target || stack.includes("|" + u + "|")))) continue;
+        let combos = [{ adds: new Set(f.cond.filter((c) => !ticked.has(c)).map((c) => "c:" + c)), used: new Set() }];
+        for (const u of f.vars) {
+          if (u === id) continue;
+          const w = ways(u, depth - 1, false, stack + id + "|");
+          if (!w.length) { combos = []; break; }
+          const next = [];
+          for (const a of combos) for (const b of w) next.push({ adds: new Set([...a.adds, ...b.adds]), used: new Set([...a.used, ...b.used]) });
+          combos = next.sort((a, b) => score(a) - score(b)).slice(0, K);
+        }
+        opts.push(...combos);
+      }
+      const seen = new Set(), list = opts.filter((o) => o.adds.size <= 4).sort((a, b) => score(a) - score(b)).filter((o) => { const k = [...o.adds].sort().join(); return !seen.has(k) && seen.add(k); }).slice(0, K);
+      if (!top) memo.set(key, list);
+      return list;
+    }
+    // judge each finished route by what solve() actually does with it: changes needed minus givens it really uses
+    let b = null, bs = Infinity;
+    for (const o of ways(target, MAXD, true, "|")) {
+      if (!o.adds.size) continue;
+      const vs = [...o.adds].filter((x) => x[0] === "v").map((x) => x.slice(2)), cs = [...o.adds].filter((x) => x[0] === "c").map((x) => x.slice(2));
+      const r = solve(model, result.givenIds.concat(vs), result.condIds.concat(cs));
+      if (!r.known.has(target)) continue;
+      const used = new Set(), walk = (id, seen) => { if (seen.has(id)) return; seen.add(id); const k = r.known.get(id); if (!k) return; if (k.how === "given" && result.givenIds.includes(id)) used.add(id); (k.uses || []).forEach((u) => walk(u, seen)); };
+      walk(target, new Set());
+      const sc = o.adds.size - used.size + o.adds.size * 1e-3 + r.known.get(target).round * 1e-4 - vs.reduce((n, v) => n + (byVar.get(v) || []).length, 0) * 1e-7; // ties: the shorter chain, then everyday quantities (m before ΔS)
+      if (sc < bs) { bs = sc; b = { vars: vs, conds: cs, used }; }
+    }
+    if (!b) return null;
+    const vars = b.vars, conds = b.conds;
+    const plain = (id) => String((model.vars.get(id) || {}).sym).replace(/<[^>]*>/g, "");
+    const swaps = [];
+    for (const u of vars) { const g = result.givenIds.find((g) => !b.used.has(g) && !swaps.some((s) => s[0] === g) && plain(g) === plain(u)); if (g) swaps.push([g, u]); }
+    return { vars: vars.filter((u) => !swaps.some((s) => s[1] === u)), conds, swaps };
+  }
+
   // What new variables would each unticked condition unlock?
   function conditionGains(model, result) {
     const out = [];
@@ -468,7 +541,7 @@
     return node;
   }
 
-  const api = { nameSym, mathHTML, parseExpression, evaluate, toStr, substitute, countVar, prettify, parseEquation, collectVars, dimOf, render, buildModel, formulaHTML, checkUnits, solve, derivation, suggestions, conditionGains };
+  const api = { nameSym, mathHTML, parseExpression, evaluate, toStr, substitute, countVar, prettify, parseEquation, collectVars, dimOf, render, buildModel, formulaHTML, checkUnits, solve, derivation, suggestions, conditionGains, routeHint };
   root.FormulaEngine = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof window !== "undefined" ? window : globalThis);

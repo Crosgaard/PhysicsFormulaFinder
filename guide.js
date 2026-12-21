@@ -26,7 +26,7 @@ Propagate ± through any formula (independent or dependent), get series statisti
 Every past exam question, searchable by text or topic, each with a worked solution that says where in the app it can be solved (answers are checked against the solved exam sets).
 
 ## Graphs
-What the slope and area mean on common graphs, and how to tell pV processes apart. The Graph Reader reads slopes and areas from a graph's corners.
+What the slope and area mean on common graphs, and how to tell pV processes apart. The Graph Reader reads slopes and areas from a graph's corners. Step Through Time steps d(x, t) equations forward in time.
 
 ## How far can I trust it?
 Formula units are tested, formulas are cross-checked against each other, answers are put back into the original formulas, and the past-exam and weekly solutions match the official keys. Parts of the app were made with AI, so double-check anything that looks off (you should probably do that no matter what though).

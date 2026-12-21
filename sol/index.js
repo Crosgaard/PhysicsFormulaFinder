@@ -10,6 +10,7 @@
 //     { kind: "setup", id, g, z: [zero ids], t, unit, want }      (Setups & Motion; id "phases:2" / "two:1" for the motion tabs)
 //     { kind: "unc", f, inputs, mode, out: "rel" (%) | "delta" | "value" }  { kind: "stats", series, out: "mean" | "sd" | "sdom" }
 //     { kind: "graph", gk: "vt", pts: "corners", out: "total" | "totalAbs" | "slope" (piece i) }   (Graphs → Graph Reader)
+//     { kind: "ode", eq, init, par, dt, T, q, out: "period" | "cross" (value) | "at" (at) }   (Graphs → Step Through Time)
 //     { kind: "calc", f: "JS expression in the printed unit", unit, want }   (abs: true compares sizes only)
 //   unit / want: the answer option's printed unit and number; the check passes within 1.5 %.
 (function () {

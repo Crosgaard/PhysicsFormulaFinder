@@ -208,6 +208,27 @@
   }
   const closeList = (l) => { if (!l.classList.contains("hidden") && !l.classList.contains("folding")) fold(l, () => l.classList.add("hidden")); };
   window.UI.closeList = closeList;
+  // An open list must sit above everything after it. Its z-index only counts inside the nearest stacking context, so
+  // while it is open every ancestor that forms one (positioned, transformed, faded …) is lifted above its neighbours,
+  // and put back when the list closes. One rule for every themed list, wherever it is.
+  const lifted = new Map(); // list → [[el, position, zIndex], …]
+  function lift(list) {
+    for (const l of [...lifted.keys()]) if (!l.isConnected || l.classList.contains("hidden")) drop(l); // a list redrawn away while open
+    if (lifted.has(list)) return;
+    const saved = [];
+    for (let el = list.parentElement; el && el !== document.body; el = el.parentElement) {
+      const cs = getComputedStyle(el);
+      if (cs.position === "static" && cs.transform === "none" && cs.filter === "none" && cs.opacity === "1" && cs.zIndex === "auto" && cs.isolation !== "isolate" && cs.willChange === "auto") continue;
+      saved.push([el, el.style.position, el.style.zIndex]);
+      if (cs.position === "static") el.style.position = "relative";
+      el.style.zIndex = "60";
+    }
+    lifted.set(list, saved);
+  }
+  function drop(list) { const s = lifted.get(list); if (!s) return; s.forEach(([el, p, z]) => { el.style.position = p; el.style.zIndex = z; }); lifted.delete(list); }
+  new MutationObserver((ms) => { for (const m of ms) { const l = m.target; if (!l.classList || !l.classList.contains("dd-list")) continue; if (l.classList.contains("hidden")) drop(l); else lift(l); } })
+    .observe(document.documentElement, { subtree: true, attributes: true, attributeFilter: ["class"] });
+  document.addEventListener("click", () => { for (const l of [...lifted.keys()]) if (!l.isConnected) drop(l); });
   // native <select> → themed list that unfolds from the field (the hidden select keeps the value and events)
   function enhance(sel) {
     sel.dataset.enh = "1"; sel.classList.add("sel-native");
@@ -368,7 +389,7 @@
     "cycle.html": { cols: [[0, ""]], body: "cycle" },
     "vectors.html": { cols: [[0, ""]], body: "vectors" },
     "uncertainty.html": { cols: [[0, ""]], head: "tabs", n: 3 },
-    "graphs.html": { cols: [[0, ""]], head: "tabs", n: 3 },
+    "graphs.html": { cols: [[0, ""]], head: "tabs", n: 4 },
   };
   const navOrder = () => [...document.querySelectorAll(".top > .navgrp a[href]")].map((a) => a.getAttribute("href"));
   function cover(closing, href, dir) {

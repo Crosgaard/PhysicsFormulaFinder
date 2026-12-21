@@ -12,10 +12,11 @@ S("Dec 2024", 2, { app: "full", answer: "F",
 S("Dec 2024", 3, { app: "none", answer: "D,H",
   read: [["“natural scales for time or length” built from v [m/s] and g [m/s²]", "find combinations with unit s or m"]],
   hand: ["v/g: (m/s)/(m/s²) = s → a time (D).", "v²/g: (m²/s²)/(m/s²) = m → a length (H).", "The others give 1/m, 1/s, m²/s³ etc."] });
-S("Dec 2024", 4, { app: "none", answer: "G",
+S("Dec 2024", 4, { app: "full", answer: "G",
   read: [["“dω/dt = −(3g/2l)·sin θ”", "a physical pendulum; ω₀² = 3g/(2l) for a rod about its end"], ["“amplitude of 45.0°”", "too large for sin θ ≈ θ: the small-angle period 2π/ω₀ is ~4 % too short"]],
+  inApp: ["Graphs → Step Through Time: $d(theta, t) = omega;  d(omega, t) = -3*g/(2*l)*sin(theta)$", "θ at t = 0: 45 (unit °), ω at t = 0: 0 rad/s, l = 1 m. Δt = 0.001 s until 5 s, RK4.", "Read the period of θ: T = 1.70 s."],
   hand: ["Small-angle: T₀ = 2π·√(2l/3g) = 1.64 s (option E is this trap).", "Large amplitude: integrate the given ODE in Python (solve_ivp) from θ = 45°, ω = 0 and time one full swing, or use T = T₀·(1 + θ₀²/16 + …) ≈ 1.64·1.040.", "T ≈ 1.70 s (G)."],
-  checks: [{ kind: "calc", f: "(()=>{const T0=2*Math.PI*Math.sqrt(2*1/(3*9.82)),k=Math.sin(Math.PI/8);let a=1,b=Math.sqrt(1-k*k);for(let i=0;i<20;i++){[a,b]=[(a+b)/2,Math.sqrt(a*b)]}return T0/a})()", unit: "s", want: 1.70 }] });
+  checks: [{ kind: "calc", f: "(()=>{const T0=2*Math.PI*Math.sqrt(2*1/(3*9.82)),k=Math.sin(Math.PI/8);let a=1,b=Math.sqrt(1-k*k);for(let i=0;i<20;i++){[a,b]=[(a+b)/2,Math.sqrt(a*b)]}return T0/a})()", unit: "s", want: 1.70 }, { kind: "ode", eq: "d(theta, t) = omega;  d(omega, t) = -3*g/(2*l)*sin(theta)", init: { theta: Math.PI / 4, omega: 0 }, par: { l: 1 }, dt: 0.001, T: 5, q: "theta", out: "period", unit: "s", want: 1.70 }] });
 S("Dec 2024", 5, { app: "none", answer: "D",
   read: [["figure: the string runs left from m₁ over the pulley to m₂", "the string always pulls m₁ to the left (negative)"], ["“first moves right, later left”, rough table", "friction flips: first it points left (against motion), then right"]],
   hand: ["Moving right: string and friction both point left → large negative a.", "Moving left: string left, friction right → smaller negative a.", "Negative all the time, jumping from more negative to less negative: graph D."] });
@@ -49,9 +50,9 @@ S("Dec 2024", 12, { app: "full", answer: "A",
   checks: [{ kind: "finder", g: { n: 0.02, p1: 1.35 * 101325, V1: 3.2e-3 }, c: [], t: "T1", unit: "K", want: 2633 }] });
 S("Dec 2024", 13, { app: "full", answer: "G",
   read: [["“uses 60 W and cools at 192 W”", "W = 60 W in, Q_C = 192 W out of the cold box (per second): K_R = Q_C/W"], ["“−18 °C … 23 °C”, “compared to a Carnot refrigerator”", "best possible K = T_C/(T_H − T_C) in kelvin; the answer is the ratio"]],
-  inApp: ["Setups & Motion → Custom → Your own equations: $ratio = (QC/Wc)/(Tc/(Th - Tc))$", "Give Q_C = 192, W = 60, T_C = −18 °C, T_H = 23 °C. Find ratio."],
+  inApp: ["Setups & Motion → Custom → Your own equations: $ratio = (QC/W)/(Tc/(Th - Tc))$", "Give Q_C = 192 J and W = 60 J (the energies per second; only their ratio matters), T_C = −18 °C and T_H = 23 °C (pick °C). Find ratio."],
   hand: ["Actual COP K = Q_C/W; Carnot COP K_C = T_C/(T_H − T_C) in kelvin. \"Compared to a Carnot refrigerator\" is the ratio.", "0.51 = 51 % (G)."],
-  checks: [{ kind: "own", eq: "ratio = (QC/Wc)/(Tc/(Th - Tc))", g: { QC: 192, Wc: 60, Tc: 255.15, Th: 296.15 }, t: "ratio", unit: "", si: "1", want: 0.514 }, { kind: "calc", f: "3.2/(255.15/41)", unit: "", want: 0.514 }] });
+  checks: [{ kind: "own", eq: "ratio = (QC/W)/(Tc/(Th - Tc))", g: { QC: 192, W: 60, Tc: 255.15, Th: 296.15 }, t: "ratio", unit: "", si: "1", want: 0.514 }, { kind: "calc", f: "3.2/(255.15/41)", unit: "", want: 0.514 }] });
 S("Dec 2024", 14, { app: "none", answer: "A,D,F,G",
   read: [["AB: V grows", "the gas does work, W > 0"], ["BC: V constant, p falls", "T falls (pV = nRT), no work → heat leaves, Q < 0"], ["CD: V shrinks", "work is done on the gas, W < 0"], ["DA: V constant, p rises", "T rises → heat is added, Q > 0"]],
   hand: ["A, D, F, G."] });

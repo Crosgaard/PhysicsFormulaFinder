@@ -124,7 +124,7 @@
   const isAbsTemp = (v) => v.unit === "K" && !/^d/.test(v.id);
   // units offered in the unit pickers, smallest first ("" = the SI unit itself)
   const COMMON = { N: "N kN mN", "N/m": "N/m N/cm kN/m", mol: "mol mmol", "kg·m/s": "kg·m/s g·cm/s", "N·m": "N·m kN·m", m: "m cm mm km μm nm", s: "s ms min h day", kg: "kg g mg u", "m/s": "m/s km/h", K: "K °C", Pa: "Pa kPa hPa bar atm", "m³": "m³ L mL cm³", "m²": "m² cm² mm²",
-    J: "J kJ MJ kWh eV cal", W: "W kW MW", C: "C mC μC nC e", "Ω": "Ω mΩ kΩ", A: "A mA", V: "V mV kV", T: "T mT μT", rad: "rad °", "rad/s": "rad/s rpm", "J/(kg·K)": "J/(kg·K) kJ/(kg·K)", "J/kg": "J/kg kJ/kg", "kg/m³": "kg/m³ g/cm³ kg/L", "1": "%" };
+    J: "J kJ MJ kWh eV cal", W: "W kW MW", C: "C mC μC nC e", "Ω": "Ω mΩ kΩ", A: "A mA", V: "V mV kV", T: "T mT μT", rad: "rad °", "rad/s": "rad/s °/s rpm", "J/(kg·K)": "J/(kg·K) kJ/(kg·K)", "J/kg": "J/kg kJ/kg", "kg/m³": "kg/m³ g/cm³ kg/L", "1": "%" };
   function choices(unit, units, cur) {
     const si = unit === "1" ? "" : unit;
     const size = (x) => { try { return toSI(1, x, unit, units, false); } catch (e) { return 1; } };

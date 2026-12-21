@@ -5,6 +5,12 @@
   const E = root.FormulaEngine || (typeof require !== "undefined" ? require("./engine.js") : null);
   const A = root.FormulaAlgebra || (typeof require !== "undefined" ? require("./algebra.js") : null);
   const BASE = root.PHYS_DATA || (typeof require !== "undefined" ? require("./data.js") : null);
+  const DV = root.Deriv || (typeof require !== "undefined" ? require("./deriv.js") : null);
+  const OD = root.Stepper || (typeof require !== "undefined" ? require("./ode.js") : null);
+  // Your own equations with a line "d(x, t) = …" (x itself on the left) describe how x changes in time: they are
+  // stepped forward from start values (ode.js) instead of solved as algebra. d(expr, t) inside a line stays a derivative.
+  const ODE_LINE = /(^|[;\n])\s*d\(\s*[A-Za-z_]\w*\s*,\s*[A-Za-z_]\w*\s*\)\s*=/;
+  const ownODE = (text) => (ODE_LINE.test(text || "") ? OD.parse(text) : null);
   const G = BASE.constants.filter((c) => c.id === "g" || c.id === "pi");
 
   function mkData(vars, eqs, zeros, consts) {
@@ -65,14 +71,17 @@
   const ownSym = E.nameSym;
   function ownData(text) {
     const vars = [], eqs = [], bad = [], seen = new Set(BASE.constants.map((c) => c.id)), book = new Map(BASE.variables.map((v) => [v.id, v]));
-    (text || "").split(/[;\n]/).map((l) => l.trim()).filter(Boolean).forEach((l) => {
+    const src = (text || "").split(/[;\n]/).map((l) => l.trim()).filter(Boolean), done = DV.expand(src); // d(…, t) worked out
+    src.forEach((orig, i) => {
+      const l = done[i];
       try {
+        if (l instanceof Error) throw l;
         const ast = E.parseEquation(l), used = E.collectVars(ast.lhs); E.collectVars(ast.rhs, used);
         const trig = new Set([...l.matchAll(/(?:sin|cos|tan)\(\s*([A-Za-z_]\w*)\s*\)/g)].map((m) => m[1]));
         // keep the order the names appear in
         for (const [n] of l.matchAll(/[A-Za-z_]\w*/g)) if (used.has(n) && !seen.has(n)) { seen.add(n); vars.push(book.has(n) ? [n, book.get(n).sym, book.get(n).name, book.get(n).unit] : [n, ownSym(n), "", trig.has(n) ? "rad" : "1"]); }
-        eqs.push([l, "Your equation"]);
-      } catch (e) { bad.push(l); }
+        eqs.push([l, l === orig ? "Your equation" : "Your equation, " + orig]);
+      } catch (e) { bad.push(orig); }
     });
     return { vars, eqs, bad, consts: BASE.constants };
   }
@@ -277,8 +286,8 @@
     el.innerHTML = `<main class="split slim three"><aside class="side"><ul class="menu">${MENU.map(([g, items]) => `<li class="domain d-mech">${UI.tc(g)}</li>` + items.map(([name, vs]) => `<li data-mode="${vs[0][0]}">${name}</li>`).join("")).join("")}</ul></aside>
 <section class="content"><div class="row"><h2 id="moTitle" style="margin:0"></h2><span style="flex:1"></span><button class="link" id="moReset" data-tip="Clear this table">Reset</button><button class="link" id="moPy" data-tip="Copy as a SymPy cell">SymPy</button></div><div id="moOpts" class="mo-opts"></div>
 <div id="moPic" class="muted small" style="margin:4px 0 12px"></div>
-<div class="cols"><div style="flex:1 1 560px"><table class="t" id="moTab"></table>
-<div class="row" style="margin-top:10px;align-items:center"><span id="moRelL" class="muted small" style="white-space:nowrap">Extra relation</span><input id="moRel" style="flex:1;min-width:260px" placeholder="m2 = 2*m1"></div><div id="moPrev" class="eqprev"></div><div id="moBad" class="bad small"></div></div>
+<div class="cols"><div style="flex:1 1 560px"><table class="t" id="moTab"></table><div id="moOdeIn" hidden></div>
+<div class="row" style="margin-top:10px;align-items:center"><span id="moRelL" class="muted small" style="white-space:nowrap">Extra relation</span><input id="moRel" style="flex:1;min-width:260px" placeholder="m2 = 2*m1" data-tip="Your own equations: d(x, t) is the derivative dx/dt"></div><div id="moPrev" class="eqprev"></div><div id="moBad" class="bad small"></div><div id="moOde" hidden style="margin-top:12px"></div></div>
 </div>
 <details class="py hidden" id="moCodeD"><summary class="small muted">SymPy code</summary><pre class="py" id="moCode"></pre></details></section>
 <aside class="eqcol eqside"><table class="t" style="width:100%"><tr><th>Equations</th></tr></table><ol id="moEq"></ol></aside></main>`;
@@ -316,15 +325,37 @@
         return `<tr data-row="${id}"><td class="sym" data-tip="${esc(id)}">${sym}</td><td>${name} <span class="muted small">${esc(unit === "1" ? "" : unit)}</span></td><td><span class="seg st">${[["", "?"], ["given", "given"], ["zero", "0"]].map(([k, t]) => `<button data-id="${id}" data-k="${k}" class="${c.k === k ? "on" : ""}">${t}</button>`).join("")}</span></td>` +
           `<td>${c.k === "given" ? `<input data-id="${id}" data-f="v" value="${esc(c.v)}">${uSel(id, unit, c.u)}` : ""}<span class="out" id="mo_${id}"></span></td></tr>`;
       }).join("");
+      const ode = mode === "own" ? ownODE($("#moRel").value) : null;
+      $("#moTab").hidden = !!ode; $("#moOde").hidden = $("#moOdeIn").hidden = !ode;
+      if (ode) return stepper(ode);
       results();
+    }
+    // time stepping inside Your own equations: the shared panel of Graphs → Step Through Time, kept in st.own.__ode
+    let odePanel = null;
+    function stepper() {
+      if (!odePanel) odePanel = OD.panel($("#moOde"), () => ((st.own = st.own || {}).__ode = st.own.__ode || { v: {} }), save, $("#moOdeIn")); // boxes above the equations, like the table
+      const sys = odePanel.update($("#moRel").value);
+      $("#moBad").textContent = sys.bad.length ? "Can't read: " + sys.bad.join("; ") : "";
+      const eqs = odeHTML(sys);
+      $("#moEq").innerHTML = eqs.map((h) => `<li><span class="eq">${h}</span></li>`).join("");
+      $("#moPrev").innerHTML = eqs.join('<span class="eqsep"></span>');
+    }
+    // d(x, t) = … lines drawn as dx/dt = …, helper lines as name = …
+    function odeHTML(sys) {
+      const dt = (id) => '<span class="frac"><span class="num">d' + E.nameSym(id) + '</span><span class="den">dt</span></span>';
+      return sys.states.map((x) => dt(x.id) + " = " + E.render(x.ast, E.nameSym)).concat(sys.helpers.map((h) => E.nameSym(h.id) + " = " + E.render(h.ast, E.nameSym)));
     }
     // the typed equations drawn as maths, live while typing (the solve itself runs on Enter / leaving the box)
     const BOOKSYM = new Map(BASE.variables.concat(BASE.constants).map((v) => [v.id, v.sym]));
     function preview() {
-      const ok = $("#moRel").value.split(/[;\n]/).map((l) => l.trim()).filter((l) => l && E.mathHTML(l));
+      const ok = DV.expand($("#moRel").value.split(/[;\n]/).map((l) => l.trim()).filter(Boolean)).filter((l) => typeof l === "string" && E.mathHTML(l));
       $("#moPrev").innerHTML = ok.length ? E.mathHTML(ok.join(";"), (n) => BOOKSYM.get(n) || ownSym(n)) : "";
     }
-    el.addEventListener("keyup", (e) => { if (e.target.id === "moRel") preview(); });
+    el.addEventListener("keyup", (e) => {
+      if (e.target.id !== "moRel") return;
+      const ode = mode === "own" && ownODE(e.target.value);
+      if (!ode) preview(); else $("#moPrev").innerHTML = odeHTML(ode).join('<span class="eqsep"></span>');
+    });
     function results() {
       const cur = current(), { d, given, zeros, values, bad } = solveNow(cur.data);
       if (cur.setup && cur.setup.dir) { const q = values.q, p = $("#moPic"); p.textContent = !Number.isFinite(q) || q === 0 ? cur.pic : q > 0 ? "Positive charge: curves toward v × B (right-hand rule). Exits d from the entry point on that side." : "Negative charge: curves opposite to v × B (opposite the right-hand rule). Exits d from the entry point on that side."; }
@@ -362,7 +393,7 @@
       else if (t.dataset.n) nPh = +t.dataset.n;
       else if (t.dataset.meet) meet = t.dataset.meet === "1";
       else if (t.dataset.k !== undefined && t.dataset.id) { const c = stateOf(t.dataset.id); st[mode][t.dataset.id] = Object.assign(c, { k: t.dataset.k }); }
-      else if (t.id === "moReset") { delete st[mode]; $("#moRel").value = ""; save(); table(); if (window.UI && UI.rise) { UI.rise([...$("#moTab").rows].slice(1)); UI.rise($("#moEq").children); } return; }
+      else if (t.id === "moReset") { delete st[mode]; $("#moRel").value = ""; if (odePanel) odePanel.reset(); save(); table(); if (window.UI && UI.rise) { UI.rise([...$("#moTab").rows].slice(1)); UI.rise($("#moEq").children); } return; }
       else if (t.id === "moPy") { const { d, given, zeros } = solveNow(current().data); const code = sympy(d, given, zeros); $("#moCode").textContent = code; $("#moCodeD").classList.remove("hidden"); const fail = () => ($("#moCodeD").open = true); if (navigator.clipboard) navigator.clipboard.writeText(code).then(() => (t.textContent = "Copied"), fail); else fail(); return; }
       else return;
       const below = [$("#moRel").parentElement, $("#moBad")], y0 = below.map((x) => x.offsetTop), h0 = $("#moTab").offsetHeight;
@@ -392,7 +423,7 @@
     const warm = () => { const s = todo.shift(); if (!s) return; try { symbolic(mkData(s.vars, s.eqs, []), s.given, []); } catch (e) { /* shown when picked */ } setTimeout(warm, 30); };
     setTimeout(warm, 400);
   }
-  const api = { phaseData, twoData, SETUPS, mkData, run, sympy, parseVal, addRelations, mount, ownData };
+  const api = { phaseData, twoData, SETUPS, mkData, run, sympy, parseVal, addRelations, mount, ownData, ownODE };
   root.Motion = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof window !== "undefined" ? window : globalThis);

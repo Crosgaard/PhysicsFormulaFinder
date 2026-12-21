@@ -3,7 +3,7 @@
 const fs = require("fs"), path = require("path");
 require("./sol/index.js");
 for (const f of fs.readdirSync(path.join(__dirname, "sol")).sort()) if (f !== "index.js") require("./sol/" + f);
-const GR = require("./graph.js"), UN = require("./uncertainty.js"), D = require("./data.js"), E = require("./engine.js"), A = require("./algebra.js"), U = require("./units.js"), Mo = require("./motion.js"), X = require("./exams.js");
+const GR = require("./graph.js"), OD = require("./ode.js"), UN = require("./uncertainty.js"), D = require("./data.js"), E = require("./engine.js"), A = require("./algebra.js"), U = require("./units.js"), Mo = require("./motion.js"), X = require("./exams.js");
 const model = E.buildModel(D), consts = {}; D.constants.forEach((c) => (consts[c.id] = c.value));
 const unitOf = (id) => (D.variables.find((v) => v.id === id) || {}).unit;
 let pass = 0, fail = 0;
@@ -43,6 +43,7 @@ for (const [k, s] of Object.entries(globalThis.EXAM_SOL)) {
     try {
       if (c.kind === "unc") { const r = UN.propagate(c.f, c.inputs, c.mode || "independent"); got = [c.out === "rel" ? r.rel * 100 : r[c.out || "delta"]]; }
       else if (c.kind === "graph") { const r = GR.analyse(c.gk, GR.parse(c.pts)); got = [c.out === "slope" ? r.segs[c.i || 0].meaning : r[c.out || "total"]]; } // Graphs → Graph Reader
+      else if (c.kind === "ode") { const r = OD.run(OD.parse(c.eq), c.init, c.par || {}, c.dt, c.T, c.method); got = [c.out === "period" ? OD.period(r, c.q) : c.out === "cross" ? OD.crossings(r, c.q, c.value)[0].t : OD.at(r, c.q, c.at)]; } // Graphs → Step Through Time
       else if (c.kind === "stats") got = [UN.stats(UN.parseSeries(c.series))[c.out]];
       else if (c.kind === "calc") got = [Function("const {sqrt,sin,cos,tan,asin,acos,atan,atan2,log,exp,PI,abs,pow,hypot,log10}=Math; return (" + c.f + ")")()];
       else {

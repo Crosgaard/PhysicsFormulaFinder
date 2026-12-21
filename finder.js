@@ -277,7 +277,16 @@
     let h = '<div class="card"><b>' + v.sym + " can't be reached from what you know yet.</b>";
     if (s.vars.length) h += '<h3>One more of these is enough</h3><div class="row">' + s.vars.map((id) => '<button class="chip" data-addvar="' + id + '">+ ' + plain(model.vars.get(id).sym) + " " + esc(short(model.vars.get(id))) + "</button>").join("") + "</div>";
     if (s.conds.length) h += '<h3>Or a situation</h3><div class="row">' + s.conds.map((c) => '<button class="chip" data-addcond="' + c + '"' + cTip(model.conds.get(c)) + ">+ " + esc(cShort(model.conds.get(c))) + "</button>").join("") + "</div>";
-    if (!s.vars.length && !s.conds.length) h += '<p class="muted">At least two more quantities are missing.</p>';
+    // the closest route a few changes away, scored by changes minus the givens it uses: shown also next to one-step
+    // suggestions when it uses more of what was given (a heating time from c, ΔT and V rather than just W/P)
+    const g = E.routeHint(model, r, t, clashes), V = (id) => plain(model.vars.get(id).sym) + " " + esc(short(model.vars.get(id)));
+    const one = !!(s.vars.length || s.conds.length), several = g && g.vars.length + g.conds.length + g.swaps.length > 1;
+    if (several || (!one && g)) {
+      h += "<h3>" + (one ? "Or these together, using more of what you gave" : "These together are enough") + '</h3><div class="row">' +
+        g.swaps.map(([a, b]) => '<button class="chip" data-swap="' + a + ":" + b + '" data-tip="You gave ' + esc(V(a)) + '">' + V(b) + " instead</button>").join("") +
+        g.vars.map((id) => '<button class="chip" data-addvar="' + id + '">+ ' + V(id) + "</button>").join("") +
+        g.conds.map((c) => '<button class="chip" data-addcond="' + c + '"' + cTip(model.conds.get(c)) + ">+ " + esc(cShort(model.conds.get(c))) + "</button>").join("") + "</div>";
+    } else if (!one) h += '<p class="muted">At least two more quantities are missing.</p>';
     const direct = model.formulas.filter((f) => f.vars.includes(t));
     h += '</div><h3>Formulas with ' + v.sym + '</h3><div class="fgrid">' + direct.map((f) => '<div class="card"><div class="small">' + esc(f.name) + tags(f) + fInfo(f) + '</div><div class="eq">' + E.formulaHTML(model, f) + "</div></div>").join("") + "</div>";
     return h;
@@ -381,6 +390,12 @@
     if ((el = q("[data-clr]"))) { const id = el.dataset.clr; delete state.vals[id]; document.querySelectorAll('[data-val="' + id + '"]').forEach((f) => { f.value = ""; f.dispatchEvent(new Event("change", { bubbles: true })); }); UI.shrink([el], () => { el.hidden = true; el.getAnimations().forEach((a) => a.cancel()); }); const lb = el.closest(".g").querySelector(".dd-btn"), s0 = el.closest(".g").querySelector("select"); if (lb && s0) lb.textContent = s0.selectedOptions[0].textContent; save(); render(); return; }
     if ((el = q("[data-rm]"))) { delete state.vals[el.dataset.rm]; state.givens = state.givens.filter((x) => x !== el.dataset.rm); }
     else if ((el = q("[data-rmcond]"))) setCond(el.dataset.rmcond, false);
+    else if ((el = q("[data-swap]"))) { // a given mixed up with another quantity of the same symbol: keep the value if the unit is the same
+      const [a, b] = el.dataset.swap.split(":");
+      state.givens = state.givens.map((x) => (x === a ? b : x)).filter((x, i, l) => l.indexOf(x) === i);
+      if (state.vals[a] && model.vars.get(a).unit === model.vars.get(b).unit) state.vals[b] = state.vals[a];
+      delete state.vals[a];
+    }
     else if ((el = q("[data-addvar]"))) { if (!state.givens.includes(el.dataset.addvar)) state.givens.push(el.dataset.addvar); }
     else if ((el = q("[data-addcond]"))) setCond(el.dataset.addcond, true);
     else if ((el = q("#clear"))) { state.givens = []; state.conds = []; state.cvals = {}; state.vals = {}; setTarget(""); }

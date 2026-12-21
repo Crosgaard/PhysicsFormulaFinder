@@ -548,5 +548,68 @@ test("chain: v(t) → x matches the area, a is the slope; x(t) → v steps and j
   assert.deepStrictEqual(d.jumps.map((j) => [j.t, j.level, j.size]), [[2, 1, -2], [4, 1, -2]]);
 });
 
+console.log("Derivatives in your own equations (reference: SymPy diff at t = 0.7, w = 1.3, k = 0.4)");
+const DV = require("./deriv.js");
+test("d(expr, t) matches SymPy", () => {
+  const ref = [["sin(w*t)*exp(-k*t)", 0.3643391403961001], ["sqrt(1+t^2)/t", -1.6719018786102868], ["t^t", 0.5011861886935786], ["atan(t^2)", 1.128941214418192],
+    ["ln(3*t+1)*cos(t)", 0.011300607061771495], ["acos(t/2)", -0.5337605126836238], ["(t^2+1)^(1/3)/(t-5)", -0.14496388184743034]];
+  for (const [e, want] of ref) {
+    const line = DV.expand(["y = d(" + e + ", t)"])[0], eq = E.parseEquation(line);
+    gnear(E.evaluate(eq.rhs, { t: 0.7, w: 1.3, k: 0.4 }), want);
+  }
+});
+test("d(x, t) uses x's own line; chains to a; bare unknown name is refused", () => {
+  const out = DV.expand(["x = 2*t^3 - 4*t", "v = d(x, t)", "a = d(v, t)", "y = d(q, t)"]);
+  assert.deepStrictEqual(out.slice(0, 3), ["x = 2*t^3 - 4*t", "v = 6*t^2-4", "a = 12*t"]);
+  assert.ok(out[3] instanceof Error);
+  const o = Mo.ownData("x = 2*t^3 - 4*t; v = d(x, t); a = d(v, t)");
+  gnear(motionVal(o, ["t"], [], { t: 2 }, "v"), 20); gnear(motionVal(o, ["t"], [], { t: 2 }, "a"), 24);
+});
+
+test("hint several changes away: heating time with the conduction P mixed up for power", () => {
+  const r = solve(["c", "T1", "T2", "Pcond", "Vs"]), g = E.routeHint(model, r, "t");
+  assert.deepStrictEqual(g, { vars: ["dens"], conds: ["heat_from_power", "no_phase"], swaps: [["Pcond", "P"]] });
+  const r2 = solve(["c", "T1", "T2", "P", "Vs", "dens"], ["heat_from_power", "no_phase"]);
+  assert.ok(has(r2, "t"));
+});
+
+console.log("Step through time (references: closed forms, SciPy solve_ivp)");
+const OD = require("./ode.js");
+const ROD = OD.parse("d(theta, t) = omega; d(omega, t) = -3*g/(2*l)*sin(theta)");
+test("rod: small-angle period is 2π√(2l/3g); 45° matches SciPy", () => {
+  assert.deepStrictEqual(ROD.params, ["l"]);
+  gnear(+OD.period(OD.run(ROD, { theta: 0.01, omega: 0 }, { l: 1 }, 0.001, 5), "theta").toFixed(4), +(2 * Math.PI * Math.sqrt(2 / (3 * 9.82))).toFixed(4));
+  const r = OD.run(ROD, { theta: Math.PI / 4, omega: 0 }, { l: 1 }, 0.001, 5);
+  assert.ok(Math.abs(OD.period(r, "theta") - 1.7025532438) < 1e-6); assert.ok(Math.abs(OD.crossings(r, "theta", 0)[0].t - 0.42563831) < 1e-6);
+});
+test("RK4 vs Euler: dy/dt = y from 1 for 1 s", () => {
+  const s = OD.parse("d(y, t) = y");
+  gnear(OD.at(OD.run(s, { y: 1 }, {}, 0.1, 1, "euler"), "y", 1), Math.pow(1.1, 10));
+  const e1 = Math.abs(OD.at(OD.run(s, { y: 1 }, {}, 0.1, 1), "y", 1) - Math.E), e2 = Math.abs(OD.at(OD.run(s, { y: 1 }, {}, 0.05, 1), "y", 1) - Math.E);
+  assert.ok(e1 < 3e-6 && e1 / e2 > 14 && e1 / e2 < 18, e1 + " " + e2); // RK4: halving Δt cuts the error ~16×
+});
+test("spring with a helper line: x(3) = cos(6)", () => {
+  const s = OD.parse("a = -k*x; d(x, t) = v; d(v, t) = a");
+  const r = OD.run(s, { x: 1, v: 0 }, { k: 4 }, 0.01, 3);
+  assert.ok(Math.abs(OD.at(r, "x", 3) - Math.cos(6)) < 1e-7); assert.ok(Math.abs(OD.at(r, "a", 3) + 4 * Math.cos(6)) < 1e-6);
+});
+
+test("Your own equations: d(x, t) = … lines step in time (pendulum T = 1.703 s); d(expr, t) stays algebra", () => {
+  const sys = Mo.ownODE("d(theta, t) = omega;  d(omega, t) = -3*g/(2*l)*sin(theta)");
+  assert.ok(sys && sys.states.length === 2 && !sys.bad.length);
+  assert.strictEqual(+OD.period(OD.run(sys, { theta: Math.PI / 4, omega: 0 }, { l: 1 }, 0.001, 5), "theta").toFixed(3), 1.703);
+  assert.strictEqual(Mo.ownODE("x = 2*t^3 - 4*t; v = d(x, t)"), null);
+});
+
+test("Step Through Time units: names get booklet units, angles read in °, d(x, t) = y links units", () => {
+  const sys = OD.parse("d(theta, t) = omega; d(omega, t) = -3*g/(2*l)*sin(theta)");
+  assert.deepStrictEqual(OD.units(sys), { theta: "rad", omega: "rad/s", l: "m" });
+  assert.deepStrictEqual(OD.units(OD.parse("d(p, t) = s; d(s, t) = -p")), { p: "kg·m/s", s: "N" });
+  const th = OD.read("45", "rad", "°");
+  assert.ok(Math.abs(th - Math.PI / 4) < 1e-12 && OD.read("45°", "rad", "") === th && OD.read("0.5 km", "m", "") === 500 && OD.read("2", "", "") === 2);
+  assert.ok(Math.abs(OD.read("30", "rad/s", "°/s") - Math.PI / 6) < 1e-12);
+  assert.strictEqual(+OD.period(OD.run(sys, { theta: th, omega: 0 }, { l: OD.read("100", "m", "cm") }, OD.read("1", "s", "ms"), 5), "theta").toFixed(3), 1.703);
+});
+
 console.log("\n" + passed + " passed, " + failed + " failed");
 process.exit(failed ? 1 : 0);
